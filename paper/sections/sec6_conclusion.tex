@@ -1,0 +1,9 @@
+\section{Conclusion, Limitations, and Open Problems}
+\label{sec:conclusion}
+
+We presented a certify-first chain-sparse SOS framework for path-dependent MMOT that jointly resolves the $O(r^T)$ dense-SOS barrier, empirical dual unboundedness, and black-box certification blow-up.
+Theoretically, we proved exact rational repair soundness (\Cref{prop:chain_duality}), Bernstein--SOS rates of $O(T r^{-1})$ ($C^{1,1}$) and $O(T r^{-1/2})$ (Lipschitz) with an $\Omega(r^{-1})$ moment barrier (\Cref{thm:approx,thm:lower_bound}), degree-decoupled $(1-\delta)$ excess-risk bounds with $\Omega(n^{-1/2})$ Le Cam tightness (\Cref{prop:unbounded}, \Cref{thm:stats}, \Cref{prop:lecam}), and exact $O(T r^6)$ bandwidth-$1$ complexity (\Cref{thm:scaling}).
+
+\paragraph{Limitations and open problems.}
+Three limitations remain: (i) \emph{Markovian state dimension}: higher-dimensional running summaries of dimension $d_s$ scale local PSD blocks as $\binom{d_s+2+\ell}{d_s+2}$ (linear in $T$, exponential in $d_s$); (ii) \emph{Degree scaling}: $O(r^6)$ interior scaling made $r=12$ take $182.89$\,h vs.\ $13.44$\,h for $r \le 10$ in Experiment 2, making $r \in \{6, 8\}$ the practical sweet spot under generic SDP solvers; and (iii) \emph{Sampling structure}: \sampsplit's $\ell_2$ cross-period advantage requires independent marginal draws across dates (joint trajectories use $\ell_1$ path range), and finite-$r$ sweeps do not prove uniform static regularity as $r \to \infty$.
+Closing the gap between our rigorous $O(r^{-1/2})$ Lipschitz guarantee (\Cref{rem:stage0_honesty}) and the empirical $\sim r^{-1}$ decay on kinked Asian straddles remains an open theoretical challenge.

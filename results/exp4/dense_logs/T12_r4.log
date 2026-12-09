@@ -1,0 +1,2 @@
+/root/workspace/mmot/mmot_sos/experiments.py:27: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  raw, info = model.solve(mom, n, delta, trace=trace)

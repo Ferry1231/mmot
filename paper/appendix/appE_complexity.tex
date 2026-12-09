@@ -1,0 +1,110 @@
+\section{Proof of Linear-in-Horizon Complexity and Exact Gram Counting}
+\label{app:complexity}
+
+\subsection{Proof of \Cref{thm:scaling} (Linear-in-Horizon SDP Size, Exact Gram Counts, and Bandwidth-1 Correlative Sparsity)}
+\label{app:proof_thm4}
+
+\begin{proof}[Proof of \Cref{thm:scaling}]
+Fix horizon $T \ge 2$, relaxation degree $r \ge 2$, and strike $K \in (-1, 1)$ (so both terminal split branches \texttt{plus} and \texttt{minus} are active).
+Let $\dcert := 2\lceil r/2 \rceil =: 2\ell$ with $\ell := \lceil r/2 \rceil \ge 1$.
+For any dimension $d \ge 1$ and integer degree $m$, the number of $d$-variate Chebyshev monomials of total degree at most $m$ is
+\[
+N(d, m) := \begin{cases} \binom{d + m}{d}, & m \ge 0, \\ 0, & m < 0. \end{cases}
+\]
+
+\paragraph{Step 1: Exact Gram matrix dimensions and packed storage count.}
+In \texttt{ChainSDP}, a local block $b$ of dimension $d$ has $d$ quadratic box generators $g_{b,1},\dots,g_{b,d}$ of degree $2$.
+For each generator subset $J \subseteq \{1,\dots,d\}$ of cardinality $k = |J|$ with $k \le K_{\max}$ ($K_{\max} = 1$ for Putinar; $K_{\max} = d$ for Schm\"udgen), the product $g_{b,J} = \prod_{j\in J} g_{b,j}$ has degree $2k$, so the multiplier SOS basis consists of all $d$-variate monomials of total degree at most $\ell - k$, giving a symmetric PSD Gram matrix $Q_{b,J} \in \mathbb{S}_+^{q_{d,k}}$ of dimension $q_{d,k} := N(d, \ell - k)$ (omitted whenever $\ell - k < 0$).
+Each $q \times q$ symmetric matrix stores $\frac{q(q+1)}{2}$ independent upper-triangular entries.
+Summing over all $\binom{d}{k}$ subsets of size $k$ yields the exact packed Gram count for one $d$-dimensional block:
+\begin{equation}
+\label{eq:appE_Gd}
+G_d(\ell, K_{\max})
+:= \sum_{k=0}^{\min(K_{\max}, d, \ell)} \binom{d}{k} \frac{N(d, \ell - k)\bigl(N(d, \ell - k) + 1\bigr)}{2}.
+\end{equation}
+The chain-sparse formulation has:
+\begin{itemize}
+    \item \emph{Three} $2$-dimensional blocks: initial block ($t=1$, variables $(x_1, x_2)$) and two terminal split blocks ($t=T$, \texttt{plus} and \texttt{minus} in $(x_T, s_T)$).
+    \item Exactly $T - 2$ interior $3$-dimensional blocks ($t = 2,\dots,T-1$, variables $(x_t, s_t, x_{t+1})$).
+\end{itemize}
+Therefore, the exact total packed Gram entry count is strictly affine-linear in $T$:
+\begin{equation}
+\label{eq:appE_Gchain}
+G_{\mathrm{chain}}(T, r) = 3\, G_2(\ell, K_{\max}) + (T - 2)\, G_3(\ell, K_{\max}).
+\end{equation}
+Let us explicitly evaluate \eqref{eq:appE_Gd}--\eqref{eq:appE_Gchain} at $r = 4$ ($\ell = 2$) and $r = 6$ ($\ell = 3$):
+\begin{itemize}
+    \item \textbf{$r = 4$ ($\ell = 2$):}
+    For $d=2$: $N(2,2)=6 \mapsto 21$, $N(2,1)=3 \mapsto 6$, $N(2,0)=1 \mapsto 1$.
+    Thus $G_2(2, 1) = 21 + 2\cdot 6 = 33$ (Putinar) and $G_2(2, 2) = 33 + 1 = 34$ (Schm\"udgen).
+    For $d=3$: $N(3,2)=10 \mapsto 55$, $N(3,1)=4 \mapsto 10$, $N(3,0)=1 \mapsto 1$, $N(3,-1)=0$.
+    Thus $G_3(2, 1) = 55 + 3\cdot 10 = 85$ (Putinar) and $G_3(2, 3) = 85 + 3\cdot 1 + 0 = 88$ (Schm\"udgen).
+    Hence
+    \[
+    G_{\mathrm{chain}}^{\mathrm{Put}}(T, 4) = 99 + 85(T - 2), \qquad
+    G_{\mathrm{chain}}^{\mathrm{Schm}}(T, 4) = 102 + 88(T - 2),
+    \]
+    reproducing Experiment 4's exact integers $99, 184, 269, 439, 609, 949, 1289$ (Putinar) and $102, 190, 278, 454, 630, 982, 1334$ (Schm\"udgen) for $T \in \{2, 3, 4, 6, 8, 12, 16\}$.
+    \item \textbf{$r = 6$ ($\ell = 3$):}
+    For $d=2$: $N(2,3)=10 \mapsto 55$, $N(2,2)=6 \mapsto 21$, $N(2,1)=3 \mapsto 6$.
+    Thus $G_2(3, 1) = 55 + 2\cdot 21 = 97$ (Putinar) and $G_2(3, 2) = 97 + 6 = 103$ (Schm\"udgen).
+    For $d=3$: $N(3,3)=20 \mapsto 210$, $N(3,2)=10 \mapsto 55$, $N(3,1)=4 \mapsto 10$, $N(3,0)=1 \mapsto 1$.
+    Thus $G_3(3, 1) = 210 + 3\cdot 55 = 375$ (Putinar) and $G_3(3, 3) = 375 + 3\cdot 10 + 1 = 406$ (Schm\"udgen).
+    Hence
+    \[
+    G_{\mathrm{chain}}^{\mathrm{Put}}(T, 6) = 291 + 375(T - 2), \qquad
+    G_{\mathrm{chain}}^{\mathrm{Schm}}(T, 6) = 309 + 406(T - 2),
+    \]
+    reproducing Experiment 4's exact integers $291, 666, 1041, 1791, 2541, 4041, 5541$ (Putinar) and $309, 715, 1121, 1933, 2745, 4369, 5993$ (Schm\"udgen).
+\end{itemize}
+
+\paragraph{Step 2: Exact polynomial-field count, max PSD block size, and asymptotic scaling.}
+The polynomial decision vector $w$ stores:
+\begin{itemize}
+    \item $T$ univariate static potentials $\alpha_t$ of degree $\le r$: $T N(1, r) = T(r+1)$ coefficients;
+    \item $T-1$ bivariate value polynomials $V_t$ ($t=2,\dots,T$) of total degree $\le r$: $(T-1) N(2, r) = (T-1)\binom{r+2}{2}$ coefficients;
+    \item $1$ univariate initial hedge $h_1$ of degree $\le r-1$ ($r$ coefficients) plus $T-2$ bivariate hedges $h_t$ ($t=2,\dots,T-1$) of total degree $\le r-1$: $r + (T-2)\binom{r+1}{2}$ coefficients.
+\end{itemize}
+Thus $W_{\mathrm{chain}}(T, r) = T(r+1) + (T-1)\binom{r+2}{2} + r + (T-2)\binom{r+1}{2} = \Theta(T r^2)$ (plus $T r$ epigraph variables when $\ell_1$ regularization or tie-breaking is active).
+The total number of equality constraints (Chebyshev coefficient-matching equations across all blocks) is $3 N(2, 2\ell) + (T-2) N(3, 2\ell) = \Theta(T r^3)$.
+
+The largest PSD cone dimension across all blocks is achieved at $k = 0$ on the highest-dimensional block:
+\[
+q_{\max}^{\mathrm{chain}}(T, r) = \begin{cases}
+N(2, \ell) = \binom{\ell + 2}{2}, & T = 2, \\
+N(3, \ell) = \binom{\ell + 3}{3} = \Theta(r^3), & T \ge 3,
+\end{cases}
+\]
+which is \emph{strictly independent of $T$} for all $T \ge 3$ ($10$ at $r=4$, $20$ at $r=6$).
+Since $N(3, \ell - k) = \Theta(r^3)$ and there are at most $2^3 = 8$ subsets $J \subseteq \{1,2,3\}$, we have $G_3(\ell, K_{\max}) = \Theta(r^6)$, so total packed SDP storage is $O(T r^6)$---linear in $T$!
+
+By contrast, the dense pathwise SOS formulation uses two $T$-variate terminal blocks (one per sign of $s_T - K$) with maximum PSD dimension
+\[
+q_{\max}^{\mathrm{dense}}(T, r) = N(T, \ell) = \binom{T + \ell}{T},
+\]
+and packed Gram storage
+\[
+G_{\mathrm{dense}}(T, r) = 2 \sum_{k=0}^{\min(T, \ell)} \binom{T}{k} \frac{N(T, \ell - k)\bigl(N(T, \ell - k) + 1\bigr)}{2}
+= \Omega\!\left(\binom{T + \ell}{T}^2\right),
+\]
+which grows polynomially of degree $2\ell \approx r$ in $T$ for fixed $r$ (e.g.\ at $r=6, T=16$, $q_{\max}^{\mathrm{dense}} = \binom{19}{3} = 969$ and $G_{\mathrm{dense}} = 1{,}354{,}762$ vs.\ $q_{\max}^{\mathrm{chain}} = 20$ and $G_{\mathrm{chain}}^{\mathrm{Put}} = 5{,}541$) and exponentially in $\min(T, r)$ jointly.
+A generic interior-point iteration inverting or factoring an $N(T,\ell)\times N(T,\ell)$ dense PSD block incurs $O\bigl(\binom{T+\ell}{T}^\omega\bigr)$ work ($\omega \ge 3$ for standard Cholesky/Schur steps).
+
+\paragraph{Step 3: Temporal Schur bandwidth $1$ and post-hoc verification complexity.}
+Partition the decision variables by date $t \in \{1,\dots,T\}$: associate to date $t$ all Gram matrices $\{Q_{b,J}\}$ of blocks indexed by $t$ (grouping both terminal branches \texttt{plus}/\texttt{minus} at $t=T$, and any \lipwone\ derivative blocks at their own date $t$), together with $\alpha_t$ and $h_t$ ($t < T$).
+Every Gram variable $Q_{b,J}$ appears \emph{only} in the coefficient-matching equations of its single block $b$ at date $t$.
+Among the polynomial strategy coordinates $w$:
+\begin{itemize}
+    \item $\alpha_t$ and $h_t$ appear \emph{only} at date $t$ (and in the local derivative blocks at date $t$ for \lipwone);
+    \item $V_t$ ($t \in \{2,\dots,T\}$) appears \emph{only} in the block(s) at date $t-1$ (via $V_t(x_t, \frac{(t-1)s_{t-1}+x_t}{t})$) and date $t$ (via $V_t(x_t, s_t)$).
+\end{itemize}
+Therefore, in the primal-dual interior-point Newton system, eliminating all block-local Gram variables $\{Q_{b,J}\}$ and date-private fields $(\alpha_t, h_t)$ produces a reduced Schur complement over the shared continuation-value coefficients $(V_2,\dots,V_T)$ whose block sparsity graph is a simple path graph $2 - 3 - \cdots - T$ (temporal Schur bandwidth $1$, chordal with maximal clique size $2$ and treewidth $O(r^2)$ independent of $T$).
+Consequently, a structure-exploiting block-tridiagonal Cholesky factorization solves each Newton step in $O(T \cdot \mathrm{poly}(r))$ time and $O(T r^6)$ memory, strictly linear in $T$!
+(We note transparently that our numerical timings use Clarabel, a generic sparse conic solver whose chordal/AMD elimination does not enforce a hand-coded tridiagonal schedule; nevertheless, Clarabel empirically tracks near-linear scaling in $T$ in Experiment 4.)
+
+Finally, consider independent post-hoc verification (\Cref{prop:chain_duality}(ii)).
+For each of the $T + 1$ local blocks ($T - 2$ interior $d=3$ blocks and $3$ boundary $d=2$ blocks), the verifier performs:
+(i) exact dyadic Cholesky + Gershgorin shift on at most $8$ symmetric Gram matrices of fixed dimension $q \le N(3, \ell) = O(r^3)$ (requiring $O(r^9)$ arithmetic operations per block, completely independent of $T$), and
+(ii) exact rational sparse matrix-vector multiplication for the Chebyshev residual over $N(3, 2\ell) = O(r^3)$ rows.
+Summing over the $T + 1$ blocks gives total verification complexity $O(T \cdot \mathrm{poly}(r))$, strictly linear in $T$ (empirically $< 0.08$\,s at $T=16, r=6$).
+\end{proof}

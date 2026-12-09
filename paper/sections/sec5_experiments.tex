@@ -1,0 +1,109 @@
+\section{Numerical Experiments}
+\label{sec:experiments}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_poc.pdf}
+\caption{\textbf{Experiment 3 (Price of Certification).} Raw prices ($\circ$), heuristic PGD lower bounds ($\times$), and certified upper bounds ($\diamond$) minus $\Vstar$ (symlog scale; shaded region denotes invalid underestimates). Chain-SOS attains near-zero path violations and tight certified $\PoC$, whereas grid/entropic duals fail off-grid and dyadic/spectral certification of Neural MOT explodes in $T$.}
+\label{fig:exp3_poc}
+\end{figure*}
+
+We evaluate four sealed experimental suites on the Asian straddle $c(x) = |\frac{1}{T}\sum_{t=1}^T x_t - K|$ over $[-1,1]^T$.
+Unless noted otherwise, marginals follow \emph{Family A}: $X_1$ is a scaled $\mathrm{Beta}(5,5)$ on $[-0.4, 0.4]$ plus independent $\pm 1/32$ Rademacher steps, giving strictly interior supports $[-R_t, R_t]$ with $R_t = 0.4 + (t-1)/32 \subset [-1,1]$ through $T = 16$.
+All SDPs are solved in double precision with Clarabel \cite{goulart2024clarabel} (MOSEK unavailable) and independently repaired via \texttt{certifier.certify} (\Cref{prop:chain_duality}(ii)).
+Full tables and diagnostics appear in \Cref{app:experiments}.
+
+\subsection{Experiment 1: Rates, Family B Tightness, and Ablation}
+\label{sec:exp1}
+
+\Cref{fig:exp1_rates} plots certified excess over $r \in \{2,\dots,12\}$ for $T \in \{2,3,4\}$ and $K \in \{0, 0.15\}$.
+Under Schm\"udgen, Family A log-log exponents $\eta$ ($\text{excess} \asymp r^{-\eta}$) are $0.818, 0.758, 0.815$ at $K=0$ and $1.185, 1.153, 1.047$ at $K=0.15$ (Putinar: $0.706$--$1.236$), empirically achieving near-$r^{-1}$ decay compared to our worst-case $O(r^{-1/2})$ Lipschitz guarantee (\Cref{thm:approx}(b)).
+The doubling ratio $D_2/D_4$ ($D_r := \Vraw_r - \Vraw_{2r}$) flips from $[0.085, 0.090]$ at $K=0$ to $[9.94, 10.96]$ at $K=0.15$ due to kink parity: at $K=0$, even quadratic terms capture symmetric curvature before $r=6$ sharpens the origin kink, whereas $K=0.15$ needs $r=4$ to bend asymmetrically around $0.15$.
+On Family B ($K=0$), the moment-matched pair shares an identical certificate hugging $\Vstar(\mu^{+(r)})$ within $3.6\times 10^{-5}$--$7.7\times 10^{-3}$ while separated from $\Vstar(\mu^{-(r)})$ by the $\Omega(r^{-1})$ gap ($0.176 \to 0.0330$ at $T=3$; $r\times\text{gap} \to 0.396$).
+Repaired Putinar minus repaired Schm\"udgen lies in $[-0.00108, 0.00213]$ (cone inclusion $V^{\mathrm{Schm}} \le V^{\mathrm{Put}}$ applies to exact optima, while independently repaired prices vary within solver tolerances).
+Clarabel returned $105$ \texttt{optimal} and $39$ \texttt{optimal\_inaccurate} across $144$ distinct fits, yet post-hoc verification certified 100\% with max repair $2.07\times 10^{-3}$ ($2.03\times 10^{-9}$ and $0.0$ PGD violation on our replayed witness; \Cref{app:witness_protocol}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Support-exterior tie-break ablation} ($T\in\{2,3\}$, $K\in\{0,0.15\}$, $r\in\{4,\dots,12\}$, Schm\"udgen; $60$ fits). Training-only $\lambda\sum_t\alphanorm{t}$ collapses exterior blow-up and restores $4/4$ strict decrease.}
+\label{tab:tiebreak}
+\begin{footnotesize}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rrrrrr}
+\toprule
+$\lambda$ & $r{=}12$ $\ell_1$ & $r{=}12$ rep. & $r{=}12$ opt. & Opt. & Dec. \\
+\midrule
+$0$ & $25{,}289.8$ & $1.22{\times}10^{-3}$ & $0/4$ & $8/20$ & $2/4$ \\
+$10^{-5}$ & $29.99$ & $3.39{\times}10^{-5}$ & $4/4$ & $14/20$ & $4/4$ \\
+$10^{-4}$ & $4.52$ & $1.30{\times}10^{-5}$ & $4/4$ & $14/20$ & $4/4$ \\
+\bottomrule
+\end{tabular}
+\end{footnotesize}
+\vskip -0.06in
+\end{table}
+
+\paragraph{Support-exterior tie-break ablation.}
+Because $\supp(\mu_t) = [-R_t, R_t] \subsetneq [-1,1]$, unpenalized exact solutions oscillate outside $[-R_t, R_t]$, hitting static $\ell_1$ norm $61{,}777.9$ ($T=2, K=0, r=10$).
+Adding a training-only tie-break $\lambda\sum_t \alphanorm{t}$ (certifying on true unpenalized moments; \Cref{tab:tiebreak}) collapses $r=12$ max $\ell_1$ from $25{,}289.8$ to $4.52$ ($\lambda=10^{-4}$), cuts max repair nearly $100\times$, lifts $r=12$ optimality from $0/4$ to $4/4$, and restores $4/4$ strict decrease.
+
+\subsection{Experiment 2: Independent Marginal Samples (4,800/4,800)}
+\label{sec:exp2}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_scaling.pdf}
+\caption{\textbf{Experiment 4 (Horizon scaling through $T=16$, $r\in\{4,6\}$, $K=0$).} \emph{Left:} Wall time vs.\ $T$; Dense SOS hits the $120$\,s deadline ($\times$) or $8$\,GiB OOM limit ($\blacktriangledown$) from $T=6$ ($r=6$) and $T=12$ ($r=4$), while Chain-SOS solves $T=16, r=6$ in $3.93$--$5.06$\,s (faster than uncertified Entropic's $26.1$\,s). \emph{Right:} Strictly linear Gram growth for Chain-SOS (constant max PSD $10, 20$) vs.\ Dense SOS explosion ($1.35\times 10^6$ entries, $969\times 969$ PSD at $T=16, r=6$).}
+\label{fig:exp4_scaling}
+\end{figure*}
+
+We run a paired sweep over $T \in \{3, 4\}$, $r \in \{4,6,8,10,12\}$, $n \in \{200, 1000, 5000, 20000\}$, $30$ seeds, and four modes ($4{,}800$ runs; $\delta=0.05, K=0$).
+Confirming \Cref{prop:unbounded}, \empunreg\ was analytically unbounded ($-\infty$) in $1{,}200/1{,}200$ runs ($0\%$ coverage).
+Conversely, \cheblone, \lipwone, and \sampsplit\ achieved $30/30$ ($100\%$) coverage of the continuous upper reference in all $40/40$ groups ($3{,}600/3{,}600$ runs; exact two-sided $95\%$ binomial lower endpoint $0.884$, consistent with $1-\delta=0.95$), with max local repair $3.52\times 10^{-3}$ despite \texttt{optimal\_inaccurate} exits at $r=4$ and small-$n$ $r=12$ (\Cref{app:exp2}).
+
+As \Cref{fig:exp2_stats} (\Cref{fig:exp2_T4} for $T=4$) shows, mean certified excess is nonincreasing across $r=4\text{--}12$ in $24/24$ curves ($8/8$ per mode), with $\ell_1(12)/\ell_1(4)$ bounded in $[0.753, 0.934]$ (\cheblone), $[0.798, 1.096]$ (\lipwone), and $[0.763, 0.991]$ (\sampsplit)---corroborating \Cref{thm:stats} empirically without proving uniform regularity as $r \to \infty$.
+Strict ordering \sampsplit\ $<$ \cheblone\ $<$ \lipwone\ holds in $40/40$ cells ($T=3, n=20{,}000, r=12$: $0.0227 < 0.0300 < 0.0428$), reflecting \sampsplit's $\ell_2$ cross-period Hoeffding slack.
+Compute totaled $13.44$\,h for $r \le 10$ ($2{,}880$ runs) vs.\ $182.89$\,h for $r=12$ ($720$ runs; verify median $0.35$\,s), making $r \in \{6, 8\}$ the practical sweet spot.
+
+\subsection{Experiment 3: Price of Certification Against Baselines}
+\label{sec:exp3}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Experiment 3 (Price of Certification, $K=0$, exact and $n=5{,}000$, seed $2027$, $\delta=0.05$).} Best SOS degree ($r=8$; full 24-row table including $r=6$ in \Cref{tab:appF_poc_full}). Grid LP and Entropic suffer massive PGD violations and cannot be certified globally.}
+\label{tab:poc}
+\begin{scriptsize}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{llrrrr}
+\toprule
+Set. & Method & PGD viol. & $\PoC$ ($T{=}3$) & $\PoC$ ($T{=}4$) & Cert. \\
+\midrule
+\multirow{4}{*}{Exact}
+ & Grid LP & $0.56$--$0.73$ & --- & --- & No \\
+ & Entropic & $5.18$--$5.37$ & --- & --- & No \\
+ & Neural MOT & $0.16$--$0.30$ & $0.9435$ & $3.0492$ & Yes \\
+ & \textbf{SOS ($r{=}8$)} & $\mathbf{0.0000}$ & $\mathbf{0.00953}$ & $\mathbf{0.00944}$ & \textbf{Yes} \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{$n{=}5$k}}
+ & Grid LP & $0.62$--$0.72$ & --- & --- & No \\
+ & Entropic & $34.4$--$38.7$ & --- & --- & No \\
+ & Neural MOT & $0.15$--$0.30$ & $1.1882$ & $3.6736$ & Yes \\
+ & SOS $W_1$ ($r{=}8$) & $\le 3.1{\times}10^{-7}$ & $0.08145$ & $0.08337$ & Yes \\
+ & \textbf{SOS $\ell_1$ ($r{=}8$)} & $\le 1.4{\times}10^{-6}$ & $\mathbf{0.05015}$ & $\mathbf{0.05105}$ & \textbf{Yes} \\
+\bottomrule
+\end{tabular}
+\end{scriptsize}
+\vskip -0.06in
+\end{table}
+
+\Cref{tab:poc} and \Cref{fig:exp3_poc} compare Chain-SOS ($r\in\{6,8\}$) against Grid LP \cite{guo2019computational}, Structured entropic MOT \cite{engstrom2025entropic}, and Neural MOT \cite{eckstein2021robust}.
+Grid LP and Entropic suffer huge off-grid PGD violations ($0.56$--$0.73$ and $5.18$--$38.70$) and lack global certificates.
+Neural MOT's negative raw prices ($-0.020$ to $-0.091$) stem from uncertified path violations ($0.154$--$0.303$); globally certifying it via dyadic interval covering ($33^T$ points: $35{,}937 \to 1{,}185{,}921$) and spectral-norm Lipschitz bounds ($28.4$--$98.0$; \Cref{tab:appF_neural_cert}) inflates $\Vcert$ to $1.045$ ($T=3$) and $3.152$ ($T=4$) exact ($1.290$ / $3.776$ finite-sample) and verification time $31\times$ ($0.39$\,s to $12.07$\,s)---a structural dimension/Lipschitz bottleneck rather than penalty tuning.
+Chain-SOS ($r=8$) achieves $\PoC = 0.00953, 0.00944$ exact (\textbf{$99.0\times$ and $322.9\times$ tighter}; $r=6$: $0.0148, 0.0146$) and $0.05015, 0.05105$ at $n=5{,}000$ (\textbf{$23.7\times$ and $72.0\times$ tighter}; $r=6$: $0.0536, 0.0547$), with sub-second verification ($0.38$--$0.70$\,s) and pre-repair PGD violations $\le 1.4\times 10^{-6}$.
+
+\subsection{Experiment 4: Horizon Scaling to $T = 16$}
+\label{sec:exp4}
+
+\Cref{fig:exp4_scaling} (\Cref{tab:appF_scaling} for all $56$ cells) evaluates $T \in \{2,3,4,6,8,12,16\}$ at $r\in\{4,6\}$ ($120$\,s / $8$\,GiB Dense SOS cap).
+Every Chain-SOS model verifies temporal Schur bandwidth $1$, constant max PSD size ($10$ at $r=4$; $20$ at $r=6$), and \Cref{thm:scaling}'s exact linear Gram counts ($99 \to 1{,}289$; $291 \to 5{,}541$ Putinar).
+At $T=16, r=6$, Chain-SOS solves in $3.93$\,s (Putinar) and $5.06$\,s (Schm\"udgen) with $0.064$\,s / $0.079$\,s verification (repairs $\le 1.22\times 10^{-6}$), outperforming uncertified Entropic ($26.1$\,s), while Dense SOS fails at $T\ge 6$ ($r=6$) and $T\ge 12$ ($r=4$).
+Despite $15/28$ \texttt{optimal\_inaccurate} Clarabel exits, independent repair certified 100\% of Chain-SOS runs (max repair $4.22\times 10^{-6}$).

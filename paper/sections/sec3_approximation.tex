@@ -1,0 +1,82 @@
+\section{Quantitative Approximation Rates and Moment-Separation Lower Bound}
+\label{sec:approximation}
+
+We next derive quantitative upper bounds for the exact-moment Chain-SOS gap $V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu)$ and prove a matching $\Omega(r^{-1})$ information-theoretic lower bound.
+
+\subsection{Signed-Tensor SOS Dominance Identities}
+To convert polynomial approximations into SOS feasibility without rate loss, we first establish explicit dominance identities.
+
+\begin{lemma}[Chebyshev and Factor-1 Bernstein Dominance]
+\label{lem:dominance}
+Let $d \ge 1$ and $u_j := (1 + x_j)/2 \in [0,1]$.
+\begin{enumerate}
+    \item[(i)] \emph{Chebyshev dominance:} Any degree-$r$ polynomial $p(x) = \sum_\alpha c_\alpha T_\alpha(x)$ satisfies $\sum_\alpha |c_\alpha| - p(x) \in \SchmCone{2r}([-1,1]^d)$.
+    \item[(ii)] \emph{Factor-1 zero-loss Bernstein dominance:} Any tensor Bernstein polynomial $p(u) = \sum_{\alpha \le \mathbf{m}} c_\alpha b_{\mathbf{m},\alpha}(u)$ of multidegree $\mathbf{m} = (m_1,\dots,m_d)$ satisfies
+    \begin{gather*}
+    \max_{\gamma \le \mathbf{m}} c_\gamma - p(u) \in \SchmCone{D(\mathbf{m})}([-1,1]^d), \\
+    D(\mathbf{m}) := \sum_{j=1}^d 2\lceil m_j/2 \rceil.
+    \end{gather*}
+    The same holds on any sub-box $\prod_{j=1}^d [a_j, b_j]$ with quadratic generators $(x_j - a_j)(b_j - x_j)$.
+\end{enumerate}
+\end{lemma}
+
+The proof (\Cref{app:proof_lem1}) uses $1 \pm T_j(x) = \frac{1}{2}(1\pm T_j(x))^2 + \frac{1}{2}(1-x^2)U_{j-1}(x)^2$ with signed coordinate-product induction for (i), and parity factorization of $u_j^{\alpha_j}(1-u_j)^{m_j-\alpha_j}$ with $u_j = \frac{1}{4}(1+x_j)^2 + \frac{1}{4}(1-x_j^2)$ and partition of unity for (ii).
+Crucially, Part (ii) pays \emph{exact factor $1$}: a polynomial whose Bernstein control points lie above $-\delta$ enters $\SchmCone{D(\mathbf{m})}$ after adding exactly $+\delta$, with zero coefficient-to-SOS inflation.
+
+\subsection{Direct Chain-SOS Approximation Rates}
+\Cref{lem:dominance}(ii) allows direct control-net analysis of both the martingale product $(x_{t+1}-x_t)h_t$ and the Bellman affine transfer $V_{t+1}(x_{t+1}, \frac{t s_t + x_{t+1}}{t+1})$.
+
+\begin{theorem}[Direct Chain-SOS Approximation Rates]
+\label{thm:approx}
+Let $r \ge 8$, $\dcert = 2\lceil r/2 \rceil$, and let $V_r^{\mathrm{Schm}}(\mu)$ be the optimal degree-$r$ Schm\"udgen Chain-SOS value.
+Suppose for every $\eta > 0$ there exists an $\eta$-optimal continuous chain-dual $(\alpha^*, h^*, V^*)$ on $[-1,1]^T$ with $h_t^*$ $L_h$-Lipschitz in $x_t$.
+\begin{enumerate}
+    \item[(a)] \emph{$C^{1,1}$ dual regime ($O(r^{-1})$):} If $\alpha_t^* \in C^{1,1}([-1,1])$ with $\|(\alpha_t^*)''\|_\infty \le M_\alpha$ and $V_t^* \in C^{1,1}([-1,1]^2)$ with gradient Lipschitz constant $M_V$, then
+    \begin{align*}
+    V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu)
+    &\le \frac{4 T (M_\alpha + 16 L_h + 3 M_V)}{r} \\
+    &= O\!\left(\frac{T}{r}\right).
+    \end{align*}
+    \item[(b)] \emph{General Lipschitz regime ($O(r^{-1/2})$):} If $\alpha_t^*$ is $L_\alpha$-Lipschitz and $V_t^*$ is $L_V$-Lipschitz (without $C^{1,1}$ smoothness), then
+    \[
+    V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu) = O\!\left(\frac{T(L_\alpha + L_V)}{\sqrt{r}} + \frac{T L_h}{r}\right).
+    \]
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Proof overview (\Cref{app:proof_thm1}).}
+We approximate $(\alpha^*, h^*, V^*)$ via Bernstein operators of even base degree $m = 2\lfloor \dcert/8 \rfloor \asymp r/4$, ensuring every trivariate $(m,m,2m)$ basis element lies in $\SchmCone{4m} \subseteq \SchmCone{\dcert}$.
+Degree elevation yields $O(L_h/m)$ control-point error for the martingale term under mere Lipschitzness of $h_t^*$.
+For the affine Bellman transfer $B_{m,m}[\hat{V}_{t+1}^*](u_{t+1}, a_t \bar{s}_t + (1-a_t)u_{t+1})$, a two-stage Binomial--Hypergeometric coupling expresses each control point as $\E[\hat{V}_{t+1}^*(P/m, Q/m)]$ with \emph{exact mean} $(\frac{\ell}{2m}, a_t\frac{j}{m} + (1-a_t)\frac{\ell}{2m})$ and variance $\le \frac{3}{4m}$ (and similarly $\le \frac{1}{4m}$ under de Casteljau terminal-branch subdivision).
+Under $C^{1,1}$ regularity, the linear Taylor term vanishes, giving $O(M_V/m)$ control-point error and $O(T/r)$ via \Cref{lem:dominance}(ii); under global Lipschitzness, Cauchy--Schwarz (or mollification at scale $\eps \asymp r^{-1/2}$ feeding into Part (a)) gives $O(T r^{-1/2})$.
+
+\begin{remark}[Honest Regularity Boundary from Stage 0 Gates]
+\label{rem:stage0_honesty}
+Pre-committed Stage 0 operator probes (\Cref{app:stage0_diagnostics}) confirmed first-order SOS-margin decay for Bernstein $C^{1,1}$ transfers ($\eta = 0.909, 0.990$), while showing that neither Jackson nor Bernstein passes a general first-order gate on arbitrary Lipschitz kinks (Bernstein: $0.472, 0.262$; Jackson: $0.342, 0.524$).
+Hence $O(r^{-1/2})$ is the honest rigorous worst-case bound under global Lipschitzness alone, whereas Experiment 1 empirically observes $\sim r^{-1}$ on Asian straddles---leaving kink-localized SOS rates open.
+\end{remark}
+
+\subsection{Information-Theoretic $\Omega(r^{-1})$ Lower Bound}
+
+\begin{theorem}[$\Omega(r^{-1})$ Moment-Separation Lower Bound]
+\label{thm:lower_bound}
+For every even $r \ge 2$, horizon $T \ge 2$, and $\rho \in (0,1)$, there exist discrete marginal sequences $\mu^{+(r)}, \mu^{-(r)} \in \Pcal([-1,1])^T$ such that:
+(i) $\mu^{+(r)}$ and $\mu^{-(r)}$ share identical marginal moments up to degree $r$ at every date $t$;
+(ii) both sequences are strictly in convex order; and
+(iii) for $c(x) = |\frac{1}{T}\sum_{t=1}^T x_t|$,
+\[
+\bigl|\Vstar(\mu^{+(r)}) - \Vstar(\mu^{-(r)})\bigr| \ge \frac{c_0}{r}
+\]
+for $c_0 > 0$ depending only on $\rho$ (at $\rho=0.75, T=3$, exact LP evaluation gives $r \cdot |\Vstar(\mu^{+(r)}) - \Vstar(\mu^{-(r)})| \to 0.396$).
+Thus no method accessing only degree-$r$ marginal moments can achieve a uniform rate faster than $\Omega(r^{-1})$.
+\end{theorem}
+
+The construction (\Cref{app:proof_thm2}) places exact rational Lagrange weights on $r+2$ Remez alternation nodes of $|x|$ (annihilating powers $0,\dots,r$ while separating $\int |x|\,d\nu^\pm$ by $2E_r$, where $r E_r \to \beta \approx 0.2801695$ \cite{bernstein1914meilleure}), rescales by $\rho$, and adds independent Rademacher steps $\pm\sigma$ with $\sigma = \min(\frac{1-\rho}{T-1}, \frac{\rho}{16r\sqrt{T}})$.
+Martingale orthogonality $\E_\pi[(X_t-X_1)^2] = (t-1)\sigma^2$ bounds the Asian drift uniformly across all couplings, preserving $\Omega(r^{-1})$ separation and establishing minimax optimality of the $r^{-1}$ barrier.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_rates.pdf}
+\caption{\textbf{Experiment 1 (Exact-moment convergence and moment barrier).} Certified excess $\Vcert - \Vstar$ versus degree $r \in \{2,4,6,8,10,12\}$ for Family A and moment-matched pairs Family B$^\pm$ (\Cref{thm:lower_bound}). At $K=0$, Family B$^-$ tracks the $\Omega(r^{-1})$ moment-separation gap (black $+$).}
+\label{fig:exp1_rates}
+\end{figure*}

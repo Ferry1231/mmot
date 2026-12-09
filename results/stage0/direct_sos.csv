@@ -1,0 +1,7 @@
+basis,dimension,squared_terms
+chebyshev,1,5
+chebyshev,2,17
+chebyshev,3,65
+bernstein,1,2
+bernstein,2,8
+bernstein,3,26

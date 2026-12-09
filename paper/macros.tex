@@ -1,0 +1,73 @@
+% Canonical Mathematical Macros for Certifiable Path-Dependent MMOT
+% Enforces 100% notation consistency across main text, appendices, tables, and figures.
+
+% Sets and Spaces
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Ical}{\mathcal{I}}
+\newcommand{\Xcal}{\mathcal{X}}
+\newcommand{\Pcal}{\mathcal{P}}
+\newcommand{\Mcal}{\mathcal{M}}
+\newcommand{\Dcal}{\mathcal{D}}
+\newcommand{\Bcal}{\mathcal{B}}
+\newcommand{\Fcal}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+
+% Convex order and probability
+\newcommand{\cx}{\preceq_{\mathrm{cx}}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Wone}{W_1}
+
+% SOS cones and polynomial spaces
+\newcommand{\Poly}{\mathcal{P}}
+\newcommand{\SOS}{\Sigma}
+\newcommand{\PutCone}[1]{\Sigma_{#1}^{\mathrm{Put}}}
+\newcommand{\SchmCone}[1]{\Sigma_{#1}^{\mathrm{Schm}}}
+\newcommand{\dcert}{d_{\mathrm{cert}}}
+\newcommand{\Cheb}{T}
+\newcommand{\Bern}{B}
+
+% MMOT Values & Certificates
+\newcommand{\Vstar}{V^*}
+\newcommand{\Vcert}{V^{\mathrm{cert}}}
+\newcommand{\Vhat}{\widehat{V}}
+\newcommand{\Vraw}{V^{\mathrm{raw}}}
+\newcommand{\Drep}{\Delta_{\mathrm{rep}}}
+\newcommand{\PoC}{\mathrm{PoC}}
+
+% Norms and operators
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\ip}[2]{\left\langle #1, #2 \right\rangle}
+\newcommand{\lonec}[1]{\lVert #1 \rVert_{1}}
+\newcommand{\linf}[1]{\lVert #1 \rVert_{\infty}}
+\newcommand{\alphaNonConst}[1]{\alpha_{#1,1:r}}
+\newcommand{\alphanorm}[1]{\lVert \alpha_{#1,1:r} \rVert_1}
+\newcommand{\hatalphanorm}[1]{\lVert \hat{\alpha}_{#1,1:r} \rVert_1}
+\newcommand{\derivnorm}[1]{\lVert \alpha'_{#1} \rVert_\infty}
+
+% Estimator names (consistent typography)
+\newcommand{\empunreg}{\texttt{empirical\_unreg}}
+\newcommand{\cheblone}{\texttt{cheb\_l1\_robust}}
+\newcommand{\lipwone}{\texttt{lipschitz\_w1}}
+\newcommand{\sampsplit}{\texttt{sample\_split}}
+
+% Misc math
+\newcommand{\pospart}[1]{\left(#1\right)_+}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bigo}{O}
+\newcommand{\bigomega}{\Omega}
+\newcommand{\asympO}{\asymp}
+\newcommand{\neval}{n_{\mathrm{eval}}}
+\newcommand{\ntrain}{n_{\mathrm{train}}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\lambdamin}{\lambda_{\min}}

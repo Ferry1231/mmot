@@ -1,0 +1,307 @@
+\section{Proofs of Quantitative Approximation Rates and Moment-Separation Lower Bound}
+\label{app:approx}
+
+\subsection{Proof of \Cref{thm:approx} (Direct Chain-SOS Approximation Rates)}
+\label{app:proof_thm1}
+
+\begin{proof}[Proof of \Cref{thm:approx}]
+Let $r \ge 8$ and set $\dcert := 2\lceil r/2 \rceil \ge r$. Choose the even base Bernstein degree
+\begin{equation}
+\label{eq:appC_m_def}
+m := 2 \left\lfloor \frac{\dcert}{8} \right\rfloor \ge 2.
+\end{equation}
+Observe that $4m \le \dcert$, $2m \le r$, and $m \ge \frac{r}{8}$ for all $r \ge 8$ (in fact $m \ge \frac{r - 6}{4}$).
+We work in the affine-shifted unit-box coordinates $u_t := \frac{1+x_t}{2} \in [0,1]$, $\bar{s}_t := \frac{1+s_t}{2} \in [0,1]$, and $\bar{K} := \frac{1+K}{2} \in [0,1]$.
+Under this affine change of variables, the Markov transition preserves convex combinations exactly:
+\[
+\bar{s}_{t+1} = a_t \bar{s}_t + (1 - a_t) u_{t+1}, \qquad a_t := \frac{t}{t+1} \in (0,1),
+\]
+and the martingale increment satisfies $x_{t+1} - x_t = 2(u_{t+1} - u_t)$, while $|s_T - K| = 2|\bar{s}_T - \bar{K}|$.
+
+Let $(\alpha^*, h^*, V^*)$ be any feasible (or $\eta$-optimal, for arbitrary $\eta > 0$) continuous dual tuple satisfying the local chain inequalities \eqref{eq:appA_R1}--\eqref{eq:appA_RTm} on $[-1,1]^T$, with $V_1^* \equiv 0$.
+Write $\hat{\alpha}_t^*(u) := \alpha_t^*(2u-1)$, $\hat{V}_t^*(u, \bar{s}) := V_t^*(2u-1, 2\bar{s}-1)$, and $\hat{h}_t^*(u, \bar{s}) := h_t^*(2u-1, 2\bar{s}-1)$ on $[0,1]$ and $[0,1]^2$.
+Define the polynomial approximations via univariate and tensor Bernstein operators:
+\begin{align*}
+\tilde{\alpha}_t(u_t) &:= \sum_{i=0}^m \hat{\alpha}_t^*\!\left(\frac{i}{m}\right) b_{m,i}(u_t) && (t = 1,\dots,T),\\
+\tilde{V}_t(u_t, \bar{s}_t) &:= \sum_{i=0}^m \sum_{j=0}^m \hat{V}_t^*\!\left(\frac{i}{m}, \frac{j}{m}\right) b_{m,i}(u_t) b_{m,j}(\bar{s}_t) && (t = 2,\dots,T),\\
+\tilde{h}_1(u_1) &:= \sum_{k=0}^{m-1} \hat{h}_1^*\!\left(\frac{k}{m-1}\right) b_{m-1,k}(u_1), \\
+\tilde{h}_t(u_t, \bar{s}_t) &:= \sum_{k=0}^{m-1} \sum_{j=0}^m \hat{h}_t^*\!\left(\frac{k}{m-1}, \frac{j}{m}\right) b_{m-1,k}(u_t) b_{m,j}(\bar{s}_t) && (t = 2,\dots,T-1).
+\end{align*}
+Check total degrees in $(x_t, s_t)$: $\deg(\tilde{\alpha}_t) \le m \le r$, $\deg(\tilde{V}_t) \le 2m \le r$, and $\deg(\tilde{h}_t) \le 2m - 1 \le r - 1$.
+Thus $(\tilde{\alpha}, \tilde{h}, \tilde{V})$ lies inside the polynomial decision space of the degree-$r$ Chain-SOS SDP.
+
+We now express each local residual block $\tilde{R}_b$ in an exact tensor Bernstein net and bound its control points from below.
+
+\paragraph{Step 1: Interior blocks ($2 \le t \le T-1$) in trivariate Bernstein net $(m, m, 2m)$.}
+Consider $\tilde{R}_t(u_t, \bar{s}_t, u_{t+1}) := \tilde{\alpha}_t(u_t) + \tilde{V}_t(u_t, \bar{s}_t) + 2(u_{t+1} - u_t)\tilde{h}_t(u_t, \bar{s}_t) - \tilde{V}_{t+1}\!\bigl(u_{t+1}, a_t \bar{s}_t + (1-a_t)u_{t+1}\bigr)$.
+Every summand has multidegree at most $(m, m, 2m)$ in $(u_t, \bar{s}_t, u_{t+1})$.
+Let $C_{i,j,\ell}[\,\cdot\,]$ denote the $(i, j, \ell)$ control point in the $(m, m, 2m)$ Bernstein basis for $(i,j,\ell) \in \{0,\dots,m\}\times\{0,\dots,m\}\times\{0,\dots,2m\}$, and define the grid point $p_{i,j,\ell} := \bigl(\frac{i}{m}, \frac{j}{m}, \frac{\ell}{2m}\bigr) \in [0,1]^3$.
+By partition of unity, elevating a polynomial in an unused variable copies its control points unchanged:
+\begin{equation}
+\label{eq:appC_static_ctrl}
+C_{i,j,\ell}[\tilde{\alpha}_t] = \hat{\alpha}_t^*\!\left(\frac{i}{m}\right), \qquad
+C_{i,j,\ell}[\tilde{V}_t] = \hat{V}_t^*\!\left(\frac{i}{m}, \frac{j}{m}\right).
+\end{equation}
+
+\emph{Martingale hedge control points.}
+Use the exact linear identity $u_{t+1} = \sum_{\ell=0}^{2m} \frac{\ell}{2m} b_{2m,\ell}(u_{t+1})$, the degree-elevation identity
+\[
+b_{m-1,k}(u_t) = \frac{m-k}{m} b_{m,k}(u_t) + \frac{k+1}{m} b_{m,k+1}(u_t),
+\]
+and the multiplication identity $u_t b_{m-1,k}(u_t) = \frac{k+1}{m} b_{m,k+1}(u_t)$.
+Collecting the coefficient of $b_{m,i}(u_t) b_{m,j}(\bar{s}_t) b_{2m,\ell}(u_{t+1})$ gives
+\begin{align*}
+C_{i,j,\ell}\!\left[2(u_{t+1} - u_t)\tilde{h}_t\right]
+&= 2 \frac{\ell}{2m}\!\left[\frac{i}{m}\hat{h}_t^*\!\left(\frac{i-1}{m-1}, \frac{j}{m}\right) + \frac{m-i}{m}\hat{h}_t^*\!\left(\frac{i}{m-1}, \frac{j}{m}\right)\right]
+   - 2\frac{i}{m}\hat{h}_t^*\!\left(\frac{i-1}{m-1}, \frac{j}{m}\right),
+\end{align*}
+with the convention that any term multiplied by $\frac{0}{m}$ is $0$.
+Notice that for every $1 \le i \le m$, $\bigl|\frac{i-1}{m-1} - \frac{i}{m}\bigr| = \frac{m-i}{m(m-1)} \le \frac{1}{m}$, and for every $0 \le i \le m-1$, $\bigl|\frac{i}{m-1} - \frac{i}{m}\bigr| = \frac{i}{m(m-1)} \le \frac{1}{m}$.
+Hence, if $h_t^*$ is $L_h$-Lipschitz in $x_t$ (so $\hat{h}_t^*$ is $2L_h$-Lipschitz in $u_t$), then both $\bigl|\hat{h}_t^*(\frac{i-1}{m-1}, \frac{j}{m}) - \hat{h}_t^*(\frac{i}{m}, \frac{j}{m})\bigr|$ and $\bigl|\hat{h}_t^*(\frac{i}{m-1}, \frac{j}{m}) - \hat{h}_t^*(\frac{i}{m}, \frac{j}{m})\bigr|$ are at most $\frac{2 L_h}{m}$.
+Since $0 \le \frac{\ell}{2m} \le 1$ and $0 \le \frac{i}{m} \le 1$, subtracting $2(\frac{\ell}{2m} - \frac{i}{m})\hat{h}_t^*(\frac{i}{m}, \frac{j}{m})$ yields
+\begin{equation}
+\label{eq:appC_mart_err}
+\left|C_{i,j,\ell}\!\left[2(u_{t+1}-u_t)\tilde{h}_t\right] - 2\!\left(\frac{\ell}{2m} - \frac{i}{m}\right)\hat{h}_t^*\!\left(\frac{i}{m}, \frac{j}{m}\right)\right|
+\le 2 \cdot \frac{2 L_h}{m} + 2 \cdot \frac{2 L_h}{m} = \frac{8 L_h}{m}.
+\end{equation}
+(Notice this $O(m^{-1})$ control-point error holds under mere Lipschitzness of $h_t^*$!)
+
+\emph{Affine Bellman transfer control points.}
+Write $y := u_{t+1}$, $s := \bar{s}_t$, and $a := a_t \in (0,1)$.
+We expand $\tilde{V}_{t+1}(y, a s + (1-a) y)$ in the bidegree-$(m, 2m)$ Bernstein basis of $(s, y)$.
+For any $q \in \{0,\dots,m\}$, the probability that $m$ i.i.d.\ $\mathrm{Bernoulli}(a s + (1-a)y)$ trials yield $q$ successes can be decomposed by first drawing $K \sim \mathrm{Binomial}(m, a)$ (the number of trials using probability $s$) and then independently drawing $Q_1 \sim \mathrm{Binomial}(K, s)$ and $Q_2 \sim \mathrm{Binomial}(m-K, y)$, yielding the exact polynomial identity
+\[
+b_{m,q}\bigl(a s + (1-a) y\bigr) = \sum_{k=0}^m b_{m,k}(a) \sum_{q_1 + q_2 = q} b_{k,q_1}(s)\, b_{m-k,q_2}(y).
+\]
+Multiplying by $b_{m,p}(y)$ and applying the product formula $b_{m,p}(y) b_{m-k,q_2}(y) = \frac{\binom{m}{p}\binom{m-k}{q_2}}{\binom{2m-k}{p+q_2}} b_{2m-k, p+q_2}(y)$, followed by hypergeometric degree elevation of $b_{k,q_1}(s)$ from degree $k$ to $m$ and of $b_{2m-k, p+q_2}(y)$ from degree $2m-k$ to $2m$:
+\[
+b_{k, q_1}(s) = \sum_{j=0}^m \frac{\binom{k}{q_1}\binom{m-k}{j-q_1}}{\binom{m}{j}} b_{m,j}(s), \qquad
+b_{2m-k, w}(y) = \sum_{\ell=0}^{2m} \frac{\binom{2m-k}{w}\binom{k}{\ell-w}}{\binom{2m}{\ell}} b_{2m,\ell}(y),
+\]
+we obtain the exact probabilistic representation of the $(i, j, \ell)$ control point:
+\begin{equation}
+\label{eq:appC_transfer_prob}
+C_{i,j,\ell}\!\left[\tilde{V}_{t+1}\bigl(u_{t+1}, a_t \bar{s}_t + (1-a_t)u_{t+1}\bigr)\right]
+= \E\!\left[\hat{V}_{t+1}^*\!\left(\frac{P}{m}, \frac{Q}{m}\right)\right],
+\end{equation}
+where the random integers $(K, P, Q_1, Q_2)$ with $Q := Q_1 + Q_2$ are generated as follows:
+\begin{enumerate}
+    \item Draw $K \sim \mathrm{Binomial}(m, a_t)$.
+    \item Conditioned on $K = k$: draw $Q_1 \sim \mathrm{Hypergeom}(m, k, j)$ (sampling $k$ slots without replacement from $m$ slots containing $j$ ones), and independently sample $2m - k$ slots without replacement from $2m$ slots containing $\ell$ ones, partitioning those $2m - k$ slots into a fixed subset of size $m$ (containing $P$ ones) and the remaining $m - k$ slots (containing $Q_2$ ones).
+\end{enumerate}
+Let $Z := (P/m, Q/m)$ and $z_0 := \bigl(\frac{\ell}{2m}, a_t \frac{j}{m} + (1-a_t)\frac{\ell}{2m}\bigr)$.
+By symmetry of uniform sampling without replacement, marginally $P \sim \mathrm{Hypergeom}(2m, m, \ell)$ and conditionally given $K=k$, $Q_2 \sim \mathrm{Hypergeom}(2m, m-k, \ell)$.
+We compute exact first and second moments:
+\begin{align*}
+\E\!\left[\frac{P}{m}\right] &= \frac{1}{m}\cdot m\frac{\ell}{2m} = \frac{\ell}{2m}, \\
+\E\!\left[\frac{Q}{m}\right] &= \E\!\left[\frac{K}{m}\frac{j}{m} + \frac{m-K}{m}\frac{\ell}{2m}\right]
+= a_t \frac{j}{m} + (1 - a_t)\frac{\ell}{2m},
+\end{align*}
+so $\E[Z] = z_0$ \emph{exactly}.
+For the variances, using the finite-population hypergeometric variance formula $\Var(\mathrm{Hypergeom}(N, n, G)) = n \frac{G}{N}(1-\frac{G}{N})\frac{N-n}{N-1} \le \frac{n}{4}\frac{N-n}{N-1} \le \frac{n}{4}$:
+\begin{align*}
+\Var\!\left(\frac{P}{m}\right) &= \frac{1}{m^2} m \frac{\ell}{2m}\!\left(1-\frac{\ell}{2m}\right)\frac{m}{2m-1} \le \frac{1}{4m}, \\
+\Var\!\left(\frac{Q}{m}\right) &= \Var\!\left(\E\!\left[\frac{Q}{m} \;\middle|\; K\right]\right) + \E\!\left[\Var\!\left(\frac{Q_1}{m} + \frac{Q_2}{m} \;\middle|\; K\right)\right] \\
+&= \left(\frac{j}{m} - \frac{\ell}{2m}\right)^2 \frac{a_t(1-a_t)}{m} + \frac{1}{m^2}\E\bigl[\Var(Q_1 \mid K) + \Var(Q_2 \mid K)\bigr] \\
+&\le \frac{1}{4m} + \frac{1}{m^2}\E\!\left[\frac{K}{4} + \frac{m-K}{4}\right] = \frac{1}{2m},
+\end{align*}
+where we used conditional independence of $Q_1$ and $Q_2$ given $K$, $|j/m - \ell/(2m)| \le 1$, and $a_t(1-a_t) \le 1/4$.
+Thus
+\begin{equation}
+\label{eq:appC_var_bound}
+\E\!\left[\|Z - z_0\|_2^2\right] = \Var\!\left(\frac{P}{m}\right) + \Var\!\left(\frac{Q}{m}\right) \le \frac{3}{4m}.
+\end{equation}
+
+\paragraph{Step 2: Initial block ($t=1$) and terminal split blocks ($t=T$).}
+For $t=1$, $V_1^* \equiv 0$, $s_1 = x_1$, and $a_1 = 1/2$; setting $j = i$ in Step 1 (with no $s_1$ coordinate, so the net is $(m, 2m)$ in $(u_1, u_2)$) yields the identical martingale error bound $\frac{8L_h}{m}$ and transfer variance bound $\frac{3}{4m}$.
+
+For the terminal plus branch $\Bcal_{T,+} = [-1,1]\times[K, 1]$, introduce the normalized branch coordinate $v := \frac{s_T - K}{1 - K} = \frac{\bar{s}_T - \bar{K}}{1 - \bar{K}} \in [0,1]$, so $\bar{s}_T = (1-v)\bar{K} + v$.
+Expanding $b_{m,q}((1-v)\bar{K} + v)$ in the degree-$m$ Bernstein basis of $v$ via the identical two-stage Bernoulli coupling gives
+\[
+\tilde{V}_T\bigl(u_T, (1-v)\bar{K} + v\bigr) = \sum_{i=0}^m \sum_{j=0}^m \E\!\left[\hat{V}_T^*\!\left(\frac{i}{m}, \frac{Q_+}{m}\right)\right] b_{m,i}(u_T) b_{m,j}(v),
+\]
+where $Q_+ := j + \mathrm{Binomial}(m - j, \bar{K})$.
+Check its mean and variance:
+\[
+\E\!\left[\frac{Q_+}{m}\right] = \frac{j}{m} + \frac{m-j}{m}\bar{K} = \bar{K} + (1 - \bar{K})\frac{j}{m} =: \bar{s}_{+,j} \in [\bar{K}, 1], \qquad
+\Var\!\left(\frac{Q_+}{m}\right) = \frac{(m-j)\bar{K}(1-\bar{K})}{m^2} \le \frac{1}{4m}.
+\]
+Because $s_T - K = (1 - K) v$ is affine in $v$, its degree-$m$ Bernstein control points are exact: $(1-K)\frac{j}{m} = 2(\bar{s}_{+,j} - \bar{K})$.
+The identical argument holds on the minus branch $\Bcal_{T,-} = [-1,1]\times[-1, K]$ with $v_- := \frac{s_T + 1}{K + 1} = \frac{\bar{s}_T}{\bar{K}} \in [0,1]$, where $\bar{s}_T = \bar{K} v_-$ and $Q_- := \mathrm{Binomial}(j, \bar{K})$ satisfies $\E[Q_-/m] = \bar{K}\frac{j}{m} \in [0, \bar{K}]$ and $\Var(Q_-/m) \le \frac{1}{4m}$.
+
+\paragraph{Step 3: Part (a) — $C^{1,1}$ dual regularity ($O(r^{-1})$ rate).}
+Assume $(\alpha^*, h^*, V^*)$ satisfies: each $\alpha_t^* \in C^{1,1}([-1,1])$ with $\|(\alpha_t^*)''\|_\infty \le M_\alpha$, each $h_t^*$ is $L_h$-Lipschitz in $x_t$, and each $V_t^* \in C^{1,1}([-1,1]^2)$ with gradient Lipschitz constant $M_V$ (so $\hat{V}_t^*$ on $[0,1]^2$ has gradient Lipschitz constant $4 M_V$, and $\|(\hat{\alpha}_t^*)''\|_\infty \le 4 M_\alpha$).
+Because $\E[Z] = z_0$, the first-order Taylor term vanishes identically, and the quadratic Taylor remainder yields
+\[
+\left|\E[\hat{V}_{t+1}^*(Z)] - \hat{V}_{t+1}^*(z_0)\right|
+\le \frac{4 M_V}{2} \E\!\left[\|Z - z_0\|_2^2\right]
+\le \frac{3 M_V}{2 m}.
+\]
+Similarly, on both terminal branches $\left|\E[\hat{V}_T^*(i/m, Q_\pm/m)] - \hat{V}_T^*(i/m, \bar{s}_{\pm,j})\right| \le \frac{M_V}{2m}$.
+Because $R_t^*(p_{i,j,\ell}) \ge 0$ at every grid point, combining \eqref{eq:appC_static_ctrl}, \eqref{eq:appC_mart_err}, and the transfer bound shows that every control point of $\tilde{R}_t$ satisfies
+\[
+C_{i,j,\ell}[\tilde{R}_t] \ge -\delta_t, \qquad \delta_t := \frac{8 L_h}{m} + \frac{3 M_V}{2 m} \quad (1 \le t \le T-1),
+\]
+and every control point of $\tilde{R}_{T,\pm}$ satisfies $C_{i,j}[\tilde{R}_{T,\pm}] \ge -\delta_T := -\frac{M_V}{2m}$.
+Since $m$ is even, $D(m, m, 2m) = 4m \le \dcert$ and $D(m, m) = 2m \le \dcert$.
+By \Cref{lem:dominance} (Factor-1 Zero-Loss Bernstein Dominance, applied to $-\tilde{R}_b$ with $M = \delta_b$), the shifted residuals satisfy
+\[
+\tilde{R}_t + \delta_t \in \SchmCone{\dcert}(\Bcal_t) \quad (1 \le t \le T-1), \qquad
+\tilde{R}_{T,\pm} + \delta_T \in \SchmCone{\dcert}(\Bcal_{T,\pm}).
+\]
+Hence the tuple $(\tilde{\alpha} + \delta, \tilde{h}, \tilde{V})$ is strictly feasible for the degree-$r$ Schm\"udgen Chain-SOS SDP!
+Finally, for each univariate static potential $\alpha_t^*$, the classical Bernstein approximation bound on $[0,1]$ gives $\|\tilde{\alpha}_t - \alpha_t^*\|_\infty \le \frac{\|(\hat{\alpha}_t^*)''\|_\infty}{8 m} \le \frac{M_\alpha}{2m}$.
+Summing the objective error and local cash shifts over $t=1,\dots,T$:
+\begin{align*}
+V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu)
+&\le \eta + \sum_{t=1}^T \int_{-1}^1 (\tilde{\alpha}_t - \alpha_t^*)\,d\mu_t + \sum_{t=1}^{T-1} \delta_t + \delta_T \\
+&\le \eta + \frac{T M_\alpha}{2m} + (T-1)\!\left(\frac{8 L_h}{m} + \frac{3 M_V}{2 m}\right) + \frac{M_V}{2m}.
+\end{align*}
+Since $\eta > 0$ is arbitrary and $m \ge r/8$ for $r \ge 8$, letting $\eta \downarrow 0$ yields
+\[
+V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu) \le \frac{4 T (M_\alpha + 16 L_h + 3 M_V)}{r} = O\!\left(\frac{T}{r}\right).
+\]
+
+\paragraph{Step 4: Part (b) — General Lipschitz payoffs and duals ($O(r^{-1/2})$ rate).}
+Now assume only $L$-Lipschitz regularity: each $\alpha_t^*$ is $L_\alpha$-Lipschitz, $h_t^*$ is $L_h$-Lipschitz in $x_t$, and $V_t^*$ is $L_V$-Lipschitz on $[-1,1]^2$ (equivalently, $\hat{\alpha}_t^*$ and $\hat{V}_t^*$ are $2L_\alpha$- and $2L_V$-Lipschitz on $[0,1]$ and $[0,1]^2$).
+We give two complementary derivations that produce the same $O(T r^{-1/2})$ rate:
+\begin{enumerate}
+    \item \emph{Direct Cauchy--Schwarz Bernstein bound:} Applying Cauchy--Schwarz to \eqref{eq:appC_var_bound} directly bounds the transfer control-point error:
+    \[
+    \left|\E[\hat{V}_{t+1}^*(Z)] - \hat{V}_{t+1}^*(z_0)\right|
+    \le 2 L_V \E\bigl[\|Z - z_0\|_2\bigr]
+    \le 2 L_V \sqrt{\E\bigl[\|Z - z_0\|_2^2\bigr]}
+    \le \frac{\sqrt{3}\, L_V}{\sqrt{m}},
+    \]
+    and on the terminal branches $\left|\E[\hat{V}_T^*(i/m, Q_\pm/m)] - \hat{V}_T^*(i/m, \bar{s}_{\pm,j})\right| \le \frac{L_V}{\sqrt{m}}$.
+    Similarly, for univariate static potentials, $|\tilde{\alpha}_t(u) - \hat{\alpha}_t^*(u)| \le 2L_\alpha \E[|\mathrm{Bin}(m,u)/m - u|] \le 2L_\alpha \sqrt{\frac{u(1-u)}{m}} \le \frac{L_\alpha}{\sqrt{m}}$.
+    Applying \Cref{lem:dominance} with $\delta_t = \frac{8 L_h}{m} + \frac{\sqrt{3}\,L_V}{\sqrt{m}}$ and $\delta_T = \frac{L_V}{\sqrt{m}}$ yields
+    \[
+    V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu) \le \frac{T L_\alpha}{\sqrt{m}} + (T-1)\!\left(\frac{8 L_h}{m} + \frac{\sqrt{3}\,L_V}{\sqrt{m}}\right) + \frac{L_V}{\sqrt{m}} = O\!\left(\frac{T (L_\alpha + L_V)}{\sqrt{r}} + \frac{T L_h}{r}\right).
+    \]
+    \item \emph{Mollification reduction to Part (a):} Equivalently, extend each $L$-Lipschitz function $f \in \{\alpha_t^*, V_t^*\}$ to $\R^d$ preserving its Lipschitz constant (e.g.\ by Kirszbraun/McShane extension) and convolve with a standard radial $C^\infty$ mollifier $\varphi_\eps(z) = \eps^{-d}\varphi(z/\eps)$ supported on the unit ball ($\int \varphi = 1$, $\int \|\nabla \varphi\|_2 = C_\varphi$). Then $f_\eps := f * \varphi_\eps$ satisfies $\|f_\eps - f\|_\infty \le \eps L$ and $\|\nabla f_\eps(z) - \nabla f_\eps(z')\|_2 \le \frac{C_\varphi L}{\eps}\|z - z'\|_2$.
+    Replacing $(\alpha_t^*, V_t^*)$ by $(\alpha_{t,\eps}^*, V_{t,\eps}^*)$ (leaving $h_t^*$ unsmoothed, since \eqref{eq:appC_mart_err} already achieves $O(L_h / m)$ under mere Lipschitzness) perturbs each local inequality by at most $\eps(L_\alpha + 2 L_V)$ (compensated by shifting $\alpha_{t,\eps}^*$ upward by $\eps(L_\alpha + 2 L_V)$) and produces a $C^{1,1}$ feasible tuple with seminorm $O((L_\alpha + L_V)/\eps)$.
+    Applying Part (a) gives excess error $O\!\left(T (L_\alpha + L_V) \bigl(\eps + (\eps r)^{-1}\bigr) + T L_h r^{-1}\right)$.
+    Optimizing $\eps \asymp r^{-1/2}$ recovers the identical rigorous $O(T (L_\alpha + L_V) r^{-1/2} + T L_h r^{-1})$ upper bound!
+\end{enumerate}
+\end{proof}
+
+\subsection{Proof of \Cref{thm:lower_bound} (Information-Theoretic $\Omega(r^{-1})$ Moment-Separation Lower Bound)}
+\label{app:proof_thm2}
+
+\begin{proof}[Proof of \Cref{thm:lower_bound}]
+Fix an even degree $r = 2m \ge 2$, a horizon $T \ge 2$, and scaling parameter $\rho \in (0, 1)$ (in our experiments, $\rho = 3/4$).
+
+\paragraph{Step 1: Moment-matched initial laws via Chebyshev equioscillation.}
+Let $p_r^*$ be the unique polynomial of degree at most $r$ minimizing the uniform error on $[-1, 1]$ to $f(x) := |x|$:
+\[
+E_r := \inf_{\deg(p) \le r} \sup_{x \in [-1,1]} \bigl||x| - p(x)\bigr| = \sup_{x \in [-1,1]} \bigl||x| - p_r^*(x)\bigr|.
+\]
+Because $f(-x) = f(x)$, uniqueness implies $p_r^*$ is an even polynomial of degree $\le r$.
+By Chebyshev's equioscillation theorem, there exist at least $r+2$ strictly increasing alternation points $-1 \le z_0 < z_1 < \dots < z_{r+1} \le 1$ and a sign $\sigma_0 \in \{-1,+1\}$ such that
+\begin{equation}
+\label{eq:appC_equiosc}
+|z_i| - p_r^*(z_i) = \sigma_0 (-1)^i E_r \qquad \forall i \in \{0, 1, \dots, r+1\}.
+\end{equation}
+(Specifically, by even symmetry there are $m+2$ nonnegative extrema $0 = u_0 < u_1 < \dots < u_{m+1} = 1$, whose reflections yield $r+3$ alternation points; dropping the endpoint $+1$ retains $r+2$ strictly ordered alternation points, matching \texttt{mmot\_sos/marginals.py}.)
+
+Define the Lagrange (divided-difference) signed weights on $\{z_0,\dots,z_{r+1}\}$:
+\[
+w_i := \prod_{\substack{0 \le j \le r+1 \\ j \ne i}} \frac{1}{z_i - z_j}, \qquad i = 0, 1, \dots, r+1.
+\]
+We verify two classical identities:
+\begin{enumerate}
+    \item \emph{Exact annihilation of all moments up to degree $r$:}
+    For any polynomial $q$ of degree at most $r$, its degree-$(r+1)$ Lagrange interpolant on $\{z_0,\dots,z_{r+1}\}$ coincides with $q$, so the leading $x^{r+1}$ coefficient of that interpolant is identically zero:
+    \begin{equation}
+    \label{eq:appC_annihilate}
+    \sum_{i=0}^{r+1} w_i\, q(z_i) = 0 \qquad \forall q \in \Poly_r(\R).
+    \end{equation}
+    In particular, $\sum_{i=0}^{r+1} w_i z_i^k = 0$ for every $k = 0, 1, \dots, r$.
+    \item \emph{Alternating sign of $w_i$:}
+    Because $z_0 < z_1 < \dots < z_{r+1}$, the product $\prod_{j \ne i}(z_i - z_j)$ has exactly $r + 1 - i$ negative factors (those with $j > i$), so $\operatorname{sgn}(w_i) = (-1)^{r+1-i} = -(-1)^i$ (since $r$ is even).
+\end{enumerate}
+Taking $q \equiv 1$ in \eqref{eq:appC_annihilate} gives $\sum_{w_i > 0} w_i = \sum_{w_i < 0} (-w_i) =: Z > 0$.
+Define the pair of discrete probability measures on $[-1, 1]$:
+\[
+\nu^+ := \frac{1}{Z} \sum_{i:\, w_i > 0} w_i \delta_{z_i}, \qquad
+\nu^- := \frac{1}{Z} \sum_{i:\, w_i < 0} (-w_i) \delta_{z_i}.
+\]
+By \eqref{eq:appC_annihilate}, $\int x^k\,d\nu^+ = \int x^k\,d\nu^-$ for all $k = 0, 1, \dots, r$.
+Moreover, because $\deg(p_r^*) \le r$, \eqref{eq:appC_annihilate} and \eqref{eq:appC_equiosc} yield
+\begin{align}
+\left|\int_{-1}^1 |x|\,d\nu^+(x) - \int_{-1}^1 |x|\,d\nu^-(x)\right|
+&= \frac{1}{Z} \left|\sum_{i=0}^{r+1} w_i \bigl(|z_i| - p_r^*(z_i)\bigr)\right| \nonumber\\
+&= \frac{1}{Z} \left|\sum_{i=0}^{r+1} (-1)^{r+1-i} |w_i| \cdot \sigma_0 (-1)^i E_r\right|
+= \frac{E_r}{Z} \sum_{i=0}^{r+1} |w_i| = 2 E_r, \label{eq:appC_2Er}
+\end{align}
+where the last equality uses $\sum_{i=0}^{r+1} |w_i| = \sum_{w_i > 0} w_i + \sum_{w_i < 0} (-w_i) = 2Z$.
+
+\paragraph{Step 2: Strictly convex-ordered marginal sequences on $[-1,1]^T$.}
+Let $\xi_1, \dots, \xi_{T-1} \stackrel{\text{i.i.d.}}{\sim} \operatorname{Unif}\{-\sigma, +\sigma\}$ be independent symmetric Rademacher increments with amplitude
+\[
+\sigma := \min\!\left(\frac{1-\rho}{T-1},\; \frac{\rho}{16 r \sqrt{T}}\right) > 0
+\]
+(for fixed $T \in \{2,3,4\}$, $\sigma = \min(\frac{1-\rho}{T-1}, \frac{\rho}{16r})$ as implemented in \texttt{moment\_pair} also suffices, as verified below).
+Let $W_1 := 0$ and $W_t := \sum_{u=1}^{t-1} \xi_u$ for $t = 2,\dots,T$.
+For $Y^+ \sim \nu^+$ and $Y^- \sim \nu^-$ independent of $(\xi_1,\dots,\xi_{T-1})$, define the marginal sequences $\mu^{+(r)} = (\mu_1^+,\dots,\mu_T^+)$ and $\mu^{-(r)} = (\mu_1^-,\dots,\mu_T^-)$ by
+\[
+\mu_t^\pm := \Law(\rho Y^\pm + W_t), \qquad t = 1,\dots,T.
+\]
+We verify all three required structural properties:
+\begin{enumerate}
+    \item \emph{Compact box support:} Since $|Y^\pm| \le 1$ and $|W_t| \le (t-1)\sigma \le (T-1)\sigma \le 1 - \rho$, we have $\supp(\mu_t^\pm) \subseteq [-1, 1]$ for all $t$.
+    \item \emph{Strict convex order:} Because $X_{t+1}^\pm = X_t^\pm + \xi_t$ with $\E[\xi_t \mid X_t^\pm] = 0$ and $\Var(\xi_t) = \sigma^2 > 0$, Jensen's inequality gives $\mu_t^\pm \cx \mu_{t+1}^\pm$ with strict inequality $\int x^2\,d\mu_{t+1}^\pm - \int x^2\,d\mu_t^\pm = \sigma^2 > 0$.
+    \item \emph{Identical marginal moments up to degree $r$:} For every $t \in \{1,\dots,T\}$ and $0 \le k \le r$, independence of $Y^\pm$ and $W_t$ gives
+    \[
+    \int_{-1}^1 x^k\,d\mu_t^+(x) - \int_{-1}^1 x^k\,d\mu_t^-(x)
+    = \sum_{j=0}^k \binom{k}{j} \rho^j \bigl(\E[(Y^+)^j] - \E[(Y^-)^j]\bigr)\E[W_t^{k-j}] = 0.
+    \]
+\end{enumerate}
+
+\paragraph{Step 3: Uniform $\Omega(r^{-1})$ separation of primal MMOT values.}
+Consider the strike-$0$ Asian straddle payoff $c(x) = |S_T|$ (recall for $K=0$ and $\E[X_t] = 0$, this equals $2(S_T)_+$ up to a factor of $2$, since $\E[S_T]=0$).
+Let $\pi \in \Mcal(\mu^\pm)$ be \emph{any} martingale coupling of $\mu^\pm$.
+By the martingale property, $\E_\pi[X_1 (X_t - X_1)] = 0$, so
+\[
+\E_\pi\!\left[(X_t - X_1)^2\right] = \E_\pi[X_t^2] - \E_\pi[X_1^2] = \E[W_t^2] = (t-1)\sigma^2.
+\]
+Applying the reverse triangle inequality, the triangle inequality for $S_T - X_1 = \frac{1}{T}\sum_{t=1}^T (X_t - X_1)$, and Cauchy--Schwarz gives
+\begin{align*}
+\bigl|\E_\pi[|S_T|] - \E_{\mu_1^\pm}[|X_1|]\bigr|
+&\le \E_\pi[|S_T - X_1|]
+\le \frac{1}{T}\sum_{t=1}^T \E_\pi[|X_t - X_1|] \\
+&\le \frac{1}{T}\sum_{t=1}^T \sqrt{\E_\pi[(X_t - X_1)^2]}
+= \sigma\, \bar{\tau}_T, \qquad \bar{\tau}_T := \frac{1}{T}\sum_{t=1}^T \sqrt{t-1}.
+\end{align*}
+Since this two-sided bound holds uniformly over \emph{all} $\pi \in \Mcal(\mu^\pm)$, taking suprema over $\pi$ preserves it:
+\[
+\bigl|\Vstar(\mu^\pm) - \E_{\mu_1^\pm}[|X_1|]\bigr| \le \sigma\, \bar{\tau}_T.
+\]
+Combining this with \eqref{eq:appC_2Er} (scaled by $\rho$) yields
+\begin{equation}
+\label{eq:appC_gap_lb}
+\bigl|\Vstar(\mu^{+(r)}) - \Vstar(\mu^{-(r)})\bigr|
+\ge \bigl|\E_{\mu_1^+}[|X_1|] - \E_{\mu_1^-}[|X_1|]\bigr| - 2\sigma \bar{\tau}_T
+= 2\rho E_r - 2\sigma \bar{\tau}_T.
+\end{equation}
+By Bernstein's classical theorem \cite{bernstein1914meilleure}, $\lim_{r \to \infty} r E_r = \beta \approx 0.2801695 > 0$, and there exists a universal constant $c_B > 0$ such that $E_r \ge c_B / r$ for all even $r \ge 2$ (for example, $c_B = 1/4$, attained at $r=2$ where $E_2 = 1/8$, and numerically $r E_r$ increases monotonically from $0.25$ at $r=2$ to $0.279$ at $r=12$ toward $\beta$).
+Since $\bar{\tau}_T < \sqrt{T}$, the choice $\sigma \le \frac{\rho}{16 r \sqrt{T}}$ gives $2\sigma\bar{\tau}_T \le \frac{\rho}{8r}$, whereas $2\rho E_r \ge \frac{2 c_B \rho}{r}$.
+Therefore, for all even $r \ge 2$ and all $T \ge 2$,
+\[
+\bigl|\Vstar(\mu^{+(r)}) - \Vstar(\mu^{-(r)})\bigr| \ge \frac{(2 c_B - 1/8)\rho}{r} = \frac{c_0}{r}
+\]
+with $c_0 = (2c_B - 1/8)\rho > 0$.
+(Even with the simpler horizon-free amplitude $\sigma = \frac{\rho}{16r}$ used in Stage 0 and Experiment 1 for $T \in \{2,3,4\}$, $\bar{\tau}_4 = (1+\sqrt{2}+\sqrt{3})/4 \approx 1.037$, so $2 c_B - \bar{\tau}_4/8 \ge 0.37 > 0$.)
+
+\paragraph{Step 4: Minimax consequence.}
+Let $\mathcal{A}$ be any estimator or convex relaxation whose output depends on $\mu$ solely through its marginal moments up to degree $r$.
+Because $\mu^{+(r)}$ and $\mu^{-(r)}$ share identical degree-$r$ marginal moments at every date $t=1,\dots,T$, we have $\mathcal{A}(\mu^{+(r)}) = \mathcal{A}(\mu^{-(r)})$.
+By the triangle inequality,
+\[
+\max_{\mu \in \{\mu^{+(r)}, \mu^{-(r)}\}} \bigl|\mathcal{A}(\mu) - \Vstar(\mu)\bigr|
+\ge \frac{1}{2}\bigl|\Vstar(\mu^{+(r)}) - \Vstar(\mu^{-(r)})\bigr|
+\ge \frac{c_0}{2r} = \Omega(r^{-1}).
+\]
+In particular, any moment-based upper-bound relaxation must exceed $\max\{\Vstar(\mu^{+(r)}), \Vstar(\mu^{-(r)})\}$ and therefore incurs excess error at least $c_0 / r$ on the smaller member of the pair.
+\end{proof}

@@ -1,0 +1,98 @@
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Official ICML 2027 style (anonymous double-blind submission mode)
+\usepackage{icml2027}
+% For camera-ready version, switch the line above to:
+% \usepackage[accepted]{icml2027}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\input{macros}
+
+% Theorem environments (ICML 2027 standard)
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\icmltitlerunning{Certifiable Path-Dependent Martingale Optimal Transport via Chain-Sparse SOS}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Certifiable Path-Dependent Martingale Optimal Transport via Chain-Sparse Sum-of-Squares: Approximation, Statistical Decoupling, and Horizon Scaling}
+
+  \icmlsetsymbol{equal}{*}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Author}{anon}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{anon}{Anonymous Institution}
+  \icmlcorrespondingauthor{Anonymous Author}{anon@example.com}
+
+  \icmlkeywords{Martingale Optimal Transport, Sum-of-Squares, Semidefinite Programming, Certified Optimization, Statistical Learning Theory, Distributionally Robust Optimization}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Computing rigorously certified super-hedging upper bounds for multi-period path-dependent Martingale Optimal Transport (MMOT) remains challenging: grid and neural solvers suffer severe off-grid path violations or exponential covering blow-up, while dense Sum-of-Squares (SOS) hierarchies explode combinatorially in the horizon $T$.
+We propose a certify-first chain-sparse SOS framework that decouples Markovian path-dependent dual constraints into $T+1$ local Putinar/Schm\"udgen blocks of dimension at most $3$ linked only across adjacent dates, paired with an exact rational dyadic-Cholesky/Gershgorin verifier ensuring global validity on $[-1,1]^T$ regardless of SDP solver tolerances.
+Using a factor-$1$ zero-loss Bernstein SOS dominance identity, we prove $O(T r^{-1})$ certified convergence for $C^{1,1}$ duals, a rigorous $O(T r^{-1/2})$ rate for general Lipschitz payoffs, and a matching $\Omega(r^{-1})$ lower bound for all degree-$r$ moment methods.
+Under independent marginal sampling, we prove unregularized empirical duals are almost surely unbounded below, and establish $(1-\delta)$-valid certified excess-risk bounds for Chebyshev $\ell_1$, Lipschitz--$W_1$, and sample-split estimators whose statistical slack decouples from the $O(r^6)$ Gram size (scaling only as $\sqrt{\log(2Tr/\delta)}$ times static $\ell_1$ norm), matched by an $\Omega(n^{-1/2})$ Le Cam lower bound.
+We prove exact linear-in-horizon $O(T r^6)$ storage with constant max PSD size and temporal bandwidth $1$; across $4{,}800$ statistical runs and horizons up to $T=16$, Chain-SOS achieves $100\%$ certified coverage, $24$--$323\times$ tighter Price of Certification than certified Neural MOT, and solves $T=16, r=6$ in under $5.1$\,s ($<0.08$\,s verify) where Dense SOS fails from $T=6$.
+\end{abstract}
+
+\input{sections/sec1_intro}
+\input{sections/sec2_formulation}
+\input{sections/sec3_approximation}
+\input{sections/sec4_statistics_scaling}
+\input{sections/sec5_experiments}
+\input{sections/sec6_conclusion}
+
+\section*{Impact Statement}
+This paper advances the mathematical theory and certified computation of Martingale Optimal Transport via sparse Sum-of-Squares optimization.
+Its primary applications lie in model-free risk bounding and quantitative finance, where mathematically sound upper bounds help prevent silent under-estimation of tail hedging exposure.
+We foresee no direct negative societal impacts beyond standard considerations for quantitative optimization tools.
+
+\section*{AI Disclosure Statement}
+AI coding and writing assistants were used during the preparation of this manuscript for LaTeX drafting and formatting, figure-generation scripting, and line-by-line auditing of algebraic derivations, numerical table transcription against sealed CSV archives, and citation consistency.
+All mathematical claims, proof steps, experimental designs, and verified numerical results were independently checked and remain the sole responsibility of the authors.
+
+\bibliography{refs}
+\bibliographystyle{icml2027}
+
+\newpage
+\appendix
+\onecolumn
+
+\input{appendix/appA_duality_cert}
+\input{appendix/appB_stage0_dominance}
+\input{appendix/appC_approx_lowerbound}
+\input{appendix/appD_statistics}
+\input{appendix/appE_complexity}
+\input{appendix/appF_experiments}
+
+\end{document}

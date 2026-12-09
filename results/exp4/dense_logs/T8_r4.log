@@ -1,0 +1,4 @@
+/root/workspace/mmot/mmot_sos/experiments.py:27: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  raw, info = model.solve(mom, n, delta, trace=trace)
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(

@@ -1,0 +1,161 @@
+\section{Signed-Tensor SOS Dominance Identities and Stage 0 Mathematical Gates}
+\label{app:dominance}
+
+\subsection{Proof of \Cref{lem:dominance} (Signed-Tensor Chebyshev and Factor-1 Bernstein Dominance)}
+\label{app:proof_lem1}
+
+\begin{proof}[Proof of \Cref{lem:dominance}]
+We establish the Chebyshev and Bernstein dominance identities in turn.
+
+\paragraph{Part (i): Signed-tensor Chebyshev SOS dominance.}
+We first verify the univariate base case on $[-1,1]$. For every integer $j \ge 0$, every $s \in \{-1, +1\}$, and every $x \in [-1,1]$, write $x = \cos\theta$ with $\theta \in [0,\pi]$.
+By definition of the first- and second-kind Chebyshev polynomials, $T_j(\cos\theta) = \cos(j\theta)$ and $U_{j-1}(\cos\theta) = \frac{\sin(j\theta)}{\sin\theta}$ for $j \ge 1$ (with $U_{-1} \equiv 0$).
+Therefore $(1 - x^2) U_{j-1}(x)^2 = \sin^2\theta \cdot \frac{\sin^2(j\theta)}{\sin^2\theta} = \sin^2(j\theta) = 1 - T_j(x)^2$ for all $x \in (-1,1)$, and hence identically as polynomials in $\R[x]$:
+\begin{equation}
+\label{eq:appB_pell}
+T_j(x)^2 + (1 - x^2) U_{j-1}(x)^2 = 1 \qquad \forall j \ge 0.
+\end{equation}
+Expanding the right-hand side below and substituting \eqref{eq:appB_pell} yields the exact algebraic identity
+\begin{equation}
+\label{eq:appB_cheb_1d}
+1 + s T_j(x) = \frac{1}{2}\bigl(1 + s T_j(x)\bigr)^2 + \frac{1}{2}(1 - x^2) U_{j-1}(x)^2.
+\end{equation}
+Indeed, $\frac{1}{2}(1 + 2s T_j + T_j^2) + \frac{1}{2}(1 - T_j^2) = 1 + s T_j$.
+Since $\deg(1 + s T_j) = j$ and $\deg(U_{j-1}) = j-1$ (for $j \ge 1$), every term in \eqref{eq:appB_cheb_1d} has degree at most $2j$, proving $1 + s T_j(x) \in \PutCone{2j}([-1,1])$.
+
+Next, we perform coordinate-product induction on dimension $d \ge 1$ using the elementary signed-product identity: for any $A, B \in \R$ and $s \in \{-1, +1\}$,
+\begin{equation}
+\label{eq:appB_prod_ind}
+1 + s A B = \frac{1}{2}(1 + A)(1 + s B) + \frac{1}{2}(1 - A)(1 - s B).
+\end{equation}
+Verification is immediate by expansion: $\frac{1}{2}(1 + A + s B + s A B + 1 - A - s B + s A B) = 1 + s A B$.
+For any multi-index $\alpha = (\alpha_1,\dots,\alpha_d) \in \N_0^d$ and $s \in \{-1, +1\}$, apply \eqref{eq:appB_prod_ind} inductively with $A = \prod_{i=1}^{d-1} T_{\alpha_i}(x_i)$ and $B = T_{\alpha_d}(x_d)$.
+Because $A$ and $B$ depend on disjoint subsets of variables, multiplying an SOS representation in $(x_1,\dots,x_{d-1})$ with generator subset $J_1 \subseteq \{1,\dots,d-1\}$ by an SOS representation in $x_d$ with generator subset $J_2 \subseteq \{d\}$ produces a valid Schm\"udgen SOS term with concatenated generator subset $J_1 \cup J_2$ and squared product of polynomials.
+The total degree of each resulting term is at most $2\sum_{i=1}^d \alpha_i = 2\|\alpha\|_1$.
+Hence $1 + s T_\alpha(x) \in \SchmCone{2\|\alpha\|_1}([-1,1]^d)$ for every $\alpha \in \N_0^d$ and $s \in \{-1,+1\}$.
+
+Finally, let $p(x) = \sum_\alpha c_\alpha T_\alpha(x)$ be any $d$-variate polynomial with Chebyshev coefficients $\{c_\alpha\}$. Setting $s_\alpha := -\operatorname{sgn}(c_\alpha) \in \{-1, +1\}$ for $c_\alpha \ne 0$, we have $|c_\alpha| - c_\alpha T_\alpha(x) = |c_\alpha|(1 + s_\alpha T_\alpha(x))$, and summing over $\alpha$ gives
+\[
+\sum_\alpha |c_\alpha| - p(x) = \sum_{\alpha:\, c_\alpha \ne 0} |c_\alpha| \bigl(1 - \operatorname{sgn}(c_\alpha) T_\alpha(x)\bigr) \in \SchmCone{2\deg(p)}([-1,1]^d),
+\]
+where $\deg(p) := \max\{\|\alpha\|_1 : c_\alpha \ne 0\}$.
+
+\paragraph{Part (ii): Factor-1 zero-loss Bernstein SOS dominance.}
+Consider the affine isomorphism between the canonical box $[-1,1]^d$ and $[0,1]^d$ given by $u_j := \frac{1+x_j}{2} \in [0,1]$, $1 - u_j = \frac{1-x_j}{2}$, for $j = 1,\dots,d$.
+For any multidegree $\mathbf{m} = (m_1,\dots,m_d) \in \N_0^d$ and multi-index $\alpha \le \mathbf{m}$, the multivariate Bernstein basis polynomial is
+\[
+b_{\mathbf{m},\alpha}(u) := \prod_{j=1}^d b_{m_j, \alpha_j}(u_j), \qquad
+b_{m, k}(v) := \binom{m}{k} v^k (1 - v)^{m-k}.
+\]
+We verify two properties:
+\begin{enumerate}
+    \item \emph{Exact quadratic-box SOS representation of every Bernstein basis element.}
+    For a single coordinate $v = \frac{1+x}{2} \in [0,1]$ and any $0 \le k \le m$, factor the even powers into a square:
+    \[
+    v^k (1 - v)^{m-k} = \Bigl(v^{\lfloor k/2 \rfloor} (1 - v)^{\lfloor (m-k)/2 \rfloor}\Bigr)^2 \cdot v^{k \bmod 2} (1 - v)^{(m-k) \bmod 2}.
+    \]
+    Inspect the parity remainder factor $r_{m,k}(v) := v^{k \bmod 2} (1-v)^{(m-k)\bmod 2}$ in all three cases:
+    \begin{itemize}
+        \item If $k$ and $m-k$ are both even, then $r_{m,k}(v) = 1$, so $b_{m,k}(v)$ is a pure square of degree $m$ (hence in $\PutCone{m}([-1,1])$).
+        \item If $k$ and $m-k$ are both odd (so $m$ is even), then $r_{m,k}(v) = v(1-v) = \frac{1}{4}(1 - x^2)$, so $b_{m,k}(v) = \frac{1}{4}\binom{m}{k}(1-x^2)\bigl(v^{(k-1)/2}(1-v)^{(m-k-1)/2}\bigr)^2 \in \PutCone{m}([-1,1])$.
+        \item If exactly one of $k, m-k$ is odd (so $m$ is odd), then $r_{m,k}(v)$ is either $v$ or $1-v$. Using the exact identities
+        \begin{equation}
+        \label{eq:appB_linear_to_putinar}
+        v = \frac{1+x}{2} = \frac{1}{4}(1+x)^2 + \frac{1}{4}(1-x^2), \qquad
+        1 - v = \frac{1-x}{2} = \frac{1}{4}(1-x)^2 + \frac{1}{4}(1-x^2),
+        \end{equation}
+        we see that $r_{m,k}(v) \in \PutCone{2}([-1,1])$, and hence $b_{m,k}(v) \in \PutCone{m+1}([-1,1])$.
+    \end{itemize}
+    In every case, $b_{m_j, \alpha_j}(u_j) \in \PutCone{2\lceil m_j/2 \rceil}([-1,1])$.
+    Multiplying across distinct coordinates $j = 1,\dots,d$ concatenates the box generators $(1-x_j^2)$ and multiplies the squared factors, yielding
+    \begin{equation}
+    \label{eq:appB_bern_basis_sos}
+    b_{\mathbf{m},\alpha}(u) \in \SchmCone{D(\mathbf{m})}([-1,1]^d), \qquad
+    D(\mathbf{m}) := \sum_{j=1}^d 2\lceil m_j/2 \rceil.
+    \end{equation}
+    (Equivalently, on any sub-box $[a_j, b_j]$ with quadratic generator $g_j(x_j) = (x_j - a_j)(b_j - x_j)$ and normalized coordinate $v_j = \frac{x_j - a_j}{b_j - a_j} \in [0,1]$, the identical relations $v_j(1-v_j) = \frac{g_j(x_j)}{(b_j-a_j)^2}$, $v_j = v_j^2 + v_j(1-v_j)$, and $1-v_j = (1-v_j)^2 + v_j(1-v_j)$ place $b_{\mathbf{m},\alpha}(v)$ directly into the Schm\"udgen cone generated by $\{g_j\}_{j=1}^d$ of degree $D(\mathbf{m})$.)
+
+    \item \emph{Exact factor-1 dominance via partition of unity.}
+    By the binomial theorem on each coordinate, $\sum_{\alpha \le \mathbf{m}} b_{\mathbf{m},\alpha}(u) = \prod_{j=1}^d (u_j + 1 - u_j)^{m_j} \equiv 1$.
+    For any polynomial $p(u) = \sum_{\alpha \le \mathbf{m}} c_\alpha b_{\mathbf{m},\alpha}(u)$ and any scalar $M \ge \max_\gamma c_\gamma$ (in particular $M = \max_\gamma c_\gamma$ or $M = \max_\gamma |c_\gamma|$), every coefficient $M - c_\alpha$ is nonnegative. Therefore
+    \[
+    M - p(u) = \sum_{\alpha \le \mathbf{m}} (M - c_\alpha)\, b_{\mathbf{m},\alpha}(u) \in \SchmCone{D(\mathbf{m})}([-1,1]^d),
+    \]
+    certifying global nonnegativity of $M - p$ on the box with \emph{exact factor 1} (zero coefficient-to-SOS inflation).
+\end{enumerate}
+This completes the proof.
+\end{proof}
+
+\subsection{Stage 0 Mathematical Gate Diagnostics (P0-1 through P0-4)}
+\label{app:stage0_diagnostics}
+
+Prior to committing to our proof architecture, we ran four read-only mathematical verification gates (\texttt{results/stage0\_report.md} and \texttt{results/stage0/}):
+\begin{itemize}
+    \item \textbf{P0-1 (Symbolic SOS Dominance):} SymPy verified \eqref{eq:appB_cheb_1d}, the Bernstein parity factorizations, partition of unity, and \eqref{eq:appB_prod_ind} symbolically for orders $0\text{--}12$ (coordinate basis counts $[13, 169, 2197]$ in dimensions $1, 2, 3$). Explicit signed-tensor witnesses reconstructed the target polynomials coefficient by coefficient across all six $(d, \text{basis})$ combinations.
+    \item \textbf{P0-2 \& P0-3 (Martingale and Affine-Transfer Commutators):} To test whether direct polynomial approximation operators (Jackson-damped Chebyshev vs.\ Bernstein) control the \emph{SOS coefficient margin}---not merely the supremum error---under martingale multiplication $(y-x)h(x,s)$ and Bellman affine substitution $V(y, a s + (1-a) y)$, we measured empirical log-log decay exponents $\eta$ ($\text{norm} \asymp r^{-\eta}$) across five probe regularities (\texttt{smooth}, \texttt{C11}, \texttt{Lip}, growing-frequency $T_{r+1}$ \texttt{leak}, and decaying \texttt{series}). Full results appear in \Cref{tab:stage0_gates} and \Cref{fig:stage0_gates}.
+    \item \textbf{P0-4 (Moment-Separation Lower Bound):} Exact rational Remez/Rademacher pairs $(\mu^{+(r)}, \mu^{-(r)})$ at $\rho = 0.75$ and $\sigma = \rho/(16r)$ confirm $\Omega(r^{-1})$ separation (\Cref{tab:stage0_p04}).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Stage 0 P0-2 and P0-3 empirical decay exponents $\eta$ ($\text{norm} \asymp r^{-\eta}$, unweighted log-log least squares). Boldface highlights the $C^{1,1}$ Bernstein transfer gate (supporting $O(r^{-1})$) and the Lipschitz transfer gates (motivating our rigorous $O(r^{-1/2})$ bound in \Cref{thm:approx}). Source: \texttt{results/stage0\_report.md}.}
+\label{tab:stage0_gates}
+\begin{footnotesize}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lclrrrrr}
+\toprule
+Gate & $a$ & Input & Jack.\ sup $\eta$ & Jack.\ $\ell_1$ $\eta$ & Bern.\ sup $\eta$ & Bern.\ coeff $\eta$ & Margin/sup (J, B) \\
+\midrule
+\texttt{mart} & $0$ & \texttt{smooth} & 1.6488 & 1.6553 & 0.9317 & 1.0115 & 1.16, 1.02 \\
+\texttt{mart} & $0$ & \texttt{C11} & 1.4948 & 1.4468 & 0.9237 & 1.0362 & 1.59, 1.04 \\
+\texttt{mart} & $0$ & \texttt{Lip} & 1.6434 & 1.3875 & 0.9460 & 0.9832 & 2.10, 1.25 \\
+\texttt{mart} & $0$ & \texttt{leak} ($T_{r+1}$) & 2.5420 & 2.5420 & 0.2268 & 0.0338 & 1.00, 5.70 \\
+\texttt{mart} & $0$ & \texttt{series} & 1.4710 & 1.5394 & 1.0879 & 1.3098 & 1.58, 1.01 \\
+\midrule
+\texttt{transfer} & $0.5$ & \texttt{smooth} & 1.4257 & 1.3370 & 0.9173 & 1.0396 & 1.50, 1.05 \\
+\texttt{transfer} & $0.8$ & \texttt{smooth} & 1.4344 & 1.3791 & 0.9422 & 1.0413 & 1.13, 1.04 \\
+\texttt{transfer} & $0.5$ & \texttt{C11} & 1.1268 & 0.7917 & 0.8969 & \textbf{0.9091} & 2.97, 1.00 \\
+\texttt{transfer} & $0.8$ & \texttt{C11} & 1.2229 & 1.0210 & 0.9904 & \textbf{0.9904} & 1.65, 1.00 \\
+\texttt{transfer} & $0.5$ & \texttt{Lip} & 0.7395 & \textbf{0.3417} & 0.4725 & \textbf{0.4725} & 3.61, 1.00 \\
+\texttt{transfer} & $0.8$ & \texttt{Lip} & 0.8685 & \textbf{0.5235} & 0.3652 & \textbf{0.2623} & 1.97, 2.68 \\
+\bottomrule
+\end{tabular}
+\end{footnotesize}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Stage 0 P0-4 exact moment-separation lower-bound diagnostics ($\rho = 0.75$, $\sigma = \rho/(16r)$). Fitted gap slopes are $0.9365$ ($T=2$) and $0.9351$ ($T=3$); maximum matched-moment discrepancy is $2.22\times 10^{-16}$; smallest strict convex-order witness is $4.636\times 10^{-4}$. Source: \texttt{results/stage0\_report.md}.}
+\label{tab:stage0_p04}
+\begin{small}
+\begin{tabular}{rrrrr}
+\toprule
+$r$ & Minimax error $E_r$ & $T=2$ gap & $T=3$ gap & $r \times (T=3\text{ gap})$ \\
+\midrule
+2 & 0.125000000 & 0.178710938 & 0.175781250 & 0.351562500 \\
+4 & 0.067620899 & 0.097217534 & 0.095812930 & 0.383251718 \\
+6 & 0.045929062 & 0.066116972 & 0.065191432 & 0.391148592 \\
+8 & 0.034689728 & 0.049961742 & 0.049270791 & 0.394166332 \\
+10 & 0.027845119 & 0.040113142 & 0.039561631 & 0.395616306 \\
+12 & 0.023247326 & 0.033493951 & 0.033034938 & 0.396419250 \\
+\bottomrule
+\end{tabular}
+\end{small}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{subfigure}[b]{0.96\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/stage0_mart.pdf}
+\caption{P0-2 martingale commutator norms.}
+\end{subfigure}
+\vspace{0.6em}
+\begin{subfigure}[b]{0.96\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/stage0_transfer.pdf}
+\caption{P0-3 affine Bellman transfer norms.}
+\end{subfigure}
+\caption{Stage 0 mathematical gate diagnostics comparing SOS coefficient margins (solid) and Lobatto-grid suprema (dotted) for Jackson-damped Chebyshev and Bernstein operators across smooth, $C^{1,1}$, Lipschitz, and leakage probes. Bernstein achieves clean first-order decay on $C^{1,1}$ transfers ($0.909$, $0.990$), whereas neither operator passes a general first-order gate on arbitrary Lipschitz kinks.}
+\label{fig:stage0_gates}
+\end{figure}
