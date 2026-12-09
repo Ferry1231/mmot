@@ -72,7 +72,13 @@ def block_margin(block, w, Qs, ledger=None):
         extra += g.maximum * q * tau
         if ledger is not None:
             ledger["grams"].append(
-                dict(subset=g.subset, q=q, maximum=str(g.maximum), tau=str(upward(tau)))
+                dict(
+                    subset=g.subset,
+                    q=q,
+                    maximum=str(g.maximum),
+                    tau=str(upward(tau)),
+                    tau_exact=str(tau),
+                )
             )
     den = lcm(
         *(d for _, d in terms), *(F(x).denominator for x in block.constant.values())
@@ -86,7 +92,27 @@ def block_margin(block, w, Qs, ledger=None):
     return extra + error
 
 
-def certify(model, strategy, moments, n=None, delta=0.05, holdout=None, details=False):
+def certify(
+    model,
+    strategy,
+    moments,
+    n=None,
+    delta=0.05,
+    holdout=None,
+    details=False,
+    strict_audit=False,
+):
+    try:
+        return _certify(
+            model, strategy, moments, n, delta, holdout, details, strict_audit
+        )
+    except (ValueError, ArithmeticError, np.linalg.LinAlgError) as exc:
+        if not strict_audit:
+            raise
+        return dict(status="verification_failed", reason=str(exc), fallback=False)
+
+
+def _certify(model, strategy, moments, n, delta, holdout, details, strict_audit):
     """Use exact rational moments, or empirical moments evaluated on exact binary samples."""
     if len(strategy["Q"]) != len(model.blocks):
         raise ValueError("incomplete block list")
@@ -104,22 +130,36 @@ def certify(model, strategy, moments, n=None, delta=0.05, holdout=None, details=
     ledgers = []
     for b, Qs in zip(model.blocks, strategy["Q"]):
         ledger = dict(date=b.t, kind=b.kind, grams=[]) if details else None
-        margin = block_margin(b, w, Qs, ledger)
+        margin = (
+            model.control_margin(b, w)
+            if hasattr(model, "control_margin")
+            else block_margin(b, w, Qs, ledger)
+        )
+        if ledger is not None:
+            ledger["margin_exact"] = str(margin)
         if details:
             ledgers.append(ledger)
         name = "L" if b.kind.startswith("deriv") else "phi"
         key = (name, b.t)
         repairs[key] = max(repairs.get(key, F(0)), margin)
         diagnostics.append(str(upward(margin)))
+    actual = {}
     for key, margin in repairs.items():
         j = model.fields[key][0][0]
-        w[j] = upper_float(F(w[j]) + margin)
+        before = F(w[j])
+        w[j] = upper_float(before + margin)
+        actual[key] = F(w[j]) - before
     exact = F(0)
     ls = F(0)
     energy = F(0)
     used = holdout if model.mode == "sample_split" else moments
     if used is None or np.shape(used) != (model.T, model.r + 1):
         raise ValueError("invalid evaluation moments")
+    if strict_audit and any(
+        not isinstance(v, (F, int, np.integer))
+        for v in np.asarray(used, dtype=object).flat
+    ):
+        raise ValueError("strict audit requires exact rational moments")
     for t, row in enumerate(model.canonical_moments(used), 1):
         coef = [F(c) for c in w[model.fields["phi", t][0]]]
         if abs(F(row[0]) - 1) > F(1, 10**12):
@@ -132,12 +172,14 @@ def certify(model, strategy, moments, n=None, delta=0.05, holdout=None, details=
         ctx.prec = 55
         ctx.rounding = ROUND_CEILING
         obj = upward(exact)
+        allowance = Decimal(0)
+        radius = Decimal(0)
         if model.mode in ("cheb_l1_robust", "lipschitz_w1", "sample_split"):
             # Decimal ln and sqrt are correctly rounded to nearest. Move outward.
-            D = upward(1 / F(delta))
+            D = upward(1 / (F(str(delta)) if strict_audit else F(delta)))
             if model.mode == "sample_split":
                 width2 = upward(energy)
-                obj += (D.ln().next_plus() * width2 / (2 * n)).sqrt().next_plus()
+                allowance = (D.ln().next_plus() * width2 / (2 * n)).sqrt().next_plus()
             else:
                 scale = model.T * (model.r if model.mode == "cheb_l1_robust" else 1)
                 radius = (2 * (2 * scale * D).ln().next_plus() / n).sqrt().next_plus()
@@ -148,8 +190,27 @@ def certify(model, strategy, moments, n=None, delta=0.05, holdout=None, details=
                         F(w[model.fields["L", t][0][0]]) for t in range(1, model.T + 1)
                     )
                 )
-                obj += radius * upward(norm)
+                allowance = radius * upward(norm)
+            obj += allowance
+    audit = {}
+    if strict_audit:
+        cash = sum(v for (name, _), v in actual.items() if name == "phi")
+        audit = dict(
+            status="verified",
+            fallback=False,
+            raw_exact=str(exact - cash),
+            repaired_exact=str(exact),
+            repair_actual_exact=str(cash),
+            repair_ledger=[
+                dict(field=k[0], date=k[1], delta=str(v), actual=str(actual[k]))
+                for k, v in repairs.items()
+            ],
+            stat_margin=str(allowance),
+            radius_upper=str(radius),
+            decimal_rounding_exact=str(F(obj) - exact - F(allowance)),
+        )
     return dict(
+        **audit,
         w=w,
         model=model,
         objective=str(obj),
@@ -238,6 +299,8 @@ def audit_violation(strategy, domain=None, n_random=100000, n_pgd=200):
             or np.any(bounds[:, 0] > bounds[:, 1])
         ):
             raise ValueError("expected a sub-box of the certified trajectory domain")
+    from .revision_math import payoff_value
+
     polys = {k: coefficients(strategy, *k) for k in model.fields}
 
     def val(name, t, x, s=None):
@@ -248,11 +311,11 @@ def audit_violation(strategy, domain=None, n_random=100000, n_pgd=200):
 
     def global_gap(paths):
         S = np.cumsum(paths, axis=1) / np.arange(1, T + 1)
-        gap = payoff_scale * abs(S[:, -1] - K)
+        gap = payoff_scale * payoff_value(S[:, -1], model.payoff, K)
         for j in range(T):
             x = paths[:, j]
             gap -= val("phi", j + 1, x)
-            if j + 1 < T:
+            if j + 1 < T and not model.univariate:
                 gap -= val("h", j + 1, x, S[:, j]) * (paths[:, j + 1] - x)
         return gap
 
@@ -265,15 +328,16 @@ def audit_violation(strategy, domain=None, n_random=100000, n_pgd=200):
         state = bounds[t - 1]
         running = bounds[:t].mean(axis=0)
         box = [state]
-        if t > 1 and not b.kind.startswith("deriv"):
+        if t > 1 and not model.univariate and not b.kind.startswith("deriv"):
             box.append(running)
-        if t < T and not b.kind.startswith("deriv"):
+        if t < T and not model.univariate and not b.kind.startswith("deriv"):
             box.append(bounds[t])
         lo, hi = np.asarray(box).T.copy()
-        if b.kind == "plus":
-            lo[1] = max(K, lo[1])
-        if b.kind == "minus":
-            hi[1] = min(K, hi[1])
+        if b.kind in model.branches:
+            left, right, *_ = model.branches[b.kind]
+            axis = 0 if model.univariate else 1
+            lo[axis] = max(float(left), lo[axis])
+            hi[axis] = min(float(right), hi[axis])
         if np.any(lo > hi):
             continue
 
@@ -283,12 +347,14 @@ def audit_violation(strategy, domain=None, n_random=100000, n_pgd=200):
                 return -val("L", t, x) - (
                     1 if b.kind.endswith("+") else -1
                 ) * C.chebval(x, C.chebder(polys["phi", t]))
+            if model.univariate:
+                return payoff_scale * abs(x - K) / T - val("phi", t, x)
             s = x if t == 1 else z[:, 1]
             lhs = val("phi", t, x)
             if t > 1:
                 lhs += val("v", t, x, s)
             if t == T:
-                return payoff_scale * abs(s - K) - lhs
+                return payoff_scale * payoff_value(s, model.payoff, K) - lhs
             y = z[:, -1]
             return (
                 val("v", t + 1, y, (t * s + y) / (t + 1))

@@ -1,0 +1,242 @@
+{
+  "results/exp1/continuous_brackets.csv": [
+    1796820923074431313,
+    "ed24ac05a564150294d8fa0ebdba0b9a5114ca70f8ea429c4f0a5c0487dc20b9"
+  ],
+  "results/exp1/continuous_components.csv": [
+    1796820922977433464,
+    "e380f1d76e3160913cce2114605df12d28adb1b8be5e10e3bf23f7467dbff9e6"
+  ],
+  "results/exp1/grid_refinement.csv": [
+    1796823588741717906,
+    "582f888e3eb89b949ef0d6d45dc8968cced6e09bdfe896cba59b7d38021d7559"
+  ],
+  "results/exp1/grid_settlement.csv": [
+    1796823444438423213,
+    "d1290c8ec88825279e4c33c5f381eceef7ec7a7501f93c71f41cd91b7842c5aa"
+  ],
+  "results/exp1/rates.csv": [
+    1796824656974007629,
+    "57eaca3fee715d34dbb920a40c4626fbca481c2e110c73d7d8b0c759a0d302a0"
+  ],
+  "results/exp1/references.csv": [
+    1796823652255064817,
+    "1ce305dd21deaa1d41d5d5dfa7a9276d762a5720a6265f306e38dc8018bb42d8"
+  ],
+  "results/exp1/representative_witness.npz": [
+    1796821361631779559,
+    "42da1cd8850fa578572de32afa8d6625790656e1836eef196eb199de7652eea7"
+  ],
+  "results/exp1/slopes.csv": [
+    1796829227557789463,
+    "6f080ba872916069d6d9b5f6f5f4c9ccb6b95bb875a9e2d2e9ea9fadb59b9c6c"
+  ],
+  "results/exp1/tiebreak_ablation.csv": [
+    1796827598517902396,
+    "65afbbee5b22268094ba129f93b50c35fc75ce813aac0410a215042db6dc36d3"
+  ],
+  "results/exp1/witness_verification.json": [
+    1796822057174917680,
+    "e11f86734b6a656c8bddcd31878c404f6fc515cc6805c0e41dea5160fb81db9e"
+  ],
+  "results/exp2/empirical_order.csv": [
+    1796828945985240482,
+    "c57a7b94829fa69dfeb59e857171262513f9376684630a7535f0ca6f863b7448"
+  ],
+  "results/exp2/priority.csv": [
+    1796828946955218846,
+    "5e52189b19bf9be10110efcbef3f106031dc12c22ea22343f909c87ebd5f0e5c"
+  ],
+  "results/exp2/stats.csv": [
+    1796829170689116148,
+    "9545883e1fe3feef3574306ee1a105794ef8373290709967e64f8a6e28e18b46"
+  ],
+  "results/exp2/stats.csv.bak": [
+    1796828935397476334,
+    "9719eab146e321f6da74f127c8f7c3cf711449d1a7f208c56f5de3b92496034e"
+  ],
+  "results/exp2/summary.csv": [
+    1796829171538096418,
+    "7d8603177df7b5f4295596b98152366276631f5bd2afddbf28576d72b8d4333d"
+  ],
+  "results/exp2/summary.md": [
+    1796829227670786817,
+    "3ecf672ea0ae8699738ebb22db7dfb27cc314e25b166c220dff00cb3d9aa30fe"
+  ],
+  "results/exp2/tail.csv": [
+    1796828933146526401,
+    "4c05086d1f929e4173f01ef4be5bcbdd115dc55399df4bcfaf66287c3bcbbf17"
+  ],
+  "results/exp3/poc_table.csv": [
+    1796829171571095651,
+    "fce2927c0fea20b4dcf2145c505b76a972953bdfbcf36b9536188caae9fee85b"
+  ],
+  "results/exp3/poc_table.tex": [
+    1796829172151082171,
+    "a891a605f682256bb84c526be7e1c3a5f0483886194ca16313ced0f0efc1349b"
+  ],
+  "results/exp4/dense_logs/T12_r4.log": [
+    1796828978223518843,
+    "f6cbe646f1f13ba65b07b23e83e132e777d6d0817dc1a95da9a48fc87f30d609"
+  ],
+  "results/exp4/dense_logs/T12_r6.log": [
+    1796829001934984854,
+    "f6cbe646f1f13ba65b07b23e83e132e777d6d0817dc1a95da9a48fc87f30d609"
+  ],
+  "results/exp4/dense_logs/T16_r4.log": [
+    1796828993000186379,
+    "6376f627baad95d283a04fc4aaa50480f66e5d7372fb857c4dcc22e662828d13"
+  ],
+  "results/exp4/dense_logs/T16_r6.log": [
+    1796829083127137464,
+    "f6cbe646f1f13ba65b07b23e83e132e777d6d0817dc1a95da9a48fc87f30d609"
+  ],
+  "results/exp4/dense_logs/T2_r4.log": [
+    1796828974728597323,
+    "f6cbe646f1f13ba65b07b23e83e132e777d6d0817dc1a95da9a48fc87f30d609"
+  ],
+  "results/exp4/dense_logs/T2_r6.log": [
+    1796828974746596919,
+    "f6cbe646f1f13ba65b07b23e83e132e777d6d0817dc1a95da9a48fc87f30d609"
+  ],
+  "results/exp4/dense_logs/T3_r4.log": [
+    1796828974856594450,
+    "fb4b81339b1ad90ecc26dbe06dde668672064c679967847fafea1dbe9cc28d44"
+  ],
+  "results/exp4/dense_logs/T3_r6.log": [
+    1796828974857594428,
+    "f6cbe646f1f13ba65b07b23e83e132e777d6d0817dc1a95da9a48fc87f30d609"
+  ],
+  "results/exp4/dense_logs/T4_r4.log": [
+    1796828975253585538,
+    "fb4b81339b1ad90ecc26dbe06dde668672064c679967847fafea1dbe9cc28d44"
+  ],
+  "results/exp4/dense_logs/T4_r6.log": [
+    1796828975102588928,
+    "f6cbe646f1f13ba65b07b23e83e132e777d6d0817dc1a95da9a48fc87f30d609"
+  ],
+  "results/exp4/dense_logs/T6_r4.log": [
+    1796828976318561627,
+    "fb4b81339b1ad90ecc26dbe06dde668672064c679967847fafea1dbe9cc28d44"
+  ],
+  "results/exp4/dense_logs/T6_r6.log": [
+    1796828976748551971,
+    "f6cbe646f1f13ba65b07b23e83e132e777d6d0817dc1a95da9a48fc87f30d609"
+  ],
+  "results/exp4/dense_logs/T8_r4.log": [
+    1796828981153453004,
+    "fb4b81339b1ad90ecc26dbe06dde668672064c679967847fafea1dbe9cc28d44"
+  ],
+  "results/exp4/dense_logs/T8_r6.log": [
+    1796829193656581566,
+    "7406477bb6a8b82d067fc1d005286d1b3007d53c903a054801dbb46e3cb883f8"
+  ],
+  "results/exp4/scaling.csv": [
+    1796829194695557344,
+    "d879ebc23b9fdd9a61ca91ba0a0f399c6efb281562dfe296bd17be1df565da55"
+  ],
+  "results/figures/fig1_rates.pdf": [
+    1796829269566803219,
+    "56e2ec74f779f5a16ec142e37e6d3535afb0b316356e5b920a3a22be0cce4c50"
+  ],
+  "results/figures/fig1_rates.png": [
+    1796829271612755060,
+    "1e230021ce8341e0cb80c304944d79371f90348079e03c3801e453c4f408cfc6"
+  ],
+  "results/figures/fig2_stats_decoupling.pdf": [
+    1796829272204741123,
+    "3292019e67086777454e057b79a1a8066b2a2484a8b42c940f02fead07c35246"
+  ],
+  "results/figures/fig2_stats_decoupling.png": [
+    1796829272605731682,
+    "3aad42a079806536daafe5fbd56102366462ffb4b759d69ed28331d79a637a63"
+  ],
+  "results/figures/fig2_stats_decoupling_T4.pdf": [
+    1796829273106719887,
+    "7a7dfbb66a02e79c04a0d490f660cf6872fbb15dc51bceee3d4abd47998b7336"
+  ],
+  "results/figures/fig2_stats_decoupling_T4.png": [
+    1796829273494710751,
+    "9b65ea4bca3da9a5bd12ca52465816c0915b5899b57640853eafe43b0696b59c"
+  ],
+  "results/figures/fig3_poc.pdf": [
+    1796829274564685556,
+    "cf32587f3d6eb3cf9afea05986f561b3644ac24d3b0df10ed0d0d70c03260e23"
+  ],
+  "results/figures/fig3_poc.png": [
+    1796829275393666031,
+    "d88d65d9d37943df45b090b469bae914ab8b567babea0fbdda3936d76142b5b6"
+  ],
+  "results/figures/fig4_scaling.pdf": [
+    1796829276346643586,
+    "4edff43b73472cd7bc2f15d7c59a6919305a19153e0f5b6bcf4c72448969e01e"
+  ],
+  "results/figures/fig4_scaling.png": [
+    1796829276943629524,
+    "090709a49d05fee7b04c367f1d888e7755b9247d1078220208e7737e73baed02"
+  ],
+  "results/figures/stage0_mart.pdf": [
+    1796829262247975401,
+    "f809a23906c3632ce1dd3186d665b54862ad671359373c3dfff0857bad91440d"
+  ],
+  "results/figures/stage0_mart.png": [
+    1796829260714011470,
+    "0a95b258be6ce04b0fa26625fc1539b2f6dad6d184b8cdaf20c2c4179a0a8d49"
+  ],
+  "results/figures/stage0_moments.pdf": [
+    1796829266466876165,
+    "10db47a109f9b2957d718dcc51e1397985fd1cf29e533e0c65a7bb193d2ea2ee"
+  ],
+  "results/figures/stage0_moments.png": [
+    1796829266156883459,
+    "a1802c52c47312be120eaa6c9eebe0a680fbf3a047e0835ddf5bbf0e118abaae"
+  ],
+  "results/figures/stage0_transfer.pdf": [
+    1796829265817891434,
+    "7834bf88570648879decd2afa0a3f752cb036bfa509b74580b91f84959ade1c6"
+  ],
+  "results/figures/stage0_transfer.png": [
+    1796829264275927706,
+    "b99d38eb002cf89feb0801ae21eedd3001cbf57495b10a5d135ede0ccaec9590"
+  ],
+  "results/final_report.md": [
+    1796829227754784850,
+    "4a9f1d52e84b1dcd5988dfdd30f50301ddce4f6925fb70ec986b44098db87647"
+  ],
+  "results/interim_summary.md": [
+    1796826989323663771,
+    "58b2164043ce6aa48f3d7db729d06ba2fdda250e9d32a57037ea00853cd2279d"
+  ],
+  "results/run_metadata.json": [
+    1796829227754784850,
+    "1f137b7c996d7cfdd7a865e5e39b78f929493b60d697cb882c4a38bfc5eab9f1"
+  ],
+  "results/stage0/alternation_measures.csv": [
+    1796822553855929866,
+    "060e9eb268ce09ee78baa20a554cb1fb409f0af045c63bc1887b9b93d9606a32"
+  ],
+  "results/stage0/commutators.csv": [
+    1796822553186948828,
+    "84e1e2fc1e13faae5d64361b85cc6d6bfa6d35063952ae53753fcef731709325"
+  ],
+  "results/stage0/direct_sos.csv": [
+    1796822497954513588,
+    "f8080c7b26934a096dd582a894ba6b6aa1eabd36a85480449242998487a2494d"
+  ],
+  "results/stage0/moment_gaps.csv": [
+    1796822553859929752,
+    "db34006478dc17b611f6def9ad298186f7fc392bbc52136977660b482b430ca2"
+  ],
+  "results/stage0/path_lp.csv": [
+    1796822553863929639,
+    "9eb2cfffbcfca045cdc5682f7326bf387db37ff150276f8c432589dee1328954"
+  ],
+  "results/stage0/slopes.csv": [
+    1796822553908928363,
+    "6868852cd713eadcb04d77adc35769746368b4309f8f40536e5a0c3829b9129b"
+  ],
+  "results/stage0_report.md": [
+    1796822553919928051,
+    "2255a825a7e559a1e37c3f4a90ff5ae4b3c1c7207fe43549a3929571eb73aac8"
+  ]
+}

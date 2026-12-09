@@ -1,0 +1,122 @@
+Screening passed [('H1', 3, 0, 0.2603171155516942), ('H1', 4, 0, 0.32838310292844086), ('H1', 6, 0, 0.4214884751305449), ('H2a', 3, 0, 6.613595706618963), ('H2a', 4, 0, 6.301657458563536), ('H2b', 3, 0, 0.24188346592130724), ('H2b', 4, 0, 0.3283229922223193)]
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:46: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  model.solve(mom, n, timeout=timeout)
+/root/workspace/mmot/scripts/revision/common.py:48: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+E1 178 187.01485526099714

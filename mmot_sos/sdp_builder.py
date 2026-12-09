@@ -42,6 +42,8 @@ class ChainSDP:
         dense=False,
         basis="chebyshev",
         tie_break=0.0,
+        payoff="straddle",
+        static_only=False,
     ):
         if basis not in ("chebyshev", "bernstein"):
             raise ValueError(basis)
@@ -54,6 +56,12 @@ class ChainSDP:
                 "tie_break requires exact moments and a nonnegative finite weight"
             )
         self.tie_break = float(tie_break)
+        self.payoff = payoff
+        self.static_only = static_only
+        if payoff not in ("straddle", "butterfly", "capped") or (
+            payoff != "straddle" and (basis != "chebyshev" or K != 0 or dense)
+        ):
+            raise ValueError("unsupported payoff, coordinate system or strike")
         self.basis = basis
         self.physical_strike = F(K)
         self.payoff_scale = F(1, 2) if basis == "bernstein" else F(1)
@@ -71,6 +79,47 @@ class ChainSDP:
             raise ValueError(mode)
         self.T, self.r, self.K, self.cone, self.mode = T, r, F(K), cone, mode
         self.dense = dense
+        self.univariate = getattr(self, "univariate", False)
+        if self.univariate and (payoff != "straddle" or dense):
+            raise ValueError(
+                "the separable Jensen certificate requires a convex straddle"
+            )
+        b = F(1, 4)
+        if payoff == "straddle":
+            self.branches = {
+                name: segment
+                for name, segment in {
+                    "plus": (
+                        self.K,
+                        F(1),
+                        self.payoff_scale,
+                        -self.K * self.payoff_scale,
+                    ),
+                    "minus": (
+                        F(-1),
+                        self.K,
+                        -self.payoff_scale,
+                        self.K * self.payoff_scale,
+                    ),
+                }.items()
+                if segment[0] < segment[1]
+            }
+        else:
+            cap = [(-1, -b, 0, b), (-b, 0, -1, 0), (0, b, 1, 0), (b, 1, 0, b)]
+            self.branches = {
+                f"branch{i}": tuple(
+                    map(
+                        F,
+                        (
+                            lo,
+                            hi,
+                            m if payoff == "capped" else -m,
+                            c if payoff == "capped" else b - c,
+                        ),
+                    )
+                )
+                for i, (lo, hi, m, c) in enumerate(cap)
+            }
         self.fields = {}
         size = 0
         for t in range(1, T + 1):
@@ -81,7 +130,8 @@ class ChainSDP:
                 ("L", 1, 0),
             ]:
                 if (
-                    (name == "v" and (t == 1 or dense))
+                    (self.univariate and name in ("v", "h"))
+                    or (name == "v" and (t == 1 or dense))
                     or (name == "h" and t == T)
                     or (name == "L" and mode != "lipschitz_w1")
                 ):
@@ -94,22 +144,26 @@ class ChainSDP:
         # Static cash can be moved to maturity by shifting the intervening
         # Bellman constants. At equal population means the same is true for
         # linear holdings via constant predictable trades.
-        for t in range(1, T):
+        for t in range(1, T) if not self.univariate else ():
             self.constraints.append(self.w[self.fields["phi", t][0][0]] == 0)
-            if mode == "exact" and not tie_break:
+            if mode == "exact" and not tie_break and not static_only:
                 self.constraints.append(self.w[self.fields["phi", t][0][1]] == 0)
+        if static_only and not self.univariate:
+            for t in range(1, T):
+                self.constraints.append(self.w[self.fields["h", t][0]] == 0)
         self.blocks = []
-        if dense:
+        if self.univariate:
+            for t in range(1, T + 1):
+                for branch in self.branches:
+                    self._block(t, branch, 1)
+        elif dense:
             for sign in [-1, 1]:
                 self._block(T, "dense" + str(sign), T)
         else:
             self._block(1, "initial", 2)
             for t in range(2, T):
                 self._block(t, "interior", 3)
-            branches = (
-                ["plus"] if K == -1 else (["minus"] if K == 1 else ["plus", "minus"])
-            )
-            for kind in branches:
+            for kind in self.branches:
                 self._block(T, kind, 2)
         if mode == "lipschitz_w1":
             for t in range(1, T + 1):
@@ -172,14 +226,16 @@ class ChainSDP:
                 }
         else:
             field("phi", t, [x])
-            if t > 1:
+            if t > 1 and not self.univariate:
                 field("v", t, [x, s])
-            if kind in ("plus", "minus"):
-                lo, hi = (K, F(1)) if kind == "plus" else (F(-1), K)
-                generators[1] = mul(add(s, unit, -lo), add(scale(unit, hi), s, -1))
-                maxima[1] = (hi - lo) ** 2 / 4
+            if kind in self.branches:
+                lo, hi, slope, intercept = self.branches[kind]
+                axis = 0 if self.univariate else 1
+                generators[axis] = mul(add(s, unit, -lo), add(scale(unit, hi), s, -1))
+                maxima[axis] = (hi - lo) ** 2 / 4
                 constant = scale(
-                    add(s, unit, -K), self.payoff_scale * (-1 if kind == "plus" else 1)
+                    add(scale(s, slope), unit, intercept),
+                    F(-1, self.T if self.univariate else 1),
                 )
             else:
                 y = axes[-1]
@@ -192,6 +248,14 @@ class ChainSDP:
         rows = {k: i for i, k in enumerate(indices(d, degree))}
         local = np.array(list(cols))
         transform = CoeffMap(rows, cols.values())
+        self._positivity(
+            t, kind, d, degree, rows, local, transform, constant, generators, maxima
+        )
+
+    def _positivity(
+        self, t, kind, d, degree, rows, local, transform, constant, generators, maxima
+    ):
+        unit = {(0,) * d: 1}
         rhs = np.zeros(len(rows))
         for k, v in constant.items():
             rhs[rows[k]] = float(v)
@@ -394,4 +458,7 @@ class ChainSDP:
             w=self.w.value.copy(),
             Q=[[g.var.value.copy() for g in b.grams] for b in self.blocks],
         )
+        if self.static_only and not self.univariate:
+            for t in range(1, self.T):
+                strategy["w"][self.fields["h", t][0]] = 0
         return strategy, meta

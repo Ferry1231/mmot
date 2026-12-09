@@ -1,0 +1,51 @@
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+E2 128

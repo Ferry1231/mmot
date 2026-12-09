@@ -1,0 +1,4 @@
+{"file": "results/revision/witness_h1_exact.json", "objective": "0.3272586013800372526740264721242510589806538231203748846", "audit": {"local": 0.0, "global_path": 0.0}}
+{"file": "results/revision/witness_h1_sample.json", "objective": "0.3642845170433856241212345373275508975589989828094561762", "audit": {"local": 0.0, "global_path": 0.0}}
+{"file": "results/revision/witness_h1_cont_sample.json", "objective": "0.3648060412347643033237521852934573288441232002197390485", "audit": {"local": 0.0, "global_path": 0.0}}
+{"file": "results/revision/witness_h2a_exact.json", "objective": "0.02692032360199222979934455730575326899440408157104798193", "audit": {"local": 0.0, "global_path": 0.0}}

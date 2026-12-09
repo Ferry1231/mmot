@@ -1,0 +1,39 @@
+[{'T': 3, 'ref_lower': '1151/3520', 'ref_upper': '12715357404240504653782421139913/38072459051959593673186659532800', 'jensen': '21121/51200', 'static_feasible_lower': '211/512', 'static_gap': 0.23394229558845295, 'jensen_gap': 0.2351703898162898, 'relative_width': 0.021374435463907472, 'knots_per_band': 25, 'upper_repair_exact': '5694803/2075258708292324556800', 'support_radius': '1439/1600', 'interpolation_error': 0, 'global_smoothness': 'C3; fourth derivative jumps at each band endpoint'}, {'T': 4, 'ref_lower': '4899788621132989280532977526679/17702542561780937931057476403200', 'ref_upper': '43302182768343846520233139453523/152289836207838374692746638131200', 'jensen': '75363/204800', 'static_feasible_lower': '753/2048', 'static_gap': 0.2930822633977131, 'jensen_gap': 0.2941641250523486, 'relative_width': 0.027299724372434307, 'knots_per_band': 25, 'upper_repair_exact': '5989/43234556422756761600', 'support_radius': '1439/1600', 'interpolation_error': 0, 'global_smoothness': 'C3; fourth derivative jumps at each band endpoint'}]
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/root/workspace/mmot/scripts/revision/common.py:45: RuntimeWarning: MOSEK unavailable. Using CLARABEL.
+  else model.solve(mom, n)
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(

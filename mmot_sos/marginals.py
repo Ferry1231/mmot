@@ -387,7 +387,7 @@ def component_asian(laws, K=0):
     )
 
 
-def rational_path_bracket(laws, K):
+def rational_path_bracket(laws, K, payoff=None, martingale=True):
     """Recover exact rational primal/dual witnesses from a finite simplex basis."""
     import highspy
     import sympy as sp
@@ -400,7 +400,7 @@ def rational_path_bracket(laws, K):
         for j, p in enumerate(l.exact_p):
             rows.append([int(path[t] == j) for path in paths])
             rhs.append(p)
-    for t in range(len(laws) - 1):
+    for t in range(len(laws) - 1) if martingale else ():
         for past in sorted({path[: t + 1] for path in paths}):
             rows.append(
                 [
@@ -412,9 +412,11 @@ def rational_path_bracket(laws, K):
             )
             rhs.append(0)
     A = sp.Matrix(rows)
+    if payoff is None:
+        payoff = lambda avg: abs(avg - F(K))
     c = sp.Matrix(
         [
-            abs(sum(l.exact_x[j] for l, j in zip(laws, path)) / len(laws) - F(K))
+            payoff(sum(l.exact_x[j] for l, j in zip(laws, path)) / len(laws))
             for path in paths
         ]
     )
