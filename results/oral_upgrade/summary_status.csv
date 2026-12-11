@@ -1,0 +1,8 @@
+模块/表,行数,退出状态
+O2,704,optimal 632、optimal_inaccurate 72
+O3 拟合,60,optimal 30、optimal_inaccurate 30
+O4 调参,36,trained 36
+O4 比较,720,optimal 390、trained 240、optimal_inaccurate 90
+O5 长时域,81,optimal 77、optimal_inaccurate 4
+O5 连续 r12,8,optimal 7、optimal_inaccurate 1
+O6,520,optimal 360、trained 80、analytic 40、optimal_inaccurate 40

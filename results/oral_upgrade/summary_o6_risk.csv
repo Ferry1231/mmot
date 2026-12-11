@@ -1,0 +1,14 @@
+收益,方法,行,覆盖,价格中位数,求解秒,验证秒
+band,chain_bernstein,40,40,0.15,0.7114,0.003421
+band,chain_neural,40,40,2.511,6.03,1.014
+band,cheb_l1,40,40,0.146,0.9736,0.02537
+band,projected_plugin,40,2,0.1136,0.9611,0.02604
+band,sample_split,40,40,0.1449,1.045,0.0257
+band,static_only,40,40,0.15,0.726,0.0254
+straddle,chain_bernstein,40,40,0.2917,0.6962,0.00444
+straddle,chain_neural,40,40,7.282,5.39,0.9221
+straddle,cheb_l1,40,40,0.1508,0.7834,0.02153
+straddle,projected_plugin,40,40,0.08268,1.177,0.02345
+straddle,sample_jensen,40,40,0.08752,0.08566,0
+straddle,sample_split,40,40,0.1202,0.8727,0.0216
+straddle,static_only,40,40,0.1707,0.9427,0.02131

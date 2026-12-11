@@ -1,0 +1,120 @@
+{
+  "initial_paper_changes": {
+    "paper/appendix/appA_duality_cert.tex": [
+      1797004223360024996,
+      "e140a4d50023355522b51c864c62e44668a9219c012ed2d255c86e31a348972f"
+    ],
+    "paper/appendix/appF_experiments.tex": [
+      1797004230924804407,
+      "5a0532b2b57a064241a46e06f05de45e28dd1d5b0487be6659d5666d0806c8d1"
+    ],
+    "paper/figures/app_op_mart.pdf": [
+      1797004094845772210,
+      "848c2419cbca07d19c3ad8b707496c9c2e9b88cbad82a97575b524bdf7263d4c"
+    ],
+    "paper/figures/app_op_transfer.pdf": [
+      1797004097225702821,
+      "278ce8f7a225fda3cd08309d3298307b408c021d673725c12e21cf1118d12ff2"
+    ],
+    "paper/figures/fig1_schematic.pdf": [
+      1797004377421869352,
+      "4d822138cae1101158cc77106e1396d081834380e56d4133e7ed30a5910e6b8c"
+    ],
+    "paper/figures/fig2_rates_barrier.pdf": [
+      1797004378911838848,
+      "644c9fb814439b6b0f2c6b72159fae32f653634e98f9ac2dfbcbc178c124576f"
+    ],
+    "paper/figures/fig3_stats_decoupling.pdf": [
+      1797004379954817476,
+      "e89305ecc4386e49eafe3065f163bb3551c40a843d498ed1bf0fb0f647a42652"
+    ],
+    "paper/figures/fig4_poc_pareto.pdf": [
+      1797004382449766286,
+      "96d944ef8db1241e95570e3cc7e1d9d21126b8c7045844d03d6186e4169f1b69"
+    ],
+    "paper/figures/fig5_scaling.pdf": [
+      1797004383371747349,
+      "5a2591c8850c14c528d0e95b78fa7c9787c97c482a812d2d5395de53fc94a96b"
+    ],
+    "paper/figures/fig_app_stats_T4.pdf": [
+      1797004380990796232,
+      "1a83a7a9f8d229a872533ff36d3cbe54025282587d59b0af4aa5790893851b58"
+    ],
+    "paper/main.pdf": [
+      1797004235650666600,
+      "039e94aa82cecf3862f125de44804fb6de8ef12b499302b141eea3019bb79633"
+    ],
+    "paper/main.tex": [
+      1797004367934062864,
+      "4a16d1b1c990bc516375a479876ee70a24f14723ef7595580fe58da7e2eaea13"
+    ],
+    "paper/scripts/export_appF_tables.py": [
+      1797004368301055402,
+      "197926a659de1ff88c4e9b344a50b83ab7377d63128e03e98f241e8ec43f8219"
+    ],
+    "paper/scripts/make_icml_figs.py": [
+      1797004331493871679,
+      "86adc963b22ce8cf49ef9a6760589d3317a11fa7b2b30b919bbb9eb6c1ebaca5"
+    ],
+    "paper/sections/sec1_intro.tex": [
+      1797004367987061787,
+      "9d68a604f4fe945147f7369d986cfe3f7c12c25e1e5b52d094b782fc50559db8"
+    ],
+    "paper/sections/sec2_formulation.tex": [
+      1797004368039060730,
+      "5bd870fda399f90c43051e1604b0fadadf1e3f3e72de539e26b0feba34dc4beb"
+    ],
+    "paper/sections/sec3_approximation.tex": [
+      1797004368109059306,
+      "71bc08223477cd380f5546a0d2f47837f7b9f43d998f177c3e3fe2c18e5ab2a2"
+    ],
+    "paper/sections/sec4_statistics_scaling.tex": [
+      1797004368160058269,
+      "fd370a7dec00f20378c863583b4022ac33e406730db60edc12f7a79a5e6e503a"
+    ],
+    "paper/sections/sec5_experiments.tex": [
+      1797004194672861502,
+      "743d16b19ef085a89c543f7b2c13c717081a9fcdeb2a0a47883b694fde84beaf"
+    ],
+    "paper/sections/sec6_conclusion.tex": [
+      1797004368222057008,
+      "3543731327c606f4592f6b92c6678960d55b3af9c29a2af1abb2ab713111acd5"
+    ]
+  },
+  "notes": [
+    "O1/O2 supplementary mathematical enclosures and optional sensitivity checks overlapped later main solver windows. Timings are elapsed wall time, not CPU sums.",
+    "The optional den=512 support-grid sensitivity was stopped after both continuous Huber screening goals were independently certified. The 64/128 rational grid checks completed."
+  ],
+  "module_intervals_utc": {
+    "O1 \u4e3b\u6d41\u7a0b": [
+      "2026-12-11T15:54:11.634314+00:00",
+      "2026-12-11T15:57:36.208701+00:00"
+    ],
+    "O2": [
+      "2026-12-11T15:57:36.208701+00:00",
+      "2026-12-11T16:12:16.147081+00:00"
+    ],
+    "O3": [
+      "2026-12-11T16:12:16.682066+00:00",
+      "2026-12-11T16:14:10.147998+00:00"
+    ],
+    "O4": [
+      "2026-12-11T16:14:10.364993+00:00",
+      "2026-12-11T16:15:27.858888+00:00"
+    ],
+    "O5": [
+      "2026-12-11T16:15:28.074882+00:00",
+      "2026-12-11T16:36:22.855801+00:00"
+    ],
+    "O6 \u542b\u56de\u653e": [
+      "2026-12-11T16:36:22.855801+00:00",
+      "2026-12-11T16:37:44.137509+00:00"
+    ],
+    "O1\u2013O6 \u603b\u5899\u949f": [
+      "2026-12-11T15:54:11.634314+00:00",
+      "2026-12-11T16:37:44.137509+00:00"
+    ]
+  },
+  "o1_last_supplement_published_utc": "2026-12-11T16:27:45.468543+00:00",
+  "observed_pytest": "64 passed, 17 warnings in 7.24s"
+}

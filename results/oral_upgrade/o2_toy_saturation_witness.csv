@@ -1,0 +1,9 @@
+r,sos_gap,bernstein_gap,minimum_control_index,r_times_gap,contact_x,hedge_class
+4,0,1/3,2,1.3333333333333333,0,terminal cash shift of fixed quadratic residual
+8,0,1/7,4,1.1428571428571428,0,terminal cash shift of fixed quadratic residual
+12,0,1/11,6,1.0909090909090908,0,terminal cash shift of fixed quadratic residual
+16,0,1/15,8,1.0666666666666667,0,terminal cash shift of fixed quadratic residual
+24,0,1/23,12,1.0434782608695652,0,terminal cash shift of fixed quadratic residual
+32,0,1/31,16,1.032258064516129,0,terminal cash shift of fixed quadratic residual
+48,0,1/47,24,1.0212765957446808,0,terminal cash shift of fixed quadratic residual
+64,0,1/63,32,1.0158730158730158,0,terminal cash shift of fixed quadratic residual

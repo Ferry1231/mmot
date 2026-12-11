@@ -120,6 +120,7 @@ class ChainSDP:
                 )
                 for i, (lo, hi, m, c) in enumerate(cap)
             }
+        self.branches = self.terminal_branches(self.branches)
         self.fields = {}
         size = 0
         for t in range(1, T + 1):
@@ -184,6 +185,18 @@ class ChainSDP:
             )
         self.problem = cp.Problem(cp.Minimize(obj), self.constraints)
 
+    def terminal_value(self, x, s):
+        from .revision_math import payoff_value
+
+        return payoff_value(s, self.payoff, float(self.K))
+
+    def terminal_branches(self, branches):
+        return branches
+
+    def terminal_cost(self, kind, x, s, unit):
+        _, _, slope, intercept = self.branches[kind]
+        return add(scale(s, slope), unit, intercept)
+
     def _block(self, t, kind, d):
         r, K = self.r, self.K
         z = (0,) * d
@@ -234,7 +247,7 @@ class ChainSDP:
                 generators[axis] = mul(add(s, unit, -lo), add(scale(unit, hi), s, -1))
                 maxima[axis] = (hi - lo) ** 2 / 4
                 constant = scale(
-                    add(scale(s, slope), unit, intercept),
+                    self.terminal_cost(kind, x, s, unit),
                     F(-1, self.T if self.univariate else 1),
                 )
             else:
@@ -244,7 +257,7 @@ class ChainSDP:
                 field("v", t + 1, [y, nxt], -1)
                 field("h", t, [x] if t == 1 else [x, s], factor=add(y, x, -1))
         # Even total-degree truncation 2*ceil(r/2).
-        degree = 2 * ((r + 1) // 2)
+        degree = 2 * ((max(r, max(map(sum, constant), default=0)) + 1) // 2)
         rows = {k: i for i, k in enumerate(indices(d, degree))}
         local = np.array(list(cols))
         transform = CoeffMap(rows, cols.values())

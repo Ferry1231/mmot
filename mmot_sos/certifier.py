@@ -299,8 +299,6 @@ def audit_violation(strategy, domain=None, n_random=100000, n_pgd=200):
             or np.any(bounds[:, 0] > bounds[:, 1])
         ):
             raise ValueError("expected a sub-box of the certified trajectory domain")
-    from .revision_math import payoff_value
-
     polys = {k: coefficients(strategy, *k) for k in model.fields}
 
     def val(name, t, x, s=None):
@@ -311,7 +309,7 @@ def audit_violation(strategy, domain=None, n_random=100000, n_pgd=200):
 
     def global_gap(paths):
         S = np.cumsum(paths, axis=1) / np.arange(1, T + 1)
-        gap = payoff_scale * payoff_value(S[:, -1], model.payoff, K)
+        gap = payoff_scale * model.terminal_value(paths[:, -1], S[:, -1])
         for j in range(T):
             x = paths[:, j]
             gap -= val("phi", j + 1, x)
@@ -354,7 +352,7 @@ def audit_violation(strategy, domain=None, n_random=100000, n_pgd=200):
             if t > 1:
                 lhs += val("v", t, x, s)
             if t == T:
-                return payoff_scale * payoff_value(s, model.payoff, K) - lhs
+                return payoff_scale * model.terminal_value(x, s) - lhs
             y = z[:, -1]
             return (
                 val("v", t + 1, y, (t * s + y) / (t + 1))
@@ -366,7 +364,7 @@ def audit_violation(strategy, domain=None, n_random=100000, n_pgd=200):
     return dict(local=max(margins, default=0.0), global_path=glob)
 
 
-def certify_neural(net, raw, T, K, n=None, delta=0.05, grid_size=33):
+def certify_neural(net, raw, T, K, n=None, delta=0.05, grid_size=33, payoff_upper=None):
     """Spectral-norm Lipschitz cover. Evaluate the cover using interval operations."""
 
     if grid_size < 2 or (grid_size - 1) & (grid_size - 2):
@@ -447,7 +445,9 @@ def certify_neural(net, raw, T, K, n=None, delta=0.05, grid_size=33):
                     dx = plus((z[j + 1], z[j + 1]), negate(x))
                     wealth = plus(wealth, times(h, dx))
             s = plus(avg, (-K, -K))
-            worst = max(worst, float(np.max(up(np.maximum(-s[0], s[1]) - wealth[0]))))
+            # Optional one-Lipschitz payoff supplied as an outward interval upper.
+            terminal = np.maximum(-s[0], s[1]) if payoff_upper is None else payoff_upper(*s)
+            worst = max(worst, float(np.max(up(terminal - wealth[0]))))
         repair = max(
             Decimal(0), Decimal.from_float(float(worst)) + gain / (grid_size - 1)
         )
