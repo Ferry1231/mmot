@@ -2,14 +2,13 @@
 \label{sec:formulation}
 
 \subsection{Path-Dependent Martingale Optimal Transport}
-Fix horizon $T \ge 2$, interval $\Ical := [-1, 1]$, and path box $\Xcal := [-1, 1]^T$.
-Given marginals $\mu = (\mu_1,\dots,\mu_T) \in \Pcal([-1,1])^T$ in convex order ($\mu_1 \cx \cdots \cx \mu_T$), the martingale coupling set $\Mcal(\mu) := \{\pi \in \Pcal(\Xcal) : \Law_\pi(X_t) = \mu_t,\; \E_\pi[X_{t+1}-X_t \mid X_1,\dots,X_t] = 0\;\forall t\}$ is nonempty \cite{strassen1965existence}.
-We study payoffs $c(x) = \phi(s_T)$ factoring through the running average $s_1 := x_1$, $s_{t+1} := \frac{t}{t+1} s_t + \frac{1}{t+1} x_{t+1} \in [-1,1]$, where $\phi$ is continuous and piecewise affine across $M$ sub-intervals $I_1,\dots,I_M$ covering $[-1,1]$ ($\phi(s) = \phi_m(s) = a_m s + b_m$ on $I_m = [u_m, v_m]$).
-Our benchmarks span the convex \emph{Asian straddle} $|s_T - \strike|$ ($M=2$, $\strike \in (-1,1)$, affine-equivalent to $(s_T-\strike)_+$), non-convex \emph{Asian butterfly} $(\frac{1}{4} - |s_T|)_+$ ($M=4$, cap $0.25$), and non-convex \emph{capped straddle} $\min(\frac{1}{4}, |s_T|)$ ($M=4$, cap $0.25$), with primal value $\Vstar(\mu) := \sup_{\pi \in \Mcal(\mu)} \E_\pi[\phi(S_T)]$.
+Fix horizon $T \ge 2$, $\Ical := [-1, 1]$, and path box $\Xcal := [-1, 1]^T$.
+For marginals $\mu = (\mu_1,\dots,\mu_T) \in \Pcal([-1,1])^T$ in convex order ($\mu_1 \cx \cdots \cx \mu_T$), the martingale coupling set $\Mcal(\mu) := \{\pi \in \Pcal(\Xcal) : \Law_\pi(X_t) = \mu_t,\; \E_\pi[X_{t+1}-X_t \mid X_{1:t}] = 0\;\forall t\}$ is nonempty \cite{strassen1965existence}.
+We study payoffs $c(x) = \phi(s_T)$ of the running average $s_1 := x_1$, $s_{t+1} := \frac{t}{t+1} s_t + \frac{1}{t+1} x_{t+1} \in [-1,1]$, where $\phi$ is continuous and piecewise affine on $M$ sub-intervals $I_1,\dots,I_M$ ($\phi(s) = \phi_m(s) = a_m s + b_m$ on $I_m = [u_m, v_m]$), covering the convex \emph{Asian straddle} $|s_T - \strike|$ ($M=2$), non-convex \emph{butterfly} $(\frac{1}{4} - |s_T|)_+$ ($M=4$), and \emph{capped straddle} $\min(\frac{1}{4}, |s_T|)$ ($M=4$), with primal value $\Vstar(\mu) := \sup_{\pi \in \Mcal(\mu)} \E_\pi[\phi(S_T)]$.
 
 \subsection{Lossless Chain Localization and Local SOS Cones}
-Pathwise duality minimizes $\sum_{t=1}^T \int \alpha_t\,d\mu_t$ subject to $\sum_{t=1}^T \alpha_t(x_t) + \sum_{t=1}^{T-1} h_t(x_1,\dots,x_t)(x_{t+1}-x_t) \ge \phi(s_T)$ on $[-1,1]^T$ \cite{beiglbock2013model,beiglbock2017complete}, whose dense SOS relaxation forms $T$-variate PSD blocks of size $\tbinom{T+\lceil r/2\rceil}{T}$.
-Markovian continuation potentials $\Uval_t(x_t, s_t)$ ($t=2,\dots,T$; $\Uval_1 \equiv 0$) localize this inequality without loss (\Cref{app:proof_localization}).
+Pathwise duality minimizes $\sum_{t=1}^T \int \alpha_t\,d\mu_t$ subject to $\sum_{t=1}^T \alpha_t(x_t) + \sum_{t=1}^{T-1} h_t(x_{1:t})(x_{t+1}-x_t) \ge \phi(s_T)$ on $[-1,1]^T$ \cite{beiglbock2013model,beiglbock2017complete}, whose dense SOS relaxation forms $\tbinom{T+\lceil r/2\rceil}{T}$-size PSD blocks.
+Markovian continuation potentials $\Uval_t(x_t, s_t)$ ($t=2,\dots,T$; $\Uval_1 \equiv 0$) localize this without gap (\Cref{app:proof_localization}).
 
 \begin{proposition}[Lossless Markovian Chain Localization]
 \label{prop:chain_localization}
@@ -27,31 +26,30 @@ on $\Bcal_1 = [-1,1]^2$, $\Bcal_t = [-1,1]^3$ ($2 \le t < T$), and $\Bcal_{T,m} 
 $\inf \sum_{t=1}^T \int \alpha_t\,d\mu_t = \max_{\pi \in \Mcal(\mu)} \E_\pi[\phi(X_T, S_T)] = \Vstar(\mu)$.
 \end{proposition}
 
-At degree $r \ge 2$, we optimize over Chebyshev $\alpha_t(x_t) = \sum_{k=0}^r \alpha_{t,k} T_k(x_t)$ (gauge $\alpha_{t,0} = 0$, $t < T$), bivariate $\Uval_t$ ($\deg \le r$), and hedges $h_1, h_t$ ($\deg \le r-1$).
-With $\dcert := 2\lceil r/2 \rceil = 2\ell$ and box generators $g_{b,j}(z) := (z_j - u_{b,j})(v_{b,j} - z_j)$ on $\Bcal_b \subseteq [-1,1]^{d_b}$, we require $R_b$ to lie in the Putinar cone $\PutCone{\dcert}(\Bcal_b)$ ($|J| \le 1$) or Schm\"udgen cone $\SchmCone{\dcert}(\Bcal_b)$ ($J \subseteq \{1,\dots,d_b\}$):
+At degree $r \ge 2$, we parameterize $\alpha_t(x_t) = \sum_{k=0}^r \alpha_{t,k} T_k(x_t)$ (gauge $\alpha_{t,0} = 0$, $t < T$), bivariate $\Uval_t$ ($\deg \le r$), and hedges $h_1, h_t$ ($\deg \le r-1$).
+With $\dcert := 2\lceil r/2 \rceil = 2\ell$ and generators $g_{b,j}(z) := (z_j - u_{b,j})(v_{b,j} - z_j)$ on $\Bcal_b \subseteq [-1,1]^{d_b}$, we require $R_b$ in Putinar $\PutCone{\dcert}(\Bcal_b)$ ($|J| \le 1$) or Schm\"udgen $\SchmCone{\dcert}(\Bcal_b)$ ($J \subseteq \{1,\dots,d_b\}$):
 \begin{equation}
 \label{eq:local_sos_cone}
 R_b(z) = \sum_J g_{b,J}(z)\, m_{b,J}(z)^\top Q_{b,J} m_{b,J}(z),\;\; Q_{b,J} \succeq 0,
 \end{equation}
-where $g_{b,J} := \prod_{j\in J} g_{b,j}$ and $m_{b,J}$ is the $d_b$-variate Chebyshev basis of degree $\le \ell - |J|$.
-Let $\Dcal_r$ denote the feasible degree-$r$ Chain-SOS set.
+where $g_{b,J} := \prod_{j\in J} g_{b,j}$, $m_{b,J}$ is the $d_b$-variate degree-$(\ell{-}|J|)$ Chebyshev basis, and $\Dcal_r$ denotes this feasible set.
 
 \subsection{Fail-Closed Exact Rational Verification and Repair}
-Because interior-point solvers can exit inaccurately, our independent verifier (\Cref{fig:schematic}(b)) casts all binary64 entries of $(w, \{Q_{b,J}\})$, branch endpoints, payoff coefficients, and moments into $\Q$, certifies $Q_{b,J} + \tau_{b,J} I \succeq 0$ via dyadic Cholesky and Gershgorin bounds, evaluates the exact Chebyshev residual $\mathrm{res}_b$, and adds $\Delta_b := \|\mathrm{res}_b\|_1 + \sum_J M_{b,J} q_{b,J} \tau_{b,J} \in \Q_{\ge 0}$ ($M_{b,J} := \max_{\Bcal_b} g_{b,J}$, $q_{b,J} := \dim Q_{b,J}$), aborting fail-closed on any non-finite input or factorization error.
+Without trusting solver residuals, our verifier (\Cref{fig:schematic}(b)) casts binary64 entries of $(w, \{Q_{b,J}\})$, branch endpoints, payoffs, and moments to $\Q$, certifies $Q_{b,J} + \tau_{b,J} I \succeq 0$ via dyadic Cholesky and Gershgorin bounds, evaluates exact Chebyshev residuals $\mathrm{res}_b$, and adds $\Delta_b := \|\mathrm{res}_b\|_1 + \sum_J M_{b,J} q_{b,J} \tau_{b,J} \in \Q_{\ge 0}$ ($M_{b,J} := \max_{\Bcal_b} g_{b,J}$, $q_{b,J} := \dim Q_{b,J}$), aborting fail-closed on any non-finite or factorization error.
 
 \begin{proposition}[Multi-Branch Weak Duality \& Verification]
 \label{prop:chain_duality}
 Let $\mu_1 \cx \cdots \cx \mu_T$ on $[-1,1]$.
 (i) If $(\alpha, h, \Uval)$ satisfies \eqref{eq:chain_R1}--\eqref{eq:chain_RT} on all local boxes, then $\sum_{t=1}^T \int \alpha_t\,d\mu_t \ge \Vstar(\mu)$.
-(ii) For \emph{any} finite candidate $(w, \{Q_{b,J}\})$ passing strict verification---regardless of solver status---setting $\tilde{\alpha}_{t,0} := \mathrm{fl}_\uparrow(\alpha_{t,0} + \Delta_t)$ ($t < T$) and $\tilde{\alpha}_{T,0} := \mathrm{fl}_\uparrow(\alpha_{T,0} + \Delta_T)$ with $\Delta_T := \max_{m} \Delta_{T,m}$ yields a pathwise-feasible super-hedge on $[-1,1]^T$ with actual repair $\Drep := \sum_{t=1}^T (\tilde{\alpha}_{t,0} - \alpha_{t,0}) \ge 0$ and deterministic bound $\Vcert \ge \Vstar(\mu)$ under exact moments.
+(ii) For \emph{any} finite candidate $(w, \{Q_{b,J}\})$ passing strict verification---regardless of solver status---setting $\tilde{\alpha}_{t,0} := \mathrm{fl}_\uparrow(\alpha_{t,0} + \Delta_t)$ ($t < T$) and $\tilde{\alpha}_{T,0} := \mathrm{fl}_\uparrow(\alpha_{T,0} + \Delta_T)$ ($\Delta_T := \max_m \Delta_{T,m}$) yields a pathwise-feasible super-hedge on $[-1,1]^T$ with repair $\Drep := \sum_t (\tilde{\alpha}_{t,0} - \alpha_{t,0}) \ge 0$ and deterministic exact-moment bound $\Vcert \ge \Vstar(\mu)$.
 \end{proposition}
 
 The proof (\Cref{app:proof_prop1}) telescopes $\Uval_2,\dots,\Uval_T$ and uses $|T_\beta(z)| \le 1$.
-Validity $\Vstar(\mu) \le \Vcert$ is independent of solver status, while excess-risk bounds retain uncertified solver suboptimality $\eta_{\mathrm{sol}} \ge 0$; we measure tightness via $\PoC := \Vcert - \Vstar(\mu)$.
+Validity $\Vstar(\mu) \le \Vcert$ holds regardless of solver status, while excess-risk bounds retain solver suboptimality $\eta_{\mathrm{sol}} \ge 0$; we measure tightness by $\PoC := \Vcert - \Vstar(\mu)$.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig2_rates_barrier.pdf}
-\caption{\textbf{Exact-moment convergence and $\Omega(r^{-1})$ barrier.} (a) Certified excess at $T=3$ on H1, H2a, and Family A ($\strike=0.15$): Chain-SOS (solid) beats static/Jensen plateaus (dotted) and same-degree Bernstein LP (dashed). (b) Family B ($\strike=0$, $T\in\{2,3,4\}$): moment gaps $|V^*(B^+)-V^*(B^-)|$ track $0.396/r$ while SOS residuals above $\max V^*$ remain two orders of magnitude smaller.}
+\caption{\textbf{Dynamic SOS vs.\ elevated Bernstein LP separation and $\Omega(r^{-1})$ barrier.} (a) Certified excess at $T=3$: Chain-SOS (solid) outpaces both same-degree (dashed) and degree-elevated LP+4 (dash-dot) on $C^{1,1}$ H1-cont Huber ($\eta=2.40$ vs.\ $0.87/0.36$) and H2a Quartic ($\eta=6.06$ vs.\ $1.90/1.32$), plus H1 straddle below its static plateau. (b) Family B ($\strike=0$, $T\in\{2,3,4\}$): exact moment gaps track $0.396/r$ inside $\mathcal{M}_{\mathrm{Lip}}$ while SOS residuals above $\max V^*$ stay two orders smaller.}
 \label{fig:rates_barrier}
 \end{figure*}

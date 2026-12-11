@@ -14,6 +14,7 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[2]
 RESULTS = REPO / "results"
 REV = RESULTS / "revision"
+ORAL = RESULTS / "oral_upgrade"
 OUT_TEX = REPO / "paper/appendix/appF_experiments.tex"
 
 
@@ -58,7 +59,7 @@ def build_appF():
     lines.append(r"\label{app:experiments}")
     lines.append("")
     lines.append(
-        r"All tables in this appendix are exported programmatically and verbatim from read-only CSV and JSON archives under \texttt{results/} and \texttt{results/revision/}. "
+        r"All tables in this appendix are exported programmatically and verbatim from read-only CSV and JSON archives under \texttt{results/}, \texttt{results/revision/}, and \texttt{results/oral\_upgrade/}. "
         r"All SDPs were solved in CPU double precision (\texttt{float64}) with single-threaded BLAS using Clarabel~\cite{goulart2024clarabel} (commercial MOSEK was not installed in the compute environment), and all Chain-Bernstein LPs were solved with HiGHS IPM (Clarabel LP fallback). "
         r"All verification uses strict fail-closed exact rational arithmetic (\Cref{prop:chain_duality}(ii)). "
         r"\Cref{tab:appF_namemap} maps the method names used in the main text to their software identifiers."
@@ -80,6 +81,7 @@ def build_appF():
     lines.append(r"\MLip & \texttt{lipschitz\_w1} & \MStaticSOS & \texttt{static\_only\_sos\_l1} \\")
     lines.append(r"\MSplit & \texttt{sample\_split} & \MUniSOS & \texttt{moment\_static\_sos\_l1} \\")
     lines.append(r"\MCommonMean & \texttt{common\_mean\_plugin} & \MProjPlug\ / Cert. & \texttt{convex\_order\_proj\_plugin} / \texttt{\_cert} \\")
+    lines.append(r"\MChainNeural & \texttt{chain\_neural} & \MFullNeural & \texttt{full\_path\_neural\_same\_weights} \\")
     lines.append(r"\bottomrule")
     lines.append(r"\end{tabular}")
     lines.append(r"\end{footnotesize}")
@@ -445,6 +447,232 @@ def build_appF():
     lines.append(r"\bottomrule")
     lines.append(r"\end{tabular}")
     lines.append(r"\end{scriptsize}")
+    lines.append(r"\end{table}")
+    lines.append("")
+
+    # ------------------------------------------------------------------
+    # F.6 O2–O6 Oral Upgrade Complete Tables (Verbatim from results/oral_upgrade/)
+    # ------------------------------------------------------------------
+    lines.append(r"\clearpage")
+    lines.append(r"\subsection{SOS vs.\ Elevated Bernstein LP Separation (O2) and Dual Regularity Audit (O3)}")
+    lines.append(r"\label{app:exp_o2_o3}")
+    lines.append("")
+    lines.append(
+        r"\Cref{tab:appF_o2} reports fitted certified excess exponents $\eta$ ($\lambda=0$, relative to reference lower bounds) across all $13/16$ screening-passing instances in O2 ($704/704$ rationally verified; $632$ \texttt{optimal}, $72$ \texttt{optimal\_inaccurate}). "
+        r"Among the $9$ polynomial instances, $0/9$ reach $<10^{-7}$ excess at $r\le 6$. "
+        r"\Cref{tab:appF_o3} summarizes the O3 full-box Lobatto derivative audit ($60$ fits at $\lambda=10^{-5}$; S1, $r=10$ shown), confirming non-monotone full-box derivatives due to support-exterior oscillations."
+    )
+    lines.append("")
+
+    o2 = pd.read_csv(ORAL / "summary_o2.csv")
+    lines.append(r"\begin{table}[H]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{O2 dynamic separation fitted excess exponents $\eta$ ($\lambda=0$) across $13/16$ passing benchmarks comparing Schm\"udgen and Putinar Chain-SOS against same-degree (\texttt{LP}) and degree-elevated (\texttt{LP+2}, \texttt{LP+4}) Chain-Bernstein LP. Source: \texttt{results/oral\_upgrade/summary\_o2.csv}.}")
+    lines.append(r"\label{tab:appF_o2}")
+    lines.append(r"\begin{scriptsize}")
+    lines.append(r"\setlength{\tabcolsep}{4.5pt}")
+    lines.append(r"\begin{tabular}{lclrrrrrr}")
+    lines.append(r"\toprule")
+    lines.append(r"Marginal & $T$ & Payoff & Static gap (\%) & Schm.\ $\eta$ & Put.\ $\eta$ & LP $\eta$ & LP+2 $\eta$ & LP+4 $\eta$ \\")
+    lines.append(r"\midrule")
+    for _, row in o2.iterrows():
+        marg = str(row.iloc[0]).replace("_", r"\_")
+        lines.append(
+            f"{marg} & {int(row.iloc[1])} & {row.iloc[2]} & {float(row.iloc[3]):.2f}\\% & "
+            f"{float(row.iloc[4]):.3f} & {float(row.iloc[5]):.3f} & {float(row.iloc[6]):.4f} & "
+            f"{float(row.iloc[7]):.4f} & {float(row.iloc[8]):.4f} \\\\"
+        )
+    lines.append(r"\bottomrule")
+    lines.append(r"\end{tabular}")
+    lines.append(r"\end{scriptsize}")
+    lines.append(r"\end{table}")
+    lines.append("")
+
+    o3 = pd.read_csv(ORAL / "summary_o3.csv")
+    lines.append(r"\begin{table}[H]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{O3 full-box Lobatto derivative audit on S1 (discrete H1 Huber payoff, $r=10$, $\lambda=10^{-5}$; $60$ fits total across $4$ families). Finite-grid maxima lower-bound continuous suprema; final column reports $129$-point backward concave-envelope second difference. Source: \texttt{results/oral\_upgrade/summary\_o3.csv}.}")
+    lines.append(r"\label{tab:appF_o3}")
+    lines.append(r"\begin{scriptsize}")
+    lines.append(r"\setlength{\tabcolsep}{4.5pt}")
+    lines.append(r"\begin{tabular}{crrrrrrr}")
+    lines.append(r"\toprule")
+    lines.append(r"$T$ & $\sum\|\alpha'_t\|_\infty$ & $\max\|\alpha''_t\|_\infty$ & $\max\|\nabla\Uval_t\|_\infty$ & $\max\|\nabla^2\Uval_t\|_\infty$ & $\max\|\partial_x h_t\|_\infty$ & $\sum\|\alpha_{t,1:r}\|_1$ & Concave env.\ $xx$ \\")
+    lines.append(r"\midrule")
+    for _, row in o3.iterrows():
+        lines.append(
+            f"{int(row.iloc[0])} & {float(row.iloc[1]):.1f} & {float(row.iloc[2]):.1f} & "
+            f"{fmt_sci(float(row.iloc[3]))} & {fmt_sci_always(float(row.iloc[4]))} & "
+            f"{float(row.iloc[5]):.1f} & {float(row.iloc[6]):.3f} & {float(row.iloc[7]):.1f} \\\\"
+        )
+    lines.append(r"\bottomrule")
+    lines.append(r"\end{tabular}")
+    lines.append(r"\end{scriptsize}")
+    lines.append(r"\end{table}")
+    lines.append("")
+
+    # F.7 O4 & O5: Same-Weights Chain-Neural, H1-long, Tight H1-cont, Pure Stat Slopes
+    lines.append(r"\clearpage")
+    lines.append(r"\subsection{Same-Weights Chain-Neural Comparison (O4), \texttt{H1-long} Scaling, Tight \texttt{H1-cont} Brackets, and Pure Statistical Slopes (O5)}")
+    lines.append(r"\label{app:exp_o4_o5}")
+    lines.append("")
+    lines.append(
+        r"\Cref{tab:appF_o4} compares \MChainNeural\ (local 3D covering, $35{,}937$ nodes/block) against \MFullNeural\ using identical trained weights ($720$ comparison rows across H1-cont, H2a, S1; $T\in\{3,4\}$). "
+        r"\Cref{tab:appF_o5_long} reports O5's \texttt{H1-long} equal-accuracy and $T=32$ scaling benchmark ($81$ runs; Clarabel wall-time log-slopes $1.12$--$1.28$ at $r=4$, $1.45$--$2.00$ at $r=6$), while \Cref{tab:appF_o5_cont_slopes} summarizes the tightened continuous $C^3$ \texttt{H1-cont} brackets ($r=12$) and O5 pure statistical log-slopes ($42$ cells, $5{,}000$ paired bootstraps)."
+    )
+    lines.append("")
+
+    o4 = pd.read_csv(ORAL / "summary_o4.csv")
+    m_o4 = {
+        "chain_neural": r"\MChainNeural",
+        "full_path_neural_same_weights": r"\MFullNeural",
+        "lp0": r"\MBernLP",
+        "schmudgen": "Chain-SOS (Schm.)",
+    }
+    lines.append(r"\begin{table}[H]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{O4 pooled medians across H1-cont, H2a, and S1 ($T\in\{3,4\}$, $10$ paired seeds, $720$ rows; $n=0$ denotes exact moments). Local PGD is an observed diagnostic lower bound. Source: \texttt{results/oral\_upgrade/summary\_o4.csv}.}")
+    lines.append(r"\label{tab:appF_o4}")
+    lines.append(r"\begin{scriptsize}")
+    lines.append(r"\setlength{\tabcolsep}{4.0pt}")
+    lines.append(r"\begin{tabular}{clrrrrrrr}")
+    lines.append(r"\toprule")
+    lines.append(r"$n$ & Method & Rows & Raw & Local PGD & Repair & Cert.\ price & Capped & Verify (s) \\")
+    lines.append(r"\midrule")
+    for _, row in o4.iterrows():
+        n_lbl = "Exact" if int(row.iloc[0]) == 0 else f"{int(row.iloc[0]):,}"
+        lines.append(
+            f"{n_lbl} & {m_o4.get(row.iloc[1], row.iloc[1])} & {int(row.iloc[2])} & "
+            f"{float(row.iloc[3]):.4f} & {fmt_sci_always(float(row.iloc[4])) if float(row.iloc[4]) > 0 else '$0$'} & "
+            f"{fmt_sci_always(float(row.iloc[5]))} & {float(row.iloc[6]):.4f} & "
+            f"{float(row.iloc[7]):.4f} & {float(row.iloc[8]):.4f} \\\\"
+        )
+    lines.append(r"\bottomrule")
+    lines.append(r"\end{tabular}")
+    lines.append(r"\end{scriptsize}")
+    lines.append(r"\end{table}")
+    lines.append("")
+
+    o5h = pd.read_csv(ORAL / "summary_o5_horizon.csv")
+    lines.append(r"\begin{table}[H]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{O5 \texttt{H1-long} equal-accuracy scaling ($T \in \{2,4,8,12,16,32\}$, support radius $\le 215/256$, $81$ runs). Hit columns report smallest $r^* \le 10$ achieving $5\%/2\%/1\%$ relative excess (``---'' indicates no hit). Source: \texttt{results/oral\_upgrade/summary\_o5\_horizon.csv}.}")
+    lines.append(r"\label{tab:appF_o5_long}")
+    lines.append(r"\begin{scriptsize}")
+    lines.append(r"\setlength{\tabcolsep}{4.2pt}")
+    lines.append(r"\begin{tabular}{crrrcccc}")
+    lines.append(r"\toprule")
+    lines.append(r"$T$ & Exact $\Vstar$ & Static gap & Zero-cross & Schm.\ (5/2/1\%) & Put.\ (5/2/1\%) & LP (5/2/1\%) & $r=6$ time S/P/LP (s) \\")
+    lines.append(r"\midrule")
+    for _, row in o5h.iterrows():
+        sch = str(row.iloc[4]).replace("仅固定阶", "Fixed $r$")
+        put = str(row.iloc[5]).replace("仅固定阶", "Fixed $r$")
+        lp = str(row.iloc[6]).replace("仅固定阶", "Fixed $r$").replace("–", "---")
+        lines.append(
+            f"{int(row.iloc[0])} & {float(row.iloc[1]):.4f} & {float(row.iloc[2]):.2f}\\% & "
+            f"{float(row.iloc[3]):.2f}\\% & {sch} & {put} & {lp} & {row.iloc[7]} \\\\"
+        )
+    lines.append(r"\bottomrule")
+    lines.append(r"\end{tabular}")
+    lines.append(r"\end{scriptsize}")
+    lines.append(r"\end{table}")
+    lines.append("")
+
+    o5c = pd.read_csv(ORAL / "summary_o5_cont.csv")
+    o5s = pd.read_csv(ORAL / "summary_o5_slopes.csv")
+    lines.append(r"\begin{table}[H]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{O5 tightened continuous $C^3$ \texttt{H1-cont} reference brackets ($r=12$; left) and pure statistical log-slopes subtracting population $V_{\mathrm{exact}}(r)$ ($42$ revision cells, $5{,}000$ paired bootstraps; right). Sources: \texttt{summary\_o5\_cont.csv}, \texttt{summary\_o5\_slopes.csv}.}")
+    lines.append(r"\label{tab:appF_o5_cont_slopes}")
+    lines.append(r"\begin{scriptsize}")
+    lines.append(r"\setlength{\tabcolsep}{3.5pt}")
+    lines.append(r"\begin{tabular}{@{}crrrr@{\hspace{14pt}}lrrrr@{}}")
+    lines.append(r"\toprule")
+    lines.append(r"$T$ & Feas.\ $L$ & $r{=}12$ SOS $U$ & Tight $U$ & SOS / Tight width & Estimator & Cells & Med.\ slope & Range & CI$\ni{-}0.5$ \\")
+    lines.append(r"\midrule")
+    m_sl = {"cheb_l1_robust": r"Cheb.-$\ell_1$", "lipschitz_w1": r"DKW-$W_1$", "sample_split": "Sample-Split"}
+    for idx in range(3):
+        if idx < len(o5c):
+            rc = o5c.iloc[idx]
+            left = f"{int(rc.iloc[0])} & {float(rc.iloc[1]):.4f} & {float(rc.iloc[2]):.4f} & {float(rc.iloc[3]):.4f} & {float(rc.iloc[4]):.3f}\\% / {float(rc.iloc[5]):.3f}\\%"
+        else:
+            left = " & & & & "
+        rs = o5s.iloc[idx]
+        right = f"{m_sl.get(rs.iloc[0], rs.iloc[0])} & {int(rs.iloc[1])} & ${float(rs.iloc[2]):.4f}$ & $[{float(rs.iloc[3]):.3f},{float(rs.iloc[4]):.3f}]$ & {int(rs.iloc[5])}"
+        lines.append(f"{left} & {right} \\\\")
+    lines.append(r"\bottomrule")
+    lines.append(r"\end{tabular}")
+    lines.append(r"\end{scriptsize}")
+    lines.append(r"\end{table}")
+    lines.append("")
+
+    # F.8 O6: Calibrated Synthetic Heston Volatility-Smile Benchmark
+    lines.append(r"\clearpage")
+    lines.append(r"\subsection{Calibrated Synthetic Heston Volatility-Smile Benchmark (O6)}")
+    lines.append(r"\label{app:exp_o6}")
+    lines.append("")
+    lines.append(
+        r"To evaluate asymmetric, heavy-tailed, downward-sloping implied-volatility smiles, O6 constructs a parameterized synthetic Heston lattice ($\kappa=2, \theta=v_0=0.04, \xi=0.5, \rho=-0.7$, $4$ substeps/month, support radius $\le 0.875$; not fitted to live market quotes). "
+        r"Across all $10$ horizon--month marginals, $10/10$ exhibit negative skewness and $8/10$ positive excess kurtosis (\Cref{tab:appF_o6_smile}). "
+        r"\Cref{tab:appF_o6_risk} reports the complete $520$-run finite-sample comparison ($T \in \{4,6\}$, $n \in \{1{,}000, 5{,}000\}$, $10$ seeds): all $440/440$ statistically certified runs cover the reference upper bound, while uncertified \MProjPlug\ collapses to $2/40$ ($5\%$) on the non-convex \texttt{band} payoff."
+    )
+    lines.append("")
+
+    o6s = pd.read_csv(ORAL / "summary_o6_smile.csv")
+    lines.append(r"\begin{table}[H]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{O6 synthetic Heston lattice marginal smile statistics at months $4$ and $6$ (parameterized lattice, not live market quotes). Source: \texttt{results/oral\_upgrade/summary\_o6\_smile.csv}.}")
+    lines.append(r"\label{tab:appF_o6_smile}")
+    lines.append(r"\begin{footnotesize}")
+    lines.append(r"\begin{tabular}{crrrrr}")
+    lines.append(r"\toprule")
+    lines.append(r"Month & Skewness & Excess kurtosis & IV ($K=0.90$) & ATM IV & IV ($K=1.10$) \\")
+    lines.append(r"\midrule")
+    for _, row in o6s.iterrows():
+        lines.append(
+            f"{int(row.iloc[0])} & ${float(row.iloc[1]):.4f}$ & $+{float(row.iloc[2]):.4f}$ & "
+            f"{float(row.iloc[3]):.4f} & {float(row.iloc[4]):.4f} & {float(row.iloc[5]):.4f} \\\\"
+        )
+    lines.append(r"\bottomrule")
+    lines.append(r"\end{tabular}")
+    lines.append(r"\end{footnotesize}")
+    lines.append(r"\end{table}")
+    lines.append("")
+
+    o6r = pd.read_csv(ORAL / "summary_o6_risk.csv")
+    m_o6 = {
+        "sample_split": r"\MSplit",
+        "cheb_l1": r"\MCheb",
+        "chain_bernstein": r"\MBernLP",
+        "static_only": r"\MStaticSOS",
+        "sample_jensen": r"\MSampJensen",
+        "chain_neural": r"\MChainNeural",
+        "projected_plugin": r"\MProjPlug\ (uncert.)",
+    }
+    lines.append(r"\begin{table}[H]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{O6 synthetic Heston volatility-smile benchmark ($520$ runs across $T\in\{4,6\}$, $n\in\{1\text{k},5\text{k}\}$, $10$ seeds). Reference brackets: \texttt{band} $[0.0854, 0.1146]$ ($T=4$) and $[0.0774, 0.1146]$ ($T=6$); \texttt{straddle} $[0.0654, 0.0691]$ ($T=4$) and $[0.0750, 0.0799]$ ($T=6$). Source: \texttt{results/oral\_upgrade/summary\_o6\_risk.csv}.}")
+    lines.append(r"\label{tab:appF_o6_risk}")
+    lines.append(r"\begin{footnotesize}")
+    lines.append(r"\setlength{\tabcolsep}{4.5pt}")
+    lines.append(r"\begin{tabular}{llrrrrr}")
+    lines.append(r"\toprule")
+    lines.append(r"Payoff & Method & Runs & Covered & Med.\ price & Med.\ solve (s) & Med.\ verify (s) \\")
+    lines.append(r"\midrule")
+    prev_p = None
+    for _, row in o6r.iterrows():
+        p = str(row.iloc[0])
+        if prev_p is not None and p != prev_p:
+            lines.append(r"\midrule")
+        prev_p = p
+        lines.append(
+            f"{p} & {m_o6.get(row.iloc[1], row.iloc[1])} & {int(row.iloc[2])} & "
+            f"{int(row.iloc[3])}/{int(row.iloc[2])} & {float(row.iloc[4]):.4f} & "
+            f"{float(row.iloc[5]):.3f} & {float(row.iloc[6]):.4f} \\\\"
+        )
+    lines.append(r"\bottomrule")
+    lines.append(r"\end{tabular}")
+    lines.append(r"\end{footnotesize}")
     lines.append(r"\end{table}")
     lines.append("")
 

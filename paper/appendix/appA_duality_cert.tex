@@ -194,12 +194,12 @@ Because the verifier certifies the \emph{returned} iterate $(\tilde{\alpha}, h, 
 \label{app:witness_protocol}
 
 To verify soundness completely independently of the SDP solver and of third-party numerical libraries, we export self-contained rational JSON certificates and replay them with a standalone standard-library-only script invoked under \texttt{python3 -S} (disabling site-packages and invoking no optimizer).
-Across four revision witnesses spanning exact-moment and finite-sample regimes as well as discrete, continuous $C^3$, and non-convex butterfly payoffs, standalone \texttt{python3 -S} replay reproduces every 55-digit certified decimal objective character-for-character, and independent multi-start PGD plus random-point adversarial auditing records exact $0.0$ local and $0.0$ global path violation on all four files (\Cref{tab:witness_replays}).
+Across five standalone witnesses spanning exact-moment and finite-sample regimes as well as discrete, continuous $C^3$, non-convex butterfly, and calibrated synthetic Heston volatility-smile benchmarks, standalone \texttt{python3 -S} replay reproduces every 55-digit certified decimal objective character-for-character, and independent multi-start PGD plus random-point adversarial auditing records exact $0.0$ local and $0.0$ global path violation on all five files (\Cref{tab:witness_replays}).
 In addition, the earlier archived Family~B$^+$ witness (\texttt{results/exp1/witness\_verification.json}, $T=3$, $r=4$, $\strike=0.15$) likewise replays with repair $\Drep = 2.027\times 10^{-9}$ and $0.0$ adversarial violation.
 
 \begin{table}[ht]
 \centering
-\caption{Standalone zero-solver witness replays verified under \texttt{python3 -S} (standard library only, exact 55-digit match with full audit). Source: \texttt{results/revision/r3\_stdlib\_replay.jsonl} and \texttt{r3\_witness\_replay.jsonl}.}
+\caption{Standalone zero-solver witness replays verified under \texttt{python3 -S} (standard library only, exact 55-digit match with full audit). Sources: \texttt{results/revision/r3\_stdlib\_replay.jsonl} and \texttt{results/oral\_upgrade/o6\_replay.json}.}
 \label{tab:witness_replays}
 \begin{footnotesize}
 \setlength{\tabcolsep}{4pt}
@@ -211,6 +211,7 @@ Witness file & Regime & Certified obj.\ (prefix) & Local / Global PGD \\
 \texttt{witness\_h1\_sample.json} & H1 ($T=3$, sample) & \texttt{0.364284517043...} & $0.0$ / $0.0$ \\
 \texttt{witness\_h1\_cont\_sample.json} & H1-cont ($T=3$, sample) & \texttt{0.364806041234...} & $0.0$ / $0.0$ \\
 \texttt{witness\_h2a\_exact.json} & H2a ($T=3$, exact) & \texttt{0.026920323601...} & $0.0$ / $0.0$ \\
+\texttt{witness\_smile\_sample.json} & Heston smile (O6, sample) & \texttt{0.167970086586...} & $0.0$ / $0.0$ \\
 \bottomrule
 \end{tabular}
 \end{footnotesize}

@@ -1,7 +1,7 @@
 \section{Complete Experimental Tables, Solver Environment, and Diagnostics}
 \label{app:experiments}
 
-All tables in this appendix are exported programmatically and verbatim from read-only CSV and JSON archives under \texttt{results/} and \texttt{results/revision/}. All SDPs were solved in CPU double precision (\texttt{float64}) with single-threaded BLAS using Clarabel~\cite{goulart2024clarabel} (commercial MOSEK was not installed in the compute environment), and all Chain-Bernstein LPs were solved with HiGHS IPM (Clarabel LP fallback). All verification uses strict fail-closed exact rational arithmetic (\Cref{prop:chain_duality}(ii)). \Cref{tab:appF_namemap} maps the method names used in the main text to their software identifiers.
+All tables in this appendix are exported programmatically and verbatim from read-only CSV and JSON archives under \texttt{results/}, \texttt{results/revision/}, and \texttt{results/oral\_upgrade/}. All SDPs were solved in CPU double precision (\texttt{float64}) with single-threaded BLAS using Clarabel~\cite{goulart2024clarabel} (commercial MOSEK was not installed in the compute environment), and all Chain-Bernstein LPs were solved with HiGHS IPM (Clarabel LP fallback). All verification uses strict fail-closed exact rational arithmetic (\Cref{prop:chain_duality}(ii)). \Cref{tab:appF_namemap} maps the method names used in the main text to their software identifiers.
 
 \begin{table}[htbp]
 \centering
@@ -17,6 +17,7 @@ Paper name & Code identifier & Paper name & Code identifier \\
 \MLip & \texttt{lipschitz\_w1} & \MStaticSOS & \texttt{static\_only\_sos\_l1} \\
 \MSplit & \texttt{sample\_split} & \MUniSOS & \texttt{moment\_static\_sos\_l1} \\
 \MCommonMean & \texttt{common\_mean\_plugin} & \MProjPlug\ / Cert. & \texttt{convex\_order\_proj\_plugin} / \texttt{\_cert} \\
+\MChainNeural & \texttt{chain\_neural} & \MFullNeural & \texttt{full\_path\_neural\_same\_weights} \\
 \bottomrule
 \end{tabular}
 \end{footnotesize}
@@ -412,5 +413,178 @@ H1 & 8 & Chain-Bernstein LP & $\le 5\%$ & No hit ($r{\le}10$) & --- & --- & 68.6
 \bottomrule
 \end{tabular}
 \end{scriptsize}
+\end{table}
+
+\clearpage
+\subsection{SOS vs.\ Elevated Bernstein LP Separation (O2) and Dual Regularity Audit (O3)}
+\label{app:exp_o2_o3}
+
+\Cref{tab:appF_o2} reports fitted certified excess exponents $\eta$ ($\lambda=0$, relative to reference lower bounds) across all $13/16$ screening-passing instances in O2 ($704/704$ rationally verified; $632$ \texttt{optimal}, $72$ \texttt{optimal\_inaccurate}). Among the $9$ polynomial instances, $0/9$ reach $<10^{-7}$ excess at $r\le 6$. \Cref{tab:appF_o3} summarizes the O3 full-box Lobatto derivative audit ($60$ fits at $\lambda=10^{-5}$; S1, $r=10$ shown), confirming non-monotone full-box derivatives due to support-exterior oscillations.
+
+\begin{table}[H]
+\centering
+\caption{O2 dynamic separation fitted excess exponents $\eta$ ($\lambda=0$) across $13/16$ passing benchmarks comparing Schm\"udgen and Putinar Chain-SOS against same-degree (\texttt{LP}) and degree-elevated (\texttt{LP+2}, \texttt{LP+4}) Chain-Bernstein LP. Source: \texttt{results/oral\_upgrade/summary\_o2.csv}.}
+\label{tab:appF_o2}
+\begin{scriptsize}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lclrrrrrr}
+\toprule
+Marginal & $T$ & Payoff & Static gap (\%) & Schm.\ $\eta$ & Put.\ $\eta$ & LP $\eta$ & LP+2 $\eta$ & LP+4 $\eta$ \\
+\midrule
+asym\_skew & 2 & cubic & 87.50\% & 6.672 & 6.991 & 1.6680 & 1.3900 & 1.2910 \\
+asym\_skew & 3 & cubic & 800.00\% & 5.023 & 4.653 & 1.2720 & 1.0520 & 0.9547 \\
+H1 & 3 & huber & 33.63\% & 3.230 & 2.399 & 0.8346 & 0.4853 & 0.3440 \\
+H1 & 4 & huber & 42.15\% & 2.202 & 2.184 & 0.6461 & 0.6004 & 0.3365 \\
+H1-cont & 3 & huber & 32.22\% & 2.398 & 2.291 & 0.8650 & 0.5093 & 0.3647 \\
+H1-cont & 4 & huber & 40.89\% & 2.193 & 2.126 & 0.6613 & 0.6148 & 0.3477 \\
+H1 & 3 & inverted & 33.04\% & 3.722 & 3.601 & 1.9020 & 1.2850 & 1.1410 \\
+H1 & 4 & inverted & 44.68\% & 2.338 & 2.284 & 2.1900 & 1.3830 & 1.2100 \\
+H2a & 4 & inverted & 18.88\% & 2.979 & 3.299 & 2.3450 & 1.4750 & 1.2870 \\
+H1 & 3 & quartic & 65.30\% & 4.588 & 4.993 & 1.9810 & 1.5480 & 1.3630 \\
+H1 & 4 & quartic & 172.10\% & 5.025 & 5.196 & 2.0900 & 1.6180 & 1.4630 \\
+H2a & 3 & quartic & 505.90\% & 6.063 & 6.291 & 1.8950 & 1.4580 & 1.3190 \\
+H2a & 4 & quartic & 362.90\% & 5.798 & 5.334 & 1.9670 & 1.4950 & 1.3550 \\
+\bottomrule
+\end{tabular}
+\end{scriptsize}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{O3 full-box Lobatto derivative audit on S1 (discrete H1 Huber payoff, $r=10$, $\lambda=10^{-5}$; $60$ fits total across $4$ families). Finite-grid maxima lower-bound continuous suprema; final column reports $129$-point backward concave-envelope second difference. Source: \texttt{results/oral\_upgrade/summary\_o3.csv}.}
+\label{tab:appF_o3}
+\begin{scriptsize}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{crrrrrrr}
+\toprule
+$T$ & $\sum\|\alpha'_t\|_\infty$ & $\max\|\alpha''_t\|_\infty$ & $\max\|\nabla\Uval_t\|_\infty$ & $\max\|\nabla^2\Uval_t\|_\infty$ & $\max\|\partial_x h_t\|_\infty$ & $\sum\|\alpha_{t,1:r}\|_1$ & Concave env.\ $xx$ \\
+\midrule
+2 & 143.5 & 3605.0 & 94.51 & $1.20\times 10^{3}$ & 1044.0 & 7.769 & 1868.0 \\
+3 & 363.2 & 4487.0 & 6258 & $1.23\times 10^{5}$ & 8694.0 & 13.340 & 3313.0 \\
+4 & 159.9 & 978.5 & $1.38\times 10^{4}$ & $3.16\times 10^{5}$ & 1636.0 & 11.500 & 2202.0 \\
+6 & 129.3 & 683.5 & 6570 & $8.44\times 10^{4}$ & 1069.0 & 10.150 & 1099.0 \\
+8 & 173.0 & 1640.0 & 5063 & $3.52\times 10^{4}$ & 1206.0 & 7.010 & 2489.0 \\
+\bottomrule
+\end{tabular}
+\end{scriptsize}
+\end{table}
+
+\clearpage
+\subsection{Same-Weights Chain-Neural Comparison (O4), \texttt{H1-long} Scaling, Tight \texttt{H1-cont} Brackets, and Pure Statistical Slopes (O5)}
+\label{app:exp_o4_o5}
+
+\Cref{tab:appF_o4} compares \MChainNeural\ (local 3D covering, $35{,}937$ nodes/block) against \MFullNeural\ using identical trained weights ($720$ comparison rows across H1-cont, H2a, S1; $T\in\{3,4\}$). \Cref{tab:appF_o5_long} reports O5's \texttt{H1-long} equal-accuracy and $T=32$ scaling benchmark ($81$ runs; Clarabel wall-time log-slopes $1.12$--$1.28$ at $r=4$, $1.45$--$2.00$ at $r=6$), while \Cref{tab:appF_o5_cont_slopes} summarizes the tightened continuous $C^3$ \texttt{H1-cont} brackets ($r=12$) and O5 pure statistical log-slopes ($42$ cells, $5{,}000$ paired bootstraps).
+
+\begin{table}[H]
+\centering
+\caption{O4 pooled medians across H1-cont, H2a, and S1 ($T\in\{3,4\}$, $10$ paired seeds, $720$ rows; $n=0$ denotes exact moments). Local PGD is an observed diagnostic lower bound. Source: \texttt{results/oral\_upgrade/summary\_o4.csv}.}
+\label{tab:appF_o4}
+\begin{scriptsize}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{clrrrrrrr}
+\toprule
+$n$ & Method & Rows & Raw & Local PGD & Repair & Cert.\ price & Capped & Verify (s) \\
+\midrule
+Exact & \MChainNeural & 60 & 0.3881 & $7.01\times 10^{-2}$ & $1.23\times 10^{0}$ & 1.8030 & 0.9250 & 0.5942 \\
+Exact & \MFullNeural & 60 & 0.3881 & $7.01\times 10^{-2}$ & $4.69\times 10^{-1}$ & 0.9978 & 0.9250 & 6.0620 \\
+Exact & \MBernLP & 120 & 0.2771 & $8.38\times 10^{-15}$ & $2.26\times 10^{-12}$ & 0.2771 & 0.2771 & 0.0040 \\
+Exact & Chain-SOS (Schm.) & 120 & 0.2296 & $8.13\times 10^{-7}$ & $4.11\times 10^{-5}$ & 0.2299 & 0.2299 & 0.0219 \\
+5,000 & \MChainNeural & 60 & 0.3866 & $7.06\times 10^{-2}$ & $1.23\times 10^{0}$ & 2.0650 & 0.9250 & 0.5938 \\
+5,000 & \MFullNeural & 60 & 0.3866 & $7.06\times 10^{-2}$ & $4.70\times 10^{-1}$ & 1.3110 & 0.9250 & 6.0350 \\
+5,000 & \MBernLP & 120 & 0.2780 & $5.88\times 10^{-14}$ & $4.00\times 10^{-12}$ & 0.3141 & 0.3141 & 0.0039 \\
+5,000 & Chain-SOS (Schm.) & 120 & 0.2374 & $0$ & $2.23\times 10^{-6}$ & 0.2645 & 0.2645 & 0.0219 \\
+\bottomrule
+\end{tabular}
+\end{scriptsize}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{O5 \texttt{H1-long} equal-accuracy scaling ($T \in \{2,4,8,12,16,32\}$, support radius $\le 215/256$, $81$ runs). Hit columns report smallest $r^* \le 10$ achieving $5\%/2\%/1\%$ relative excess (``---'' indicates no hit). Source: \texttt{results/oral\_upgrade/summary\_o5\_horizon.csv}.}
+\label{tab:appF_o5_long}
+\begin{scriptsize}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{crrrcccc}
+\toprule
+$T$ & Exact $\Vstar$ & Static gap & Zero-cross & Schm.\ (5/2/1\%) & Put.\ (5/2/1\%) & LP (5/2/1\%) & $r=6$ time S/P/LP (s) \\
+\midrule
+2 & 0.4877 & 20.61\% & 29.57\% & 4/4/4 & 4/4/4 & ---/---/--- & 0.19/0.17/0.08 \\
+4 & 0.4414 & 24.59\% & 36.79\% & 4/4/4 & 4/4/4 & ---/---/--- & 0.85/0.73/0.39 \\
+8 & 0.4436 & 24.08\% & 37.04\% & 4/4/6 & 4/4/6 & ---/---/--- & 1.98/1.66/1.54 \\
+12 & 0.4441 & 23.95\% & 37.09\% & 4/6/6 & 4/6/6 & ---/---/--- & 3.29/2.64/3.26 \\
+16 & 0.4449 & 23.77\% & 37.11\% & 4/6/6 & 4/6/6 & ---/---/--- & 4.87/3.80/6.13 \\
+32 & 0.4453 & 23.66\% & 37.14\% & Fixed $r$ & Fixed $r$ & Fixed $r$ & 16.85/11.78/19.87 \\
+\bottomrule
+\end{tabular}
+\end{scriptsize}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{O5 tightened continuous $C^3$ \texttt{H1-cont} reference brackets ($r=12$; left) and pure statistical log-slopes subtracting population $V_{\mathrm{exact}}(r)$ ($42$ revision cells, $5{,}000$ paired bootstraps; right). Sources: \texttt{summary\_o5\_cont.csv}, \texttt{summary\_o5\_slopes.csv}.}
+\label{tab:appF_o5_cont_slopes}
+\begin{scriptsize}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}crrrr@{\hspace{14pt}}lrrrr@{}}
+\toprule
+$T$ & Feas.\ $L$ & $r{=}12$ SOS $U$ & Tight $U$ & SOS / Tight width & Estimator & Cells & Med.\ slope & Range & CI$\ni{-}0.5$ \\
+\midrule
+3 & 0.3297 & 0.3302 & 0.3298 & 0.150\% / 0.050\% & Cheb.-$\ell_1$ & 14 & $-0.3942$ & $[-0.430,-0.183]$ & 0 \\
+4 & 0.2794 & 0.2801 & 0.2796 & 0.266\% / 0.071\% & DKW-$W_1$ & 14 & $-0.3791$ & $[-0.407,-0.171]$ & 0 \\
+ & & & &  & Sample-Split & 14 & $-0.3762$ & $[-0.424,-0.176]$ & 0 \\
+\bottomrule
+\end{tabular}
+\end{scriptsize}
+\end{table}
+
+\clearpage
+\subsection{Calibrated Synthetic Heston Volatility-Smile Benchmark (O6)}
+\label{app:exp_o6}
+
+To evaluate asymmetric, heavy-tailed, downward-sloping implied-volatility smiles, O6 constructs a parameterized synthetic Heston lattice ($\kappa=2, \theta=v_0=0.04, \xi=0.5, \rho=-0.7$, $4$ substeps/month, support radius $\le 0.875$; not fitted to live market quotes). Across all $10$ horizon--month marginals, $10/10$ exhibit negative skewness and $8/10$ positive excess kurtosis (\Cref{tab:appF_o6_smile}). \Cref{tab:appF_o6_risk} reports the complete $520$-run finite-sample comparison ($T \in \{4,6\}$, $n \in \{1{,}000, 5{,}000\}$, $10$ seeds): all $440/440$ statistically certified runs cover the reference upper bound, while uncertified \MProjPlug\ collapses to $2/40$ ($5\%$) on the non-convex \texttt{band} payoff.
+
+\begin{table}[H]
+\centering
+\caption{O6 synthetic Heston lattice marginal smile statistics at months $4$ and $6$ (parameterized lattice, not live market quotes). Source: \texttt{results/oral\_upgrade/summary\_o6\_smile.csv}.}
+\label{tab:appF_o6_smile}
+\begin{footnotesize}
+\begin{tabular}{crrrrr}
+\toprule
+Month & Skewness & Excess kurtosis & IV ($K=0.90$) & ATM IV & IV ($K=1.10$) \\
+\midrule
+4 & $-0.6945$ & $+0.8458$ & 0.2278 & 0.1912 & 0.1606 \\
+6 & $-0.7037$ & $+0.9677$ & 0.2206 & 0.1873 & 0.1604 \\
+\bottomrule
+\end{tabular}
+\end{footnotesize}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{O6 synthetic Heston volatility-smile benchmark ($520$ runs across $T\in\{4,6\}$, $n\in\{1\text{k},5\text{k}\}$, $10$ seeds). Reference brackets: \texttt{band} $[0.0854, 0.1146]$ ($T=4$) and $[0.0774, 0.1146]$ ($T=6$); \texttt{straddle} $[0.0654, 0.0691]$ ($T=4$) and $[0.0750, 0.0799]$ ($T=6$). Source: \texttt{results/oral\_upgrade/summary\_o6\_risk.csv}.}
+\label{tab:appF_o6_risk}
+\begin{footnotesize}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Payoff & Method & Runs & Covered & Med.\ price & Med.\ solve (s) & Med.\ verify (s) \\
+\midrule
+band & \MBernLP & 40 & 40/40 & 0.1500 & 0.711 & 0.0034 \\
+band & \MChainNeural & 40 & 40/40 & 2.5110 & 6.030 & 1.0140 \\
+band & \MCheb & 40 & 40/40 & 0.1460 & 0.974 & 0.0254 \\
+band & \MProjPlug\ (uncert.) & 40 & 2/40 & 0.1136 & 0.961 & 0.0260 \\
+band & \MSplit & 40 & 40/40 & 0.1449 & 1.045 & 0.0257 \\
+band & \MStaticSOS & 40 & 40/40 & 0.1500 & 0.726 & 0.0254 \\
+\midrule
+straddle & \MBernLP & 40 & 40/40 & 0.2917 & 0.696 & 0.0044 \\
+straddle & \MChainNeural & 40 & 40/40 & 7.2820 & 5.390 & 0.9221 \\
+straddle & \MCheb & 40 & 40/40 & 0.1508 & 0.783 & 0.0215 \\
+straddle & \MProjPlug\ (uncert.) & 40 & 40/40 & 0.0827 & 1.177 & 0.0234 \\
+straddle & \MSampJensen & 40 & 40/40 & 0.0875 & 0.086 & 0.0000 \\
+straddle & \MSplit & 40 & 40/40 & 0.1202 & 0.873 & 0.0216 \\
+straddle & \MStaticSOS & 40 & 40/40 & 0.1707 & 0.943 & 0.0213 \\
+\bottomrule
+\end{tabular}
+\end{footnotesize}
 \end{table}
 

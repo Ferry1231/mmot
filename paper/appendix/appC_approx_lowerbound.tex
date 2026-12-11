@@ -1,264 +1,378 @@
-\section{Proofs of Quantitative Approximation Rates and Moment-Separation Barrier}
+\section{Proofs of Quantitative Approximation Rates, Same-Class Minimax Barrier, and Dynamic SOS--LP Separation}
 \label{app:approx}
 
-\subsection{Proof of \Cref{thm:approx} (Direct Chain-SOS Approximation Rates Under Dual Regularity)}
+\subsection{Proof of \Cref{thm:approx} (Jackson--Neumann $O(T/r)$ Rate for Lipschitz Duals and Bernstein $C^{1,1}$ Rate)}
 \label{app:proof_thm1}
 
-\begin{proof}[Proof of \Cref{thm:approx}]
-Let $r \ge 8$ and set $\dcert := 2\lceil r/2 \rceil \ge r$. Choose the even base Bernstein degree
+We establish Part~(a) via the Jackson--Neumann inverse-kernel SOS construction (giving $O(T/r)$ for Lipschitz-regular near-optimal chain duals) and Part~(b) via the Binomial--Hypergeometric Bernstein construction (giving $O(T/r)$ for $C^{1,1}$ duals and simultaneously applying to \MBernLP).
+
+\begin{proof}[Proof of \Cref{thm:approx}(a): Jackson--Neumann $O(T/r)$ for Lipschitz-Regular Chain Duals]
+Fix $T \ge 2$, a piecewise-linear terminal partition $I_1,\dots,I_M$ with branch slopes $|a_q| \le L_\phi$, and a tolerance $\zeta > 0$. Let $(\alpha^*, h^*, \Uval^*)$ be a $\zeta$-optimal continuous chain-dual tuple on $[-1,1]^T$ ($\Uval_1^* \equiv 0$) satisfying \eqref{eq:chain_R1}--\eqref{eq:chain_RT}, where each $\alpha_t^*$ is $L_\alpha$-Lipschitz on $[-1,1]$, each $\Uval_t^*$ is $L_\Uval$-Lipschitz on $[-1,1]^2$ (w.r.t.\ the $\ell_1$ metric, so $|\partial_x \Uval_t^*|, |\partial_s \Uval_t^*| \le L_\Uval$ a.e.), and each $h_t^*$ is $L_h$-Lipschitz on $[-1,1]^2$ with $\|h_t^*\|_\infty \le M_h$.
+
+\paragraph{Step 1: Squared Fej\'er--Jackson kernel, exact eigenvalues, and Schm\"udgen SOS representation.}
+For integer $m \ge 2$, define the normalized squared Fej\'er--Jackson kernel on $[-\pi,\pi]$:
+\begin{equation}
+\label{eq:appC_jack_kernel}
+K_m^{\mathrm{Jack}}(\phi)
+:= c_m \left(\frac{\sin(m\phi/2)}{\sin(\phi/2)}\right)^4,
+\qquad
+c_m := \frac{3}{m(2m^2+1)}.
+\end{equation}
+Write the Fej\'er factor as $F_m(\phi) := \bigl(\frac{\sin(m\phi/2)}{\sin(\phi/2)}\bigr)^2 = \sum_{j=-(m-1)}^{m-1} (m - |j|) e^{\mathrm{i} j \phi}$.
+Squaring $F_m$ gives the Fourier--cosine expansion $K_m^{\mathrm{Jack}}(\phi) = 1 + 2\sum_{j=1}^{2m-2} \lambda_j^{(m)} \cos(j\phi)$ with exact multipliers $\lambda_0^{(m)} = c_m \sum_{j=-(m-1)}^{m-1} (m-|j|)^2 = c_m \frac{m(2m^2+1)}{3} = 1$,
+\[
+\lambda_1^{(m)}
+= c_m \sum_{j=-(m-1)}^{m-2} (m-|j|)(m-|j+1|)
+= 1 - \frac{3}{2m^2+1},
+\]
+and since $K_m^{\mathrm{Jack}} \ge 0$ is an even probability kernel on $[-\pi,\pi]$ with $1 - \cos(j\phi) = 2\sin^2(j\phi/2) \le j^2 \cdot 2\sin^2(\phi/2) = j^2(1-\cos\phi)$,
+\begin{equation}
+\label{eq:appC_jack_eigs}
+0 \le 1 - \lambda_j^{(m)}
+= \frac{1}{2\pi}\int_{-\pi}^{\pi} (1 - \cos(j\phi)) K_m^{\mathrm{Jack}}(\phi)\,d\phi
+\le j^2 (1 - \lambda_1^{(m)})
+= \frac{3 j^2}{2m^2+1}
+\qquad (\forall j \ge 0).
+\end{equation}
+Furthermore, using $|\phi| \le \pi |\sin(\phi/2)|$ on $[-\pi,\pi]$ ($2\sin^2(\phi/2) = 1 - \cos\phi$), its second and first absolute moments satisfy
+\begin{equation}
+\label{eq:appC_jack_moments}
+\frac{1}{2\pi}\int_{-\pi}^{\pi} \phi^2 K_m^{\mathrm{Jack}}(\phi)\,d\phi
+\le \frac{\pi^2}{2}(1 - \lambda_1^{(m)})
+= \frac{3\pi^2}{2(2m^2+1)}
+\le \frac{3\pi^2}{4m^2},
+\qquad
+\frac{1}{2\pi}\int_{-\pi}^{\pi} |\phi| K_m^{\mathrm{Jack}}(\phi)\,d\phi
+\le \frac{\sqrt{3}\,\pi}{2m}.
+\end{equation}
+
+For any fixed angle $\psi \in [0,\pi]$, the symmetrized kernel $\bar{K}_m^{\mathrm{Jack}}(\theta, \psi) := \frac{1}{2}\bigl(K_m^{\mathrm{Jack}}(\theta-\psi) + K_m^{\mathrm{Jack}}(\theta+\psi)\bigr)$ is an even nonnegative trigonometric polynomial of degree $2m-2$ in $\theta$.
+Writing the degree-$(m-1)$ Fej\'er polynomial $F_m(\theta-\psi) = A_\psi(\cos\theta) + \sin\theta\, B_\psi(\cos\theta)$ with algebraic polynomials $A_\psi$ ($\deg \le m-1$) and $B_\psi$ ($\deg \le m-2$), evenness gives $F_m(\theta+\psi) = A_\psi(\cos\theta) - \sin\theta\, B_\psi(\cos\theta)$. Squaring and averaging cancels the odd cross-term identically:
+\begin{equation}
+\label{eq:appC_symm_sos}
+\bar{K}_m^{\mathrm{Jack}}(\arccos x, \psi)
+= c_m\Bigl[A_\psi(x)^2 + (1 - x^2)\, B_\psi(x)^2\Bigr]
+\in \PutCone{2(m-1)}([-1,1]).
+\end{equation}
+Taking the $d$-fold tensor product over $(\psi_1,\dots,\psi_d) \in [0,\pi]^d$ expands into $2^d$ nonnegative products of $\prod_{i\in J}(1-x_i^2)$ times squares, placing $\prod_{i=1}^d \bar{K}_m^{\mathrm{Jack}}(\arccos x_i, \psi_i)$ inside $\SchmCone{2d(m-1)}([-1,1]^d)$ for every fixed $\psi \in [0,\pi]^d$ (symbolically verified with zero discrepancy across $420$ exact rational angle checks in O1-a).
+Define the Chebyshev convolution operator $(\mathcal{K}_m f)(x) := \frac{1}{\pi^d}\int_{[0,\pi]^d} \bigl(\prod_{i=1}^d \bar{K}_m^{\mathrm{Jack}}(\arccos x_i, \psi_i)\bigr) f(\cos\psi_1,\dots,\cos\psi_d)\,d\psi$.
+Because $\SchmCone{2d(m-1)}([-1,1]^d)$ is a closed convex cone, whenever $q \in C([-1,1]^d)$ is pointwise nonnegative on $[-1,1]^d$,
+\begin{equation}
+\label{eq:appC_Km_maps_pos_to_sos}
+q \ge 0 \text{ on } [-1,1]^d
+\quad \Longrightarrow \quad
+\mathcal{K}_m q \in \SchmCone{2d(m-1)}([-1,1]^d).
+\end{equation}
+Equivalently, $\mathcal{K}_m$ acts diagonally on tensor Chebyshev polynomials via $\mathcal{K}_m(T_\alpha) = \bigl(\prod_{i=1}^d \lambda_{\alpha_i}^{(m)}\bigr) T_\alpha$, and maps the space $\mathbb{P}_D^{\mathrm{coord}}([-1,1]^d)$ of polynomials of coordinate degree $\le D$ into itself.
+
+\paragraph{Step 2: Uniform $x$-Lipschitz preservation of $\mathcal{J}_n := \mathcal{K}_n$ on $[-1,1]$ including endpoints $x=\pm 1$.}
+Let $f : [-1,1] \to \R$ be $L$-Lipschitz ($|f'| \le L$ a.e.), $n \ge 2$, and $\mathcal{J}_n f := \mathcal{K}_n f$ in $d=1$ ($\deg(\mathcal{J}_n f) \le 2n-2$).
+We prove $\|(\mathcal{J}_n f)'\|_\infty \le C_{\mathrm{Lip}}\, L$ with universal $C_{\mathrm{Lip}} := \pi(2\sqrt{6} + 5)$ independent of $n$.
+By symmetry $\theta \leftrightarrow \pi - \theta$, fix $\theta \in (0, \pi/2]$ (and take limits as $\theta \downarrow 0$ for $x = 1$).
+\begin{itemize}
+    \item \emph{Interior regime $\theta \in [1/n, \pi/2]$:} Differentiating $(\mathcal{J}_n f)(\cos\theta) = \frac{1}{2\pi}\int_{-\pi}^{\pi} K_n^{\mathrm{Jack}}(\psi) f(\cos(\theta-\psi))\,d\psi$ gives
+    \[
+    (\mathcal{J}_n f)'(\cos\theta)
+    = \frac{1}{2\pi}\int_{-\pi}^{\pi} K_n^{\mathrm{Jack}}(\psi)\frac{\sin(\theta-\psi)}{\sin\theta} f'(\cos(\theta-\psi))\,d\psi.
+    \]
+    Using $|\sin(\theta-\psi)| \le \sin\theta + |\psi|$, \eqref{eq:appC_jack_moments}, and $\sin\theta \ge \frac{2}{\pi}\theta \ge \frac{2}{\pi n}$ yields
+    \[
+    \bigl|(\mathcal{J}_n f)'(\cos\theta)\bigr|
+    \le L\left(1 + \frac{\sqrt{3}\,\pi}{2 n \sin\theta}\right)
+    \le \left(1 + \frac{\sqrt{3}\,\pi^2}{4}\right) L < 5.28\, L.
+    \]
+    \item \emph{Endpoint regime $\theta \in (0, 1/n]$:} Write $\frac{d}{d\theta}[(\mathcal{J}_n f)(\cos\theta)] = -\frac{1}{\pi}\int_0^\pi \frac{\partial}{\partial\phi}\bigl[\frac{K_n^{\mathrm{Jack}}(\theta-\phi) - K_n^{\mathrm{Jack}}(\theta+\phi)}{2}\bigr] f(\cos\phi)\,d\phi$.
+    Integrating by parts in $\phi \in [0,\pi]$ (boundary terms vanish identically by evenness and $2\pi$-periodicity of $K_n^{\mathrm{Jack}}$) yields the exact singularity-free identity
+    \[
+    (\mathcal{J}_n f)'(\cos\theta)
+    = \frac{1}{\pi}\int_0^\pi \frac{K_n^{\mathrm{Jack}}(\theta-\phi) - K_n^{\mathrm{Jack}}(\theta+\phi)}{2\sin\theta}\sin\phi\, f'(\cos\phi)\,d\phi.
+    \]
+    Expressing the difference quotient as $\frac{-1}{2\sin\theta}\int_{-\theta}^{\theta} (K_n^{\mathrm{Jack}})'(\phi+u)\,du$, using $\sin\phi \le |\sin(\phi+u)| + |u|$, and substituting $v = \phi + u$ gives
+    \[
+    \bigl|(\mathcal{J}_n f)'(\cos\theta)\bigr|
+    \le L\left[\frac{\theta}{\sin\theta}\cdot\frac{1}{\pi}\int_{-\pi}^{\pi} |(K_n^{\mathrm{Jack}})'(v)|\,|\sin v|\,dv
+    + \frac{\theta^2}{2\sin\theta}\cdot\frac{1}{\pi}\int_{-\pi}^{\pi} |(K_n^{\mathrm{Jack}})'(v)|\,dv\right].
+    \]
+    By Bernstein's $L^1$ inequality on degree-$(2n-2)$ trigonometric polynomials, $\frac{1}{2\pi}\int_{-\pi}^{\pi}|(K_n^{\mathrm{Jack}})'(v)|\,dv \le 2n-2$.
+    For the weighted integral, set $Q(v) := \frac{\sin(nv/2)}{\sin(v/2)}$; direct differentiation gives $Q'(v)\sin v = n\cos(nv/2)\cos(v/2) - Q(v)\cos^2(v/2)$, so $|Q'(v)\sin v| \le n + |Q(v)|$ and $|(K_n^{\mathrm{Jack}})'(v)\sin v| \le 4 c_n n |Q(v)|^3 + 4 K_n^{\mathrm{Jack}}(v)$.
+    By Cauchy--Schwarz, $\frac{1}{2\pi}\int_{-\pi}^{\pi}|Q(v)|^3\,dv \le \bigl(\frac{1}{2\pi}\int_{-\pi}^{\pi}|Q|^4\bigr)^{1/2}\bigl(\frac{1}{2\pi}\int_{-\pi}^{\pi}|Q|^2\bigr)^{1/2} = \sqrt{\frac{n(2n^2+1)}{3}}\cdot\sqrt{n}$, whence
+    \[
+    \frac{1}{2\pi}\int_{-\pi}^{\pi}|(K_n^{\mathrm{Jack}})'(v)|\,|\sin v|\,dv
+    \le \frac{4\sqrt{3}\,n}{\sqrt{2n^2+1}} + 4 \le 2\sqrt{6} + 4.
+    \]
+    Using $\frac{\theta}{\sin\theta} \le \frac{\pi}{2}$ and $\theta \le 1/n$ gives $|(\mathcal{J}_n f)'(\cos\theta)| \le \pi(2\sqrt{6} + 5) L = C_{\mathrm{Lip}}\, L$ uniformly for all $n \ge 2$ and $\theta \in [0,\pi]$.
+\end{itemize}
+For tensor smoothing $\mathcal{J}_n^{\otimes 2}$ on $[-1,1]^2$, since $\|\mathcal{J}_n\|_{\infty\to\infty}=1$ and $\mathcal{J}_n$ commutes with partial differentiation along the other variable, $\|\partial_x (\mathcal{J}_n^{\otimes 2} g)\|_\infty \le C_{\mathrm{Lip}}\|\partial_x g\|_\infty$ and $\|\partial_s (\mathcal{J}_n^{\otimes 2} g)\|_\infty \le C_{\mathrm{Lip}}\|\partial_s g\|_\infty$.
+
+\paragraph{Step 3: Explicit Neumann contraction on $\mathbb{P}_{2k}^{\mathrm{coord}}([-1,1]^d)$.}
+Let $q \in \mathbb{P}_D^{\mathrm{coord}}([-1,1]^d)$ and write $Q(\theta) := q(\cos\theta_1,\dots,\cos\theta_d)$ (even trigonometric polynomial of coordinate degree $\le D$).
+For each coordinate $i \in \{1,\dots,d\}$, evenness of $K_m^{\mathrm{Jack}}$ and Taylor's theorem yield
+\[
+\bigl|((I - \mathcal{K}_{m,i}) q)(\cos\theta)\bigr|
+\le \frac{\|\partial_{\theta_i}^2 Q\|_\infty}{2} \cdot \frac{1}{2\pi}\int_{-\pi}^{\pi} \phi^2 K_m^{\mathrm{Jack}}(\phi)\,d\phi
+\le \frac{3\pi^2 D^2}{8 m^2} \|q\|_\infty,
+\]
+where we applied \eqref{eq:appC_jack_moments} and Bernstein's inequality $\|\partial_{\theta_i}^2 Q\|_\infty \le D^2 \|Q\|_\infty$.
+Telescoping $I - \mathcal{K}_m = \sum_{i=1}^d (\prod_{s<i}\mathcal{K}_{m,s})(I - \mathcal{K}_{m,i})$ and using $\|\mathcal{K}_{m,s}\|_{\infty\to\infty}=1$ gives
+\begin{equation}
+\label{eq:appC_contraction}
+\|I - \mathcal{K}_m\|_{\mathbb{P}_D^{\mathrm{coord}} \to \infty}
+\le \frac{3\pi^2 d D^2}{8 m^2}.
+\end{equation}
+Hence whenever $D / m \le \sqrt{4/(3\pi^2 d)}$, we have $\|I - \mathcal{K}_m\|_{\mathbb{P}_D^{\mathrm{coord}} \to \infty} \le \frac{1}{2}$, so $\mathcal{K}_m$ is invertible on $\mathbb{P}_D^{\mathrm{coord}}([-1,1]^d)$ with convergent Neumann series $\mathcal{K}_m^{-1} = \sum_{j=0}^\infty (I - \mathcal{K}_m)^j$ obeying $\|\mathcal{K}_m^{-1}\|_{\mathbb{P}_D^{\mathrm{coord}}\to\infty} \le 2$ and
+\begin{equation}
+\label{eq:appC_neumann_err}
+\|(\mathcal{K}_m^{-1} - I) p\|_\infty
+= \|\mathcal{K}_m^{-1}(I - \mathcal{K}_m) p\|_\infty
+\le 2\|(I - \mathcal{K}_m) p\|_\infty
+\qquad \forall p \in \mathbb{P}_D^{\mathrm{coord}}([-1,1]^d).
+\end{equation}
+
+\paragraph{Step 4: Chain-SOS comparator and $O(T/r)$ bound.}
+Set $\dcert := 2\lceil r/2 \rceil \ge r$.
+\emph{Small-degree regime ($2 \le r < 108$):} Set constant polynomials $\tilde{\alpha}_t \equiv \alpha_t^*(0)$ ($t < T$), $\tilde{\alpha}_T \equiv \alpha_T^*(0) + L_\Uval$, $\tilde{\Uval}_t \equiv \Uval_t^*(0,0)$, and $\tilde{h}_t \equiv 0$. Since $R_t^*(0,0,0) \ge 0$, every transition residual $\tilde{R}_t \equiv R_t^*(0,0,0) \ge 0$ lies in $\SchmCone{0}$, and on each terminal branch $\tilde{R}_{T,q}(x_T,s_T) = \alpha_T^*(0) + \Uval_T^*(0,0) + L_\Uval - \phi_q(s_T) \ge 0$ is nonnegative affine hence in $\PutCone{2}(\Bcal_{T,q}) \subseteq \SchmCone{\dcert}(\Bcal_{T,q})$. Its gap is at most $\zeta + T L_\alpha + L_\Uval \le \zeta + \frac{108(T L_\alpha + L_\Uval)}{r}$.
+
+\emph{Main regime ($r \ge 108$):} Set $m := \lfloor \dcert / 6 \rfloor + 1 \ge 19$ (so $2d(m-1) \le 6(m-1) \le \dcert$ for all $d \in \{1,2,3\}$ and $m \ge r/6$) and choose the smoothing kernel index $n_J := \lfloor \frac{m}{6\pi} \rfloor + 1 \ge 2$ (so $k := 2n_J - 2 \ge 2$, $n_J \ge \frac{m}{6\pi} \ge \frac{r}{36\pi}$, and $\frac{2k}{m} \le \frac{2}{3\pi} = \sqrt{\frac{4}{3\pi^2 \cdot 3}}$).
+Define
+\[
+\tilde{\alpha}_t := \mathcal{J}_{n_J} \alpha_t^*, \qquad
+\tilde{\Uval}_t := \mathcal{J}_{n_J}^{\otimes 2} \Uval_t^*, \qquad
+\tilde{h}_1 := \mathcal{J}_{n_J} h_1^*, \qquad
+\tilde{h}_t := \mathcal{J}_{n_J}^{\otimes 2} h_t^*.
+\]
+Check polynomial degrees: $\deg(\tilde{\alpha}_t) \le k < r$, $\deg(\tilde{\Uval}_t) \le 2k < r$, and $\deg(\tilde{h}_t) \le 2k < r-1$, so $(\tilde{\alpha}, \tilde{h}, \tilde{\Uval})$ lies in the degree-$r$ Chain-SOS decision space.
+By \eqref{eq:appC_jack_moments} and $|\cos(\theta-\phi) - \cos\theta| \le |\phi|$, uniform smoothing errors satisfy $\|\tilde{\alpha}_t - \alpha_t^*\|_\infty \le \frac{\sqrt{3}\pi}{2n_J} L_\alpha$, $\|\tilde{\Uval}_t - \Uval_t^*\|_\infty \le \frac{\sqrt{3}\pi}{n_J} L_\Uval$, and $\|\tilde{h}_t - h_t^*\|_\infty \le \frac{\sqrt{3}\pi}{n_J} L_h$ (with $\|\tilde{h}_t\|_\infty \le M_h$).
+Hence every interior residual $\tilde{R}_t(x_t, s_t, x_{t+1})$ ($1 \le t \le T-1$) satisfies
+\[
+\tilde{R}_t \ge R_t^* - \frac{\sqrt{3}\pi}{2 n_J}\bigl(L_\alpha + 4 L_\Uval + 4 L_h\bigr)
+\ge -\frac{\sqrt{3}\pi}{2 n_J}\bigl(L_\alpha + 4 L_\Uval + 4 L_h\bigr)
+\]
+pointwise on $[-1,1]^{d_t}$, and after affine pullback $w = \frac{t s_t + x_{t+1}}{t+1}$, $\tilde{R}_t$ has coordinate degree at most $D := 2k$ in every coordinate (specifically $\le k$ in $x_t, s_t$ and $\le 2k$ in $x_{t+1}$).
+By Step~2 and the chain rule on $w = \frac{t s_t + x_{t+1}}{t+1}$, the partial derivatives of $\tilde{R}_t$ are uniformly bounded independently of $k, m, r, t, T$:
+\[
+\sum_{i=1}^{d_t} \|\partial_{z_i} \tilde{R}_t\|_\infty
+\le C_{\mathrm{Lip}}\bigl(L_\alpha + 5 L_\Uval + 4 L_h\bigr) + 2 M_h =: \Lambda_{\mathrm{int}}.
+\]
+Since $|\frac{dz_i}{d\theta_i}| = |\sin\theta_i| \le 1$, $\tilde{R}_t(\cos\theta)$ has the same $\theta$-Lipschitz bound $\Lambda_{\mathrm{int}}$, so \eqref{eq:appC_jack_moments} and \eqref{eq:appC_neumann_err} (valid because $D/m = 2k/m \le \sqrt{4/(3\pi^2 d)}$) yield
+\[
+\|(\mathcal{K}_m^{-1} - I)\tilde{R}_t\|_\infty
+\le 2\|(I - \mathcal{K}_m)\tilde{R}_t\|_\infty
+\le \frac{\sqrt{3}\pi}{m}\,\Lambda_{\mathrm{int}}.
+\]
+Setting $\delta_t := \frac{\sqrt{3}\pi}{2n_J}(L_\alpha + 4L_\Uval + 4L_h) + \frac{\sqrt{3}\pi}{m}\Lambda_{\mathrm{int}} = O(r^{-1})$, the preimage $q_t := \mathcal{K}_m^{-1}(\tilde{R}_t + \delta_t) = \tilde{R}_t + \delta_t + (\mathcal{K}_m^{-1} - I)\tilde{R}_t$ is pointwise nonnegative on $[-1,1]^{d_t}$, so \eqref{eq:appC_Km_maps_pos_to_sos} certifies
+\[
+\tilde{R}_t + \delta_t = \mathcal{K}_m(q_t) \in \SchmCone{2d_t(m-1)}(\Bcal_t) \subseteq \SchmCone{\dcert}(\Bcal_t).
+\]
+On each terminal sub-box $\Bcal_{T,q} = [-1,1]\times[u_q, v_q]$, the affine rescaling $s_T = \frac{u_q+v_q}{2} + \frac{v_q-u_q}{2}\tilde{s}$ maps $[-1,1]^2$ onto $\Bcal_{T,q}$, scales $(1-\tilde{s}^2)$ to a positive multiple of $(s_T - u_q)(v_q - s_T)$, preserves coordinate degree $\le k \le 2k$, and scales the $\tilde{s}$-derivative by $\frac{v_q-u_q}{2} \le 1$, giving $\tilde{R}_{T,q} + \delta_T \in \SchmCone{4(m-1)}(\Bcal_{T,q}) \subseteq \SchmCone{\dcert}(\Bcal_{T,q})$ with $\delta_T := \frac{\sqrt{3}\pi}{2n_J}(L_\alpha + 2L_\Uval) + \frac{\sqrt{3}\pi}{m}(C_{\mathrm{Lip}}(L_\alpha + 2L_\Uval) + L_\phi) = O(r^{-1})$.
+Thus $(\tilde{\alpha} + \delta, \tilde{h}, \tilde{\Uval}) \in \Dcal_r^{\mathrm{Schm}}$.
+Summing $\sum_{t=1}^T (\|\tilde{\alpha}_t - \alpha_t^*\|_\infty + \delta_t)$ and letting $\zeta \downarrow 0$ yields
+\[
+V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu)
+\le \frac{C_{\mathrm{JN}}\, T\,(L_\alpha + L_\Uval + L_h + M_h + L_\phi/T)}{r}
+= O\!\left(\frac{T}{r}\right)
+\]
+for a universal constant $C_{\mathrm{JN}} > 0$ (explicitly bounded via $m \ge r/6$ and $n_J \ge r/(36\pi)$).
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:approx}(b): Bernstein $O(T/r)$ Rate for $C^{1,1}$ Duals (SOS and Bernstein LP)]
+Let $r \ge 8$, $\dcert := 2\lceil r/2 \rceil \ge r$, and choose the even base Bernstein degree
 \begin{equation}
 \label{eq:appC_m_def}
-m := 2 \left\lfloor \frac{\dcert}{8} \right\rfloor \ge 2.
+m := 2 \left\lfloor \frac{\dcert}{8} \right\rfloor \ge 2,
 \end{equation}
-Observe that $4m \le \dcert$, $2m \le r$, and $m \ge \frac{r}{8}$ for every $r \ge 8$ (indeed, $\dcert \ge r \ge 8$ implies $\lfloor \dcert/8 \rfloor \ge \frac{\dcert}{8} - \frac{7}{8} \ge \frac{r}{16}$ for $r \ge 14$, and direct check for $r \in \{8,\dots,13\}$ gives $m = 2 \ge r/8$).
-We work in the affine-shifted unit-box coordinates $u_t := \frac{1+x_t}{2} \in [0,1]$, $\bar{s}_t := \frac{1+s_t}{2} \in [0,1]$, and $\bar{\strike} := \frac{1+\strike}{2} \in (0,1)$ (where $\strike \in (-1,1)$).
-Under this affine change of variables, the Markov transition preserves convex combinations exactly:
-\[
-\bar{s}_{t+1} = a_t \bar{s}_t + (1 - a_t) u_{t+1}, \qquad a_t := \frac{t}{t+1} \in (0,1),
-\]
-while $x_{t+1} - x_t = 2(u_{t+1} - u_t)$ and $|s_T - \strike| = 2|\bar{s}_T - \bar{\strike}|$.
-
-Fix an arbitrary near-optimality tolerance $\zeta > 0$, and let $(\alpha^*, h^*, \Uval^*)$ be a $\zeta$-optimal continuous chain-dual tuple satisfying the local inequalities \eqref{eq:appA_R1}--\eqref{eq:appA_RTm} on $[-1,1]^T$, with $\Uval_1^* \equiv 0$, and obeying the stated regularity hypotheses (in particular, $h_t^*(x_t, s_t)$ is $L_h$-Lipschitz in $x_t$ uniformly in $s_t \in [-1,1]$).
-Write $\hat{\alpha}_t^*(u) := \alpha_t^*(2u-1)$, $\hat{\Uval}_t^*(u, \bar{s}) := \Uval_t^*(2u-1, 2\bar{s}-1)$, and $\hat{h}_t^*(u, \bar{s}) := h_t^*(2u-1, 2\bar{s}-1)$ on $[0,1]$ and $[0,1]^2$.
-Define the polynomial approximations via univariate and tensor Bernstein operators:
+so $4m \le \dcert$, $2m \le r$, and $m \ge r/8$.
+Work in unit-box coordinates $u_t := \frac{1+x_t}{2} \in [0,1]$, $\bar{s}_t := \frac{1+s_t}{2} \in [0,1]$, with transition $\bar{s}_{t+1} = a_t \bar{s}_t + (1-a_t)u_{t+1}$, $a_t := \frac{t}{t+1}$.
+For a $\zeta$-optimal $C^{1,1}$ dual $(\alpha^*, h^*, \Uval^*)$ ($\|(\alpha_t^*)''\|_\infty \le M_\alpha$, $\Uval_t^*$ gradient $M_\Uval$-Lipschitz, $h_t^*$ $L_h$-Lipschitz in $x_t$ uniformly in $s_t$), set $\hat{\alpha}_t^*(u) := \alpha_t^*(2u-1)$, $\hat{\Uval}_t^*(u,\bar{s}) := \Uval_t^*(2u-1,2\bar{s}-1)$, $\hat{h}_t^*(u,\bar{s}) := h_t^*(2u-1,2\bar{s}-1)$, and define the Bernstein approximations
 \begin{align*}
-\tilde{\alpha}_t(u_t) &:= \sum_{i=0}^m \hat{\alpha}_t^*\!\left(\frac{i}{m}\right) b_{m,i}(u_t) && (t = 1,\dots,T),\\
-\tilde{\Uval}_t(u_t, \bar{s}_t) &:= \sum_{i=0}^m \sum_{j=0}^m \hat{\Uval}_t^*\!\left(\frac{i}{m}, \frac{j}{m}\right) b_{m,i}(u_t) b_{m,j}(\bar{s}_t) && (t = 2,\dots,T),\\
-\tilde{h}_1(u_1) &:= \sum_{k=0}^{m-1} \hat{h}_1^*\!\left(\frac{k}{m-1}\right) b_{m-1,k}(u_1), \\
-\tilde{h}_t(u_t, \bar{s}_t) &:= \sum_{k=0}^{m-1} \sum_{j=0}^m \hat{h}_t^*\!\left(\frac{k}{m-1}, \frac{j}{m}\right) b_{m-1,k}(u_t) b_{m,j}(\bar{s}_t) && (t = 2,\dots,T-1).
+\tilde{\alpha}_t(u_t) &:= \sum_{i=0}^m \hat{\alpha}_t^*\!\left(\frac{i}{m}\right) b_{m,i}(u_t), &
+\tilde{\Uval}_t(u_t, \bar{s}_t) &:= \sum_{i=0}^m \sum_{j=0}^m \hat{\Uval}_t^*\!\left(\frac{i}{m}, \frac{j}{m}\right) b_{m,i}(u_t) b_{m,j}(\bar{s}_t), \\
+\tilde{h}_1(u_1) &:= \sum_{k=0}^{m-1} \hat{h}_1^*\!\left(\frac{k}{m-1}\right) b_{m-1,k}(u_1), &
+\tilde{h}_t(u_t, \bar{s}_t) &:= \sum_{k=0}^{m-1} \sum_{j=0}^m \hat{h}_t^*\!\left(\frac{k}{m-1}, \frac{j}{m}\right) b_{m-1,k}(u_t) b_{m,j}(\bar{s}_t).
 \end{align*}
-Check total degrees in $(x_t, s_t)$: $\deg(\tilde{\alpha}_t) \le m \le r$, $\deg(\tilde{\Uval}_t) \le 2m \le r$, and $\deg(\tilde{h}_t) \le 2m - 1 \le r - 1$.
-Thus $(\tilde{\alpha}, \tilde{h}, \tilde{\Uval})$ lies inside the polynomial decision space of the degree-$r$ Chain-SOS SDP.
-
-We express each local residual block $\tilde{R}_b$ in an exact tensor Bernstein net and bound its control points from below.
-
-\paragraph{Step 1: Interior blocks ($2 \le t \le T-1$) in trivariate Bernstein net $(m, m, 2m)$.}
-Consider $\tilde{R}_t(u_t, \bar{s}_t, u_{t+1}) := \tilde{\alpha}_t(u_t) + \tilde{\Uval}_t(u_t, \bar{s}_t) + 2(u_{t+1} - u_t)\tilde{h}_t(u_t, \bar{s}_t) - \tilde{\Uval}_{t+1}\!\bigl(u_{t+1}, a_t \bar{s}_t + (1-a_t)u_{t+1}\bigr)$.
-Every summand has multidegree at most $(m, m, 2m)$ in $(u_t, \bar{s}_t, u_{t+1})$.
-Let $C_{i,j,\ell}[\,\cdot\,]$ denote the $(i, j, \ell)$ control point in the $(m, m, 2m)$ Bernstein basis for $(i,j,\ell) \in \{0,\dots,m\}\times\{0,\dots,m\}\times\{0,\dots,2m\}$, and define the grid point $p_{i,j,\ell} := \bigl(\frac{i}{m}, \frac{j}{m}, \frac{\ell}{2m}\bigr) \in [0,1]^3$.
-By partition of unity, elevating a polynomial in an unused variable copies its control points unchanged:
-\begin{equation}
-\label{eq:appC_static_ctrl}
-C_{i,j,\ell}[\tilde{\alpha}_t] = \hat{\alpha}_t^*\!\left(\frac{i}{m}\right), \qquad
-C_{i,j,\ell}[\tilde{\Uval}_t] = \hat{\Uval}_t^*\!\left(\frac{i}{m}, \frac{j}{m}\right).
-\end{equation}
-
-\emph{Martingale hedge control points.}
-Use $u_{t+1} = \sum_{\ell=0}^{2m} \frac{\ell}{2m} b_{2m,\ell}(u_{t+1})$, the degree-elevation identity
-\[
-b_{m-1,k}(u_t) = \frac{m-k}{m} b_{m,k}(u_t) + \frac{k+1}{m} b_{m,k+1}(u_t),
-\]
-and the multiplication identity $u_t b_{m-1,k}(u_t) = \frac{k+1}{m} b_{m,k+1}(u_t)$.
-Collecting the coefficient of $b_{m,i}(u_t) b_{m,j}(\bar{s}_t) b_{2m,\ell}(u_{t+1})$ gives
-\begin{align*}
-C_{i,j,\ell}\!\left[2(u_{t+1} - u_t)\tilde{h}_t\right]
-&= 2 \frac{\ell}{2m}\!\left[\frac{i}{m}\hat{h}_t^*\!\left(\frac{i-1}{m-1}, \frac{j}{m}\right) + \frac{m-i}{m}\hat{h}_t^*\!\left(\frac{i}{m-1}, \frac{j}{m}\right)\right]
-   - 2\frac{i}{m}\hat{h}_t^*\!\left(\frac{i-1}{m-1}, \frac{j}{m}\right),
-\end{align*}
-with the convention that any term multiplied by $\frac{0}{m}$ is $0$.
-For every $1 \le i \le m$, $\bigl|\frac{i-1}{m-1} - \frac{i}{m}\bigr| = \frac{m-i}{m(m-1)} \le \frac{1}{m}$, and for every $0 \le i \le m-1$, $\bigl|\frac{i}{m-1} - \frac{i}{m}\bigr| = \frac{i}{m(m-1)} \le \frac{1}{m}$.
-Since $h_t^*$ is $L_h$-Lipschitz in $x_t$ uniformly in $s_t$ (so $\hat{h}_t^*$ is $2L_h$-Lipschitz in $u_t$ uniformly in $\bar{s}_t$), both $\bigl|\hat{h}_t^*(\frac{i-1}{m-1}, \frac{j}{m}) - \hat{h}_t^*(\frac{i}{m}, \frac{j}{m})\bigr|$ and $\bigl|\hat{h}_t^*(\frac{i}{m-1}, \frac{j}{m}) - \hat{h}_t^*(\frac{i}{m}, \frac{j}{m})\bigr|$ are at most $\frac{2 L_h}{m}$.
-Using $0 \le \frac{\ell}{2m} \le 1$ and $0 \le \frac{i}{m} \le 1$, subtracting $2(\frac{\ell}{2m} - \frac{i}{m})\hat{h}_t^*(\frac{i}{m}, \frac{j}{m})$ yields
+In the $(m, m, 2m)$ Bernstein net on $[0,1]^3$, partition of unity gives $C_{i,j,\ell}[\tilde{\alpha}_t] = \hat{\alpha}_t^*(i/m)$ and $C_{i,j,\ell}[\tilde{\Uval}_t] = \hat{\Uval}_t^*(i/m, j/m)$.
+Using $b_{m-1,k}(u_t) = \frac{m-k}{m}b_{m,k}(u_t) + \frac{k+1}{m}b_{m,k+1}(u_t)$ and $u_t b_{m-1,k}(u_t) = \frac{k+1}{m}b_{m,k+1}(u_t)$ together with $2L_h$-Lipschitzness of $\hat{h}_t^*$ in $u_t$ bounds the martingale hedge control-point error by
 \begin{equation}
 \label{eq:appC_mart_err}
-\left|C_{i,j,\ell}\!\left[2(u_{t+1}-u_t)\tilde{h}_t\right] - 2\!\left(\frac{\ell}{2m} - \frac{i}{m}\right)\hat{h}_t^*\!\left(\frac{i}{m}, \frac{j}{m}\right)\right|
-\le 2 \cdot \frac{2 L_h}{m} + 2 \cdot \frac{2 L_h}{m} = \frac{8 L_h}{m}.
+\left|C_{i,j,\ell}\!\left[2(u_{t+1}-u_t)\tilde{h}_t\right] - 2\!\left(\frac{\ell}{2m} - \frac{i}{m}\right)\hat{h}_t^*\!\left(\frac{i}{m}, \frac{j}{m}\right)\right| \le \frac{8 L_h}{m}.
 \end{equation}
-
-\emph{Affine Bellman transfer control points.}
-Write $y := u_{t+1}$, $s := \bar{s}_t$, and $a := a_t \in (0,1)$.
-We expand $\tilde{\Uval}_{t+1}(y, a s + (1-a) y)$ in the bidegree-$(m, 2m)$ Bernstein basis of $(s, y)$.
-For any $q \in \{0,\dots,m\}$, the probability that $m$ i.i.d.\ $\mathrm{Bernoulli}(a s + (1-a)y)$ trials yield $q$ successes decomposes by first drawing $B \sim \mathrm{Binomial}(m, a)$ and then independently drawing $Q_1 \sim \mathrm{Binomial}(B, s)$ and $Q_2 \sim \mathrm{Binomial}(m-B, y)$, yielding
-\[
-b_{m,q}\bigl(a s + (1-a) y\bigr) = \sum_{k=0}^m b_{m,k}(a) \sum_{q_1 + q_2 = q} b_{k,q_1}(s)\, b_{m-k,q_2}(y).
-\]
-Multiplying by $b_{m,p}(y)$ and applying $b_{m,p}(y) b_{m-k,q_2}(y) = \frac{\binom{m}{p}\binom{m-k}{q_2}}{\binom{2m-k}{p+q_2}} b_{2m-k, p+q_2}(y)$, followed by hypergeometric degree elevation of $b_{k,q_1}(s)$ from degree $k$ to $m$ and of $b_{2m-k, w}(y)$ from degree $2m-k$ to $2m$:
-\[
-b_{k, q_1}(s) = \sum_{j=0}^m \frac{\binom{k}{q_1}\binom{m-k}{j-q_1}}{\binom{m}{j}} b_{m,j}(s), \qquad
-b_{2m-k, w}(y) = \sum_{\ell=0}^{2m} \frac{\binom{2m-k}{w}\binom{k}{\ell-w}}{\binom{2m}{\ell}} b_{2m,\ell}(y),
-\]
-produces the exact probabilistic representation
+For the affine Bellman transfer $\tilde{\Uval}_{t+1}(u_{t+1}, a_t \bar{s}_t + (1-a_t)u_{t+1})$, decomposing $m$ i.i.d.\ $\mathrm{Bernoulli}(a_t \bar{s}_t + (1-a_t)u_{t+1})$ trials via $B \sim \mathrm{Binomial}(m, a_t)$, multiplying $b_{m,p}(u_{t+1}) b_{m-k,q_2}(u_{t+1})$, and applying hypergeometric degree elevation yields
 \begin{equation}
 \label{eq:appC_transfer_prob}
 C_{i,j,\ell}\!\left[\tilde{\Uval}_{t+1}\bigl(u_{t+1}, a_t \bar{s}_t + (1-a_t)u_{t+1}\bigr)\right]
-= \E\!\left[\hat{\Uval}_{t+1}^*\!\left(\frac{P}{m}, \frac{Q}{m}\right)\right],
+= \E\!\left[\hat{\Uval}_{t+1}^*(Z)\right],
+\qquad Z := \left(\frac{P}{m}, \frac{Q_1 + Q_2}{m}\right),
 \end{equation}
-where $(B, P, Q_1, Q_2)$ with $Q := Q_1 + Q_2$ is generated by: (i) drawing $B \sim \mathrm{Binomial}(m, a_t)$; (ii) given $B = k$, drawing $Q_1 \sim \mathrm{Hypergeom}(m, k, j)$, and independently sampling $2m - k$ slots without replacement from $2m$ slots containing $\ell$ ones, partitioned into a fixed subset of size $m$ ($P$ ones) and the remaining $m - k$ slots ($Q_2$ ones).
-Set $Z := (P/m, Q/m)$ and $z_0 := \bigl(\frac{\ell}{2m}, a_t \frac{j}{m} + (1-a_t)\frac{\ell}{2m}\bigr)$.
-Marginally $P \sim \mathrm{Hypergeom}(2m, m, \ell)$ and conditionally given $B=k$, $Q_2 \sim \mathrm{Hypergeom}(2m, m-k, \ell)$, giving $\E[Z] = z_0$ exactly and
-\begin{align*}
-\Var\!\left(\frac{P}{m}\right) &= \frac{1}{m^2} m \frac{\ell}{2m}\!\left(1-\frac{\ell}{2m}\right)\frac{m}{2m-1} \le \frac{1}{4m}, \\
-\Var\!\left(\frac{Q}{m}\right) &= \left(\frac{j}{m} - \frac{\ell}{2m}\right)^2 \frac{a_t(1-a_t)}{m} + \frac{1}{m^2}\E\bigl[\Var(Q_1 \mid B) + \Var(Q_2 \mid B)\bigr]
-\le \frac{1}{4m} + \frac{1}{4m} = \frac{1}{2m},
-\end{align*}
-where we used $\Var(\mathrm{Hypergeom}(N, n, G)) \le n/4$ and conditional independence of $Q_1, Q_2$ given $B$. Hence
+with exact mean $\E[Z] = z_0 := \bigl(\frac{\ell}{2m}, a_t\frac{j}{m} + (1-a_t)\frac{\ell}{2m}\bigr)$ and variance
 \begin{equation}
 \label{eq:appC_var_bound}
-\E\!\left[\|Z - z_0\|_2^2\right] = \Var\!\left(\frac{P}{m}\right) + \Var\!\left(\frac{Q}{m}\right) \le \frac{3}{4m}.
+\E\!\left[\|Z - z_0\|_2^2\right] = \Var(P/m) + \Var((Q_1+Q_2)/m) \le \frac{1}{4m} + \frac{1}{2m} = \frac{3}{4m}.
 \end{equation}
-
-\paragraph{Step 2: Initial block ($t=1$) and multi-branch terminal blocks ($t=T$).}
-For $t=1$, $\Uval_1^* \equiv 0$, $s_1 = x_1$, and $a_1 = 1/2$; restricting Step 1 to the $(m, 2m)$ net in $(u_1, u_2)$ gives the same bounds $\frac{8L_h}{m}$ and $\frac{3}{4m}$.
-
-At maturity $t=T$, consider any affine terminal branch $I_q = [u_q, v_q] \subseteq [-1,1]$ ($u_q < v_q$) with normalized unit coordinate $v := \frac{s_T - u_q}{v_q - u_q} \in [0,1]$, so $\bar{s}_T = (1-v)\bar{u}_q + v\bar{v}_q$ where $\bar{u}_q := \frac{1+u_q}{2}, \bar{v}_q := \frac{1+v_q}{2} \in [0,1]$.
-(For the two-branch straddle $|s_T - \strike|$, $(u_1, v_1) = (-1, \strike)$ and $(u_2, v_2) = (\strike, 1)$; the identical formula covers all four branches of the butterfly and capped straddle.)
-Expanding $b_{m,k}((1-v)\bar{u}_q + v\bar{v}_q)$ in the degree-$m$ Bernstein basis of $v$ gives
-\[
-\tilde{\Uval}_T\bigl(u_T, (1-v)\bar{u}_q + v\bar{v}_q\bigr)
-= \sum_{i=0}^m \sum_{j=0}^m \E\!\left[\hat{\Uval}_T^*\!\left(\frac{i}{m}, \frac{Q_q}{m}\right)\right] b_{m,i}(u_T) b_{m,j}(v),
-\]
-where $Q_q := B_1 + B_2$ with independent $B_1 \sim \mathrm{Binomial}(j, \bar{v}_q)$ and $B_2 \sim \mathrm{Binomial}(m - j, \bar{u}_q)$.
-Its mean is $\E[Q_q/m] = \frac{j}{m}\bar{v}_q + (1 - \frac{j}{m})\bar{u}_q =: \bar{s}_{q,j} \in [\bar{u}_q, \bar{v}_q]$ and its variance satisfies
-\[
-\Var\!\left(\frac{Q_q}{m}\right) = \frac{j\,\bar{v}_q(1-\bar{v}_q) + (m-j)\,\bar{u}_q(1-\bar{u}_q)}{m^2} \le \frac{1}{4m}.
-\]
-Because the branch payoff $\phi_q(s_T)$ is affine in $v$, its degree-$m$ Bernstein control points are exact: $C_{i,j}[\phi_q] = \phi_q(2\bar{s}_{q,j} - 1)$.
-
-\paragraph{Step 3: Part (a) — $C^{1,1}$ dual regularity ($O(T/r)$ rate).}
-Assume $(\alpha^*, h^*, \Uval^*)$ satisfies: each $\alpha_t^* \in C^{1,1}([-1,1])$ with $\|(\alpha_t^*)''\|_\infty \le M_\alpha$, each $h_t^*$ is $L_h$-Lipschitz in $x_t$ uniformly in $s_t$, and each $\Uval_t^* \in C^{1,1}([-1,1]^2)$ with gradient Lipschitz constant $M_\Uval$ (so $\hat{\Uval}_t^*$ on $[0,1]^2$ has gradient Lipschitz constant $4 M_\Uval$ and $\|(\hat{\alpha}_t^*)''\|_\infty \le 4 M_\alpha$).
-Because $\E[Z] = z_0$, the first-order Taylor term vanishes and
-\[
-\left|\E[\hat{\Uval}_{t+1}^*(Z)] - \hat{\Uval}_{t+1}^*(z_0)\right|
-\le \frac{4 M_\Uval}{2} \E\!\left[\|Z - z_0\|_2^2\right]
-\le \frac{3 M_\Uval}{2 m},
-\]
-and similarly on every terminal branch $\left|\E[\hat{\Uval}_T^*(i/m, Q_q/m)] - \hat{\Uval}_T^*(i/m, \bar{s}_{q,j})\right| \le \frac{M_\Uval}{2m}$.
-Since $R_t^*(p_{i,j,\ell}) \ge 0$ at every grid point, every control point of $\tilde{R}_t$ satisfies $C_{i,j,\ell}[\tilde{R}_t] \ge -e_t$ with
-\[
-e_t := \frac{8 L_h}{m} + \frac{3 M_\Uval}{2 m} \quad (1 \le t \le T-1), \qquad e_T := \frac{M_\Uval}{2m}.
-\]
-Since $m$ is even, $D(m, m, 2m) = 4m \le \dcert$ and $D(m, m) = 2m \le \dcert$.
-By \Cref{lem:dominance}(ii) (Unit-Factor Bernstein Dominance),
-\[
-\tilde{R}_t + e_t \in \SchmCone{\dcert}(\Bcal_t) \quad (1 \le t \le T-1), \qquad
-\tilde{R}_{T,q} + e_T \in \SchmCone{\dcert}(\Bcal_{T,q}) \quad (1 \le q \le M).
-\]
-Hence the shifted tuple $(\tilde{\alpha} + e, \tilde{h}, \tilde{\Uval})$ is \emph{feasible} for the degree-$r$ Schm\"udgen Chain-SOS SDP (and indeed for the theorem-matched Chain-Bernstein LP relaxation).
-For each univariate potential, $\|\tilde{\alpha}_t - \alpha_t^*\|_\infty \le \frac{\|(\hat{\alpha}_t^*)''\|_\infty}{8 m} \le \frac{M_\alpha}{2m}$.
-Summing over $t=1,\dots,T$:
+On each terminal branch $I_q = [u_q, v_q]$, the analogous binomial representation has mean $\bar{s}_{q,j}$ and variance $\le \frac{1}{4m}$, while affine $\phi_q$ has exact control points.
+Because $\E[Z] = z_0$ eliminates the linear Taylor term and $\hat{\Uval}_t^*$ has $4M_\Uval$-Lipschitz gradient, every interior control point satisfies $|\E[\hat{\Uval}_{t+1}^*(Z)] - \hat{\Uval}_{t+1}^*(z_0)| \le \frac{3M_\Uval}{2m}$ (terminal $\le \frac{M_\Uval}{2m}$), and $\|\tilde{\alpha}_t - \alpha_t^*\|_\infty \le \frac{M_\alpha}{2m}$.
+Setting $e_t := \frac{8L_h}{m} + \frac{3M_\Uval}{2m}$ ($t<T$) and $e_T := \frac{M_\Uval}{2m}$, \Cref{lem:dominance}(ii) certifies $\tilde{R}_t + e_t \in \SchmCone{4m}(\Bcal_t) \subseteq \SchmCone{\dcert}(\Bcal_t)$ (and all control points are nonnegative, so the identical comparator is feasible for \MBernLP).
+Summing over $t=1,\dots,T$, using $m \ge r/8$, and letting $\zeta \downarrow 0$ yields
 \[
 V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu)
-\le \zeta + \frac{T M_\alpha}{2m} + (T-1)\!\left(\frac{8 L_h}{m} + \frac{3 M_\Uval}{2 m}\right) + \frac{M_\Uval}{2m}.
+\le V_r^{\mathrm{LP}}(\mu) - \Vstar(\mu)
+\le \frac{4 T (M_\alpha + 16 L_h + 3 M_\Uval)}{r} = O\!\left(\frac{T}{r}\right).
 \]
-Because $m \ge r/8$ for all $r \ge 8$ and $\zeta > 0$ is arbitrary, letting $\zeta \downarrow 0$ yields
-\[
-V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu) \le \frac{4 T (M_\alpha + 16 L_h + 3 M_\Uval)}{r} = O\!\left(\frac{T}{r}\right).
-\]
-
-\paragraph{Step 4: Part (b) — Lipschitz-regular near-optimal chain duals ($O(T r^{-1/2})$ rate).}
-Assume now only Lipschitz regularity of the $\zeta$-optimal chain dual: each $\alpha_t^*$ is $L_\alpha$-Lipschitz, $h_t^*$ is $L_h$-Lipschitz in $x_t$ uniformly in $s_t$, and $\Uval_t^*$ is $L_\Uval$-Lipschitz on $[-1,1]^2$ (so $\hat{\alpha}_t^*$ and $\hat{\Uval}_t^*$ are $2L_\alpha$- and $2L_\Uval$-Lipschitz).
-Applying Cauchy--Schwarz directly to \eqref{eq:appC_var_bound} bounds every interior transfer control point by
-\[
-\left|\E[\hat{\Uval}_{t+1}^*(Z)] - \hat{\Uval}_{t+1}^*(z_0)\right|
-\le 2 L_\Uval \sqrt{\E\bigl[\|Z - z_0\|_2^2\bigr]}
-\le \frac{\sqrt{3}\, L_\Uval}{\sqrt{m}},
-\]
-every terminal branch control point by $\frac{L_\Uval}{\sqrt{m}}$, and each univariate potential by $\|\tilde{\alpha}_t - \alpha_t^*\|_\infty \le \frac{L_\alpha}{\sqrt{m}}$.
-Applying \Cref{lem:dominance}(ii) with $e_t = \frac{8 L_h}{m} + \frac{\sqrt{3}\,L_\Uval}{\sqrt{m}}$ ($1 \le t \le T-1$) and $e_T = \frac{L_\Uval}{\sqrt{m}}$, using $m \ge r/8$ ($1/\sqrt{m} \le 2\sqrt{2}/\sqrt{r}$), and letting $\zeta \downarrow 0$ establishes
-\[
-V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu)
-\le \frac{2\sqrt{2}\, T (L_\alpha + \sqrt{3}\, L_\Uval)}{\sqrt{r}} + \frac{64 (T-1) L_h}{r}
-= O\!\left(\frac{T (L_\alpha + L_\Uval)}{\sqrt{r}} + \frac{T L_h}{r}\right).
-\]
-(Equivalently, Kirszbraun/McShane extension of $(\alpha_t^*, \Uval_t^*)$ followed by radial $C^\infty$ mollification at scale $\eps \asymp r^{-1/2}$ reduces Part (b) directly to Part (a) with the identical rate.)
-Note that this result certifies the Schm\"udgen relaxation $\SchmCone{\dcert}$ under Lipschitz regularity of near-optimal chain duals; deriving unconditional dual-regularity constants for arbitrary non-smooth payoffs or extending directly to the strictly smaller Putinar cone $\PutCone{\dcert}$ remains an open problem.
 \end{proof}
 
-\subsection{Proof of \Cref{thm:lower_bound} (Exact-Moment $\Omega(r^{-1})$ Information Barrier)}
+\begin{remark}[Status of Second-Order $O(T/r^2)$ Rates]
+Although empirical SOS sweeps on $C^{1,1}$ Huber-Asian payoffs exhibit super-linear decay ($\eta \in [2.13, 3.23]$; \Cref{tab:appF_o2}), our O1 operator diagnostics did not pass a universal second-order gate for finite-degree Jackson--Neumann smooth transfers (slopes $-1.26$ to $-0.69$). Establishing a rigorous $O(T/r^2)$ theorem for $C^{1,1}$ chain duals therefore remains an open problem.
+\end{remark}
+
+\subsection{Proof of \Cref{thm:lower_bound} (Exact-Moment $\Omega(r^{-1})$ Barrier and Same-Class $\Theta(r^{-1})$ Alignment)}
 \label{app:proof_thm2}
 
 \begin{proof}[Proof of \Cref{thm:lower_bound}]
-Fix an even degree $r = 2m \ge 2$, a horizon $T \ge 2$, and a scaling parameter $\rho \in (0, 1)$ (in our numerical benchmark, $\rho = 3/4$).
+Fix even $r \ge 2$, $T \ge 2$, and $\rho \in (0,1)$.
 
 \paragraph{Step 1: Moment-matched initial laws via Chebyshev equioscillation.}
-Let $p_r^*$ be the unique polynomial of degree at most $r$ minimizing the uniform approximation error on $[-1, 1]$ to $f(x) := |x|$:
-\[
-E_r := \inf_{\deg(p) \le r} \sup_{x \in [-1,1]} \bigl||x| - p(x)\bigr| = \sup_{x \in [-1,1]} \bigl||x| - p_r^*(x)\bigr|.
-\]
-By Chebyshev's equioscillation theorem, there exist $r+2$ strictly increasing alternation points $-1 \le z_0 < z_1 < \dots < z_{r+1} \le 1$ and a sign $\sigma_0 \in \{-1,+1\}$ such that
+Let $p_r^*$ minimize $\sup_{x\in[-1,1]} ||x| - p(x)|$ over $\deg(p) \le r$ with error $E_r$.
+By Chebyshev's equioscillation theorem, there exist $r+2$ strictly ordered points $-1 \le z_0 < \dots < z_{r+1} \le 1$ and $\sigma_0 \in \{-1,+1\}$ with $|z_i| - p_r^*(z_i) = \sigma_0 (-1)^i E_r$.
+The divided-difference weights $w_i := \prod_{j\ne i}(z_i - z_j)^{-1}$ annihilate all $q \in \Poly_r(\R)$ ($\sum_{i=0}^{r+1} w_i q(z_i) = 0$) and alternate in sign ($\operatorname{sgn}(w_i) = -(-1)^i$).
+With $Z := \sum_{w_i>0} w_i = \sum_{w_i<0}(-w_i)$, the discrete probability measures $\nu^+ := Z^{-1}\sum_{w_i>0} w_i \delta_{z_i}$ and $\nu^- := Z^{-1}\sum_{w_i<0}(-w_i)\delta_{z_i}$ (swapped if $\sigma_0=+1$) share all moments $0,\dots,r$ and satisfy
 \begin{equation}
-\label{eq:appC_equiosc}
-|z_i| - p_r^*(z_i) = \sigma_0 (-1)^i E_r \qquad \forall i \in \{0, 1, \dots, r+1\}.
+\label{eq:appC_2Er}
+\left|\int_{-1}^1 |x|\,d\nu^+(x) - \int_{-1}^1 |x|\,d\nu^-(x)\right| = 2 E_r.
 \end{equation}
-(By even symmetry of $|x|$ and $p_r^*$, there are $r+3$ symmetric alternation points; dropping $+1$ leaves $r+2$ strictly ordered points.)
-Define the divided-difference signed weights on $\{z_0,\dots,z_{r+1}\}$:
-\[
-w_i := \prod_{\substack{0 \le j \le r+1 \\ j \ne i}} \frac{1}{z_i - z_j}, \qquad i = 0, 1, \dots, r+1.
-\]
-Two classical identities hold:
-\begin{enumerate}
-    \item \emph{Exact moment annihilation up to degree $r$:} For any polynomial $q \in \Poly_r(\R)$, its degree-$(r+1)$ Lagrange interpolant on $\{z_0,\dots,z_{r+1}\}$ equals $q$ identically, so the leading $x^{r+1}$ coefficient vanishes:
-    \begin{equation}
-    \label{eq:appC_annihilate}
-    \sum_{i=0}^{r+1} w_i\, q(z_i) = 0 \qquad \forall q \in \Poly_r(\R).
-    \end{equation}
-    \item \emph{Alternating sign:} Since $z_0 < \dots < z_{r+1}$ and $r$ is even, $\prod_{j\ne i}(z_i - z_j)$ has $r + 1 - i$ negative factors, so $\operatorname{sgn}(w_i) = (-1)^{r+1-i} = -(-1)^i$.
-\end{enumerate}
-Setting $q \equiv 1$ in \eqref{eq:appC_annihilate} gives $\sum_{w_i > 0} w_i = \sum_{w_i < 0} (-w_i) =: Z > 0$.
-Define the discrete probability measures on $[-1, 1]$:
-\[
-\nu^+ := \frac{1}{Z} \sum_{i:\, w_i > 0} w_i \delta_{z_i}, \qquad
-\nu^- := \frac{1}{Z} \sum_{i:\, w_i < 0} (-w_i) \delta_{z_i}
-\]
-(if $\sigma_0 = +1$, swap the labels $\nu^+$ and $\nu^-$ so that $\int |x|\,d\nu^+ > \int |x|\,d\nu^-$).
-By \eqref{eq:appC_annihilate}, $\int x^k\,d\nu^+ = \int x^k\,d\nu^-$ for all $0 \le k \le r$.
-Moreover, because $\deg(p_r^*) \le r$, \eqref{eq:appC_annihilate} and \eqref{eq:appC_equiosc} yield
-\begin{align}
-\left|\int_{-1}^1 |x|\,d\nu^+(x) - \int_{-1}^1 |x|\,d\nu^-(x)\right|
-&= \frac{1}{Z} \left|\sum_{i=0}^{r+1} w_i \bigl(|z_i| - p_r^*(z_i)\bigr)\right| \nonumber\\
-&= \frac{1}{Z} \left|\sum_{i=0}^{r+1} \bigl(-(-1)^i |w_i|\bigr) \cdot \sigma_0 (-1)^i E_r\right|
-= \frac{E_r}{Z} \sum_{i=0}^{r+1} |w_i| = 2 E_r, \label{eq:appC_2Er}
-\end{align}
-since $\sum_{i=0}^{r+1} |w_i| = 2Z$.
 
-\paragraph{Step 2: Purely analytic lower bound on $r E_r$ and convex-ordered marginal sequences.}
-By Bernstein's classical theorem \cite{bernstein1914meilleure}, $\lim_{r \to \infty} r E_r = \beta \approx 0.2801695 > 0$, so there exists an even integer $r_0 \ge 2$ such that $r E_r \ge \beta/2$ for all even $r \ge r_0$.
-For every finite even integer $r \in \{2, 4, \dots, r_0 - 2\}$, we have $E_r > 0$ strictly because $|x|$ is non-differentiable at $0$ and therefore cannot coincide with any polynomial of degree $\le r$.
-Hence the universal constant
-\[
-c_B := \min\!\left(\frac{\beta}{2},\; \min_{\substack{2 \le 2k < r_0}} 2k E_{2k}\right) > 0
-\]
-satisfies $E_r \ge c_B / r$ for \emph{every} even $r \ge 2$.
-
-Let $\xi_1, \dots, \xi_{T-1} \stackrel{\text{i.i.d.}}{\sim} \operatorname{Unif}\{-\sigma, +\sigma\}$ be independent symmetric Rademacher increments with amplitude
-\[
-\sigma := \min\!\left(\frac{1-\rho}{T-1},\; \frac{c_B \rho}{2 r \sqrt{T}}\right) > 0.
-\]
-Set $W_1 := 0$ and $W_t := \sum_{u=1}^{t-1} \xi_u$ ($2 \le t \le T$). For $Y^\pm \sim \nu^\pm$ independent of $(\xi_1,\dots,\xi_{T-1})$, define $\mu^{+(r)} = (\mu_1^+,\dots,\mu_T^+)$ and $\mu^{-(r)} = (\mu_1^-,\dots,\mu_T^-)$ by
-\[
-\mu_t^\pm := \Law(\rho Y^\pm + W_t), \qquad t = 1,\dots,T.
-\]
-Then: (i) $\supp(\mu_t^\pm) \subseteq [-1, 1]$ since $|Y^\pm| \le 1$ and $|W_t| \le (T-1)\sigma \le 1-\rho$; (ii) $\mu_t^\pm \cx \mu_{t+1}^\pm$ are \emph{non-identical successive marginals in convex order} with $\int x^2\,d\mu_{t+1}^\pm - \int x^2\,d\mu_t^\pm = \sigma^2 > 0$; and (iii) by independence of $Y^\pm$ and $W_t$ together with binomial expansion, $\int x^k\,d\mu_t^+ = \int x^k\,d\mu_t^-$ for all $1 \le t \le T$ and $0 \le k \le r$.
-
-\paragraph{Step 3: Uniform $\Omega(r^{-1})$ separation of primal MMOT values.}
-Consider the strike-$0$ Asian straddle $c(x) = |S_T|$ (note that the argument below does \emph{not} assume $\E[X_1] = 0$).
-Let $\pi \in \Mcal(\mu^\pm)$ be \emph{any} martingale coupling of $\mu^\pm$.
-By the martingale property, $\E_\pi[X_1 (X_t - X_1)] = \E_\pi[X_1 \E_\pi[X_t - X_1 \mid X_1]] = 0$ regardless of $\E[X_1]$, whence
-\[
-\E_\pi\!\left[(X_t - X_1)^2\right] = \E_\pi[X_t^2] - \E_\pi[X_1^2] = \E[W_t^2] = (t-1)\sigma^2.
-\]
-By the reverse triangle inequality, the triangle inequality on $S_T - X_1 = \frac{1}{T}\sum_{t=1}^T (X_t - X_1)$, and Cauchy--Schwarz,
-\[
-\bigl|\E_\pi[|S_T|] - \E_{\mu_1^\pm}[|X_1|]\bigr|
-\le \frac{1}{T}\sum_{t=1}^T \sqrt{\E_\pi[(X_t - X_1)^2]}
-= \sigma\, \bar{\tau}_T, \qquad \bar{\tau}_T := \frac{1}{T}\sum_{t=1}^T \sqrt{t-1} < \sqrt{T}.
-\]
-Taking suprema over all $\pi \in \Mcal(\mu^\pm)$ yields $\bigl|\Vstar(\mu^\pm) - \E_{\mu_1^\pm}[|X_1|]\bigr| \le \sigma \bar{\tau}_T$.
-Combining with \eqref{eq:appC_2Er} (scaled by $\rho$), $E_r \ge c_B / r$, and $2\sigma\bar{\tau}_T < 2\sigma\sqrt{T} \le c_B\rho / r$ gives
+\paragraph{Step 2: Convex-ordered sequences and primal $\Omega(r^{-1})$ separation.}
+By \citet{bernstein1914meilleure}, $\lim_{r\to\infty} r E_r = \beta \approx 0.28017 > 0$ and $E_{2k} > 0$ for all $k \ge 1$, yielding a universal $c_B > 0$ with $E_r \ge c_B/r$ for all even $r \ge 2$.
+Draw independent $\xi_1,\dots,\xi_{T-1} \sim \operatorname{Unif}\{-\sigma,+\sigma\}$ with $\sigma := \min\bigl(\frac{1-\rho}{T-1}, \frac{c_B\rho}{2r\sqrt{T}}\bigr)$, set $W_1 := 0$, $W_t := \sum_{u=1}^{t-1}\xi_u$, and define $\mu_t^\pm := \Law(\rho Y^\pm + W_t)$ for $Y^\pm \sim \nu^\pm$ independent of $(\xi_u)$.
+Then $\supp(\mu_t^\pm) \subseteq [-1,1]$, $\int x^2\,d\mu_{t+1}^\pm - \int x^2\,d\mu_t^\pm = \sigma^2 > 0$ (non-identical convex order), and $\mu^{+(r)}, \mu^{-(r)}$ share identical moments up to degree $r$ at every date.
+For any $\pi \in \Mcal(\mu^\pm)$, martingale orthogonality gives $\E_\pi[(X_t - X_1)^2] = \E_\pi[X_t^2] - \E_\pi[X_1^2] = (t-1)\sigma^2$ without assuming $\E[X_1] = 0$.
+By the triangle inequality and Cauchy--Schwarz, $|\E_\pi[|S_T|] - \E_{\mu_1^\pm}[|X_1|]| \le \sigma \bar{\tau}_T$, where $\bar{\tau}_T := \frac{1}{T}\sum_{t=1}^T \sqrt{t-1} < \sqrt{T}$.
+Hence $|\Vstar(\mu^\pm) - \E_{\mu_1^\pm}[|X_1|]| \le \sigma\bar{\tau}_T$, and combining with \eqref{eq:appC_2Er} and $2\sigma\bar{\tau}_T < c_B\rho/r$ gives
 \begin{equation}
 \label{eq:appC_gap_lb}
 \bigl|\Vstar(\mu^{+(r)}) - \Vstar(\mu^{-(r)})\bigr|
 \ge 2\rho E_r - 2\sigma \bar{\tau}_T
 \ge \frac{c_B \rho}{r} = \Omega(r^{-1}).
 \end{equation}
-(In our numerical benchmark on $T \in \{2,3,4\}$, rationalized Remez nodes with $\sigma = \rho/(16r)$ still annihilate all moments $0,\dots,r$ \emph{exact algebraically} via \eqref{eq:appC_annihilate}, while primal separation is verified directly by exact rational LP witnesses; see \Cref{tab:op_barrier}.)
+Any degree-$r$ moment-based estimator outputs identical values on $\mu^{\pm(r)}$, incurring error at least $\frac{c_B\rho}{2r}$ (and any valid upper bound incurs excess at least $\frac{c_B\rho}{r}$ on the smaller member).
 
-\paragraph{Step 4: Information-theoretic consequence.}
-Any estimator or relaxation $\mathcal{A}$ depending on $\mu$ solely through its marginal moments up to degree $r$ must output $\mathcal{A}(\mu^{+(r)}) = \mathcal{A}(\mu^{-(r)})$, and therefore satisfies
+\paragraph{Step 3: Exact closed-form Lipschitz chain dual and same-class $\Theta(r^{-1})$ minimax optimality.}
+Define the explicit continuous chain dual on $[-1,1]^T$:
+\begin{equation}
+\label{eq:appC_famB_dual}
+\alpha_t(x) := \frac{|x|}{T} \;\;(1 \le t \le T), \qquad
+h_t \equiv 0 \;\;(1 \le t < T), \qquad
+\Uval_t(x, s) := \frac{|t s - x|}{T} \;\;(2 \le t \le T).
+\end{equation}
+Verify every local Bellman inequality \eqref{eq:chain_R1}--\eqref{eq:chain_RT} pointwise on the entire continuous boxes:
+\begin{itemize}
+    \item \emph{Initial block ($t=1$, $[-1,1]^2$):} $R_1(x_1, x_2) = \frac{|x_1|}{T} - \frac{|2\cdot\frac{x_1+x_2}{2} - x_2|}{T} = \frac{|x_1| - |x_1|}{T} \equiv 0$.
+    \item \emph{Interior blocks ($2 \le t < T$, $[-1,1]^3$):} Since $(t+1)\frac{t s_t + x_{t+1}}{t+1} - x_{t+1} = t s_t$, the triangle inequality gives
+    \[
+    R_t(x_t, s_t, x_{t+1}) = \frac{|x_t| + |t s_t - x_t| - |t s_t|}{T} \ge 0,
+    \]
+    with equality at the origin.
+    \item \emph{Terminal branches ($t=T$, $\phi_1(s_T)=-s_T$, $\phi_2(s_T)=s_T$):}
+    \[
+    R_{T,m}(x_T, s_T) = \frac{|x_T| + |T s_T - x_T|}{T} \pm s_T \ge |s_T| \pm s_T \ge 0.
+    \]
+\end{itemize}
+Check the Lipschitz constants of \eqref{eq:appC_famB_dual}: $\Lip(\alpha_t) = 1/T$ (so $\sum_{t=1}^T \Lip(\alpha_t) = 1$), $L_h = M_h = 0$, and $\Lip_2(\Uval_t) = \frac{\sqrt{t^2+1}}{T} \le \frac{\sqrt{5}}{2}$ (coordinatewise $|\partial_x \Uval_t| = 1/T$, $|\partial_s \Uval_t| = t/T \le 1$) --- all uniformly bounded \emph{independently of $r$ and $T$}.
+Finally, evaluate its objective gap on $\mu^{\pm(r)}$: since $\E_{\mu_t^\pm}[|X_t|] \le \E_{\mu_1^\pm}[|X_1|] + \E[|W_t|] \le \E_{\mu_1^\pm}[|X_1|] + \sigma\sqrt{t-1}$, averaging over $t=1,\dots,T$ and combining with $\Vstar(\mu^{\pm(r)}) \ge \E_{\mu_1^\pm}[|X_1|] - \sigma\bar{\tau}_T$ gives
 \[
-\max_{\mu \in \{\mu^{+(r)}, \mu^{-(r)}\}} \bigl|\mathcal{A}(\mu) - \Vstar(\mu)\bigr|
-\ge \frac{1}{2}\bigl|\Vstar(\mu^{+(r)}) - \Vstar(\mu^{-(r)})\bigr|
-\ge \frac{c_B \rho}{2r} = \Omega(r^{-1}).
+\sum_{t=1}^T \int_{-1}^1 \alpha_t\,d\mu_t^\pm - \Vstar(\mu^{\pm(r)})
+\le \bigl(\E_{\mu_1^\pm}[|X_1|] + \sigma\bar{\tau}_T\bigr) - \bigl(\E_{\mu_1^\pm}[|X_1|] - \sigma\bar{\tau}_T\bigr)
+= 2\sigma\bar{\tau}_T \le \frac{c_B\rho}{r} = O(r^{-1}).
 \]
-In particular, any valid moment-based upper bound must exceed $\max\{\Vstar(\mu^{+(r)}), \Vstar(\mu^{-(r)})\}$ and thus incurs excess error at least $c_B\rho / r$ on the smaller member of the pair.
+(Notice that the exact $\zeta$-optimal Lipschitz dual class $\mathcal{M}_{\mathrm{Lip}}$ therefore contains $\mu^{\pm(r)}$ up to $O(r^{-1})$ dual gap; moreover, applying Step~4 of \Cref{thm:approx}(a) directly to \eqref{eq:appC_famB_dual} adds at most $O(T/r)$ on top of $2\sigma\bar{\tau}_T$.)
+Combining \Cref{thm:approx}(a) with \eqref{eq:appC_gap_lb} establishes true same-class minimax optimality at fixed horizon $T$:
+\[
+\sup_{\mu \in \mathcal{M}_{\mathrm{Lip}}}\bigl(V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu)\bigr) = \Theta(r^{-1}).
+\]
+All $36/36$ Family B instances across $T \in \{2,3,4\}$ and $r \in \{2,\dots,12\}$ were independently verified with exact rational lower bounds in O1-d (maximum observed objective gap upper bound $0.00219727$).
+\end{proof}
+
+\subsection{Proof of \Cref{thm:separation} (Unconditional Dynamic Separation: Chain-SOS vs.\ Chain-Bernstein LP)}
+\label{app:proof_separation}
+
+\begin{proof}[Proof of \Cref{thm:separation}]
+Fix $T = 2$, $a := 1/4$, any continuous probability measure $\mu_1$ supported on $[-1/2, 1/2]$, and $\mu_2 := \mu_1 * \operatorname{Unif}\{-a, +a\}$ (supported in $[-3/4, 3/4]$).
+Consider the degree-$4$ variance-band payoff
+\[
+c(x_1, x_2) := -\bigl((x_2 - x_1)^2 - a^2\bigr)^2 \le 0,
+\]
+which is a Markovian polynomial payoff of $(x_2, s_2)$ since $s_2 = \frac{x_1+x_2}{2}$ implies $x_2 - x_1 = 2(x_2 - s_2)$, so $c(x_1, x_2) = \phi(x_2, s_2) := -\bigl(4(x_2 - s_2)^2 - a^2\bigr)^2$.
+
+\paragraph{Step 1: Exact primal value and zero-gap Chain-SOS ($r=4$).}
+The martingale coupling $\pi^*(dx_1, dx_2) := \mu_1(dx_1)\cdot \frac{1}{2}(\delta_{x_1-a} + \delta_{x_1+a})(dx_2) \in \Mcal(\mu_1, \mu_2)$ satisfies $(X_2 - X_1)^2 = a^2$ $\pi^*$-a.s., so $\E_{\pi^*}[c(X_1,X_2)] = 0$. Since $c \le 0$ everywhere, $\Vstar(\mu) = 0$.
+In the degree-$4$ Putinar Chain-SOS relaxation, choose $\alpha_1 \equiv 0$, $\alpha_2 \equiv 0$, $h_1 \equiv 0$, and $\Uval_2(x_2, s_2) := \phi(x_2, s_2)$ (degree $4$).
+Then $R_2(x_2, s_2) = \alpha_2 + \Uval_2 - \phi \equiv 0 \in \PutCone{4}([-1,1]^2)$, and
+\[
+R_1(x_1, x_2) = -\Uval_2\!\left(x_2, \tfrac{x_1+x_2}{2}\right) = \bigl((x_2 - x_1)^2 - a^2\bigr)^2 \in \PutCone{4}([-1,1]^2)
+\]
+is an explicit square of a quadratic polynomial. Hence $V_4^{\mathrm{Put}}(\mu) = V_4^{\mathrm{Schm}}(\mu) = 0 = \Vstar(\mu)$ with exact zero gap.
+
+\paragraph{Step 2: Elementary pointwise derivative bound for Bernstein basis polynomials.}
+For any degree $N \ge 1$, index $0 \le i \le N$, order $k \ge 1$, and $u \in (0, 1)$, apply Leibniz's rule to $b_{N,i}(u) = \binom{N}{i} u^i (1-u)^{N-i}$:
+\[
+\frac{b_{N,i}^{(k)}(u)}{b_{N,i}(u)}
+= \sum_{j=0}^k \binom{k}{j} \frac{i(i-1)\cdots(i-j+1)}{u^j}\cdot (-1)^{k-j}\frac{(N-i)\cdots(N-i-k+j+1)}{(1-u)^{k-j}}.
+\]
+Because $0 \le i(i-1)\cdots(i-j+1) \le N^j$ and $0 \le (N-i)\cdots(N-i-k+j+1) \le N^{k-j}$, the triangle inequality and binomial theorem yield the exact uniform bound
+\begin{equation}
+\label{eq:appC_bern_deriv}
+\bigl|b_{N,i}^{(k)}(u)\bigr|
+\le \sum_{j=0}^k \binom{k}{j} \frac{N^j}{u^j}\frac{N^{k-j}}{(1-u)^{k-j}}\, b_{N,i}(u)
+= \frac{N^k}{\bigl(u(1-u)\bigr)^k}\, b_{N,i}(u).
+\end{equation}
+(In particular, for $k=2$, $|b_{N,i}''(u)| \le \frac{N^2}{u^2(1-u)^2} b_{N,i}(u) \le \frac{2N^2}{u^2(1-u)^2} b_{N,i}(u)$.)
+
+\paragraph{Step 3: Unconditional $\Omega(N^{-4})$ lower bound for Chain-Bernstein LP under arbitrary re-optimization.}
+Let $(\alpha_1, \alpha_2, h_1, \Uval_2)$ be \emph{any} feasible Chain-Bernstein LP dual of arbitrary polynomial degree $r$ whose local residuals $R_1(x_1, x_2)$ and $R_2(x_2, s_2)$ admit nonnegative tensor Bernstein representations of multidegree at most $(N, N)$ ($N \ge \max(r, 2)$, allowing arbitrary degree elevation):
+\[
+R_1(x_1, x_2) = \sum_{i,j=0}^N c_{i,j}^{(1)}\, b_{N,i}\!\left(\frac{1+x_1}{2}\right) b_{N,j}\!\left(\frac{1+x_2}{2}\right), \qquad
+R_2(x_2, s_2) = \sum_{i,j=0}^N c_{i,j}^{(2)}\, b_{N,i}\!\left(\frac{1+x_2}{2}\right) b_{N,j}\!\left(\frac{1+s_2}{2}\right),
+\]
+with $c_{i,j}^{(1)}, c_{i,j}^{(2)} \ge 0$.
+Define the telescoped total residual
+\[
+R_{\mathrm{tot}}(x_1, x_2)
+:= R_1(x_1, x_2) + R_2\!\left(x_2, \tfrac{x_1+x_2}{2}\right)
+= \alpha_1(x_1) + \alpha_2(x_2) + h_1(x_1)(x_2 - x_1) + \bigl((x_2 - x_1)^2 - a^2\bigr)^2.
+\]
+Apply the mixed fourth-order differential operator $\partial_{x_1}^2 \partial_{x_2}^2$ to the right-hand side:
+$\partial_{x_1}^2 \partial_{x_2}^2[\alpha_1(x_1)] = 0$, $\partial_{x_1}^2 \partial_{x_2}^2[\alpha_2(x_2)] = 0$, and $\partial_{x_1}^2 \partial_{x_2}^2[h_1(x_1)(x_2 - x_1)] = 0$ (since it is affine in $x_2$), leaving the exact constant invariant
+\begin{equation}
+\label{eq:appC_mixed24}
+\partial_{x_1}^2 \partial_{x_2}^2 R_{\mathrm{tot}}(x_1, x_2)
+= \partial_{x_1}^2 \partial_{x_2}^2 \Bigl[(x_2 - x_1)^4 - 2a^2(x_2 - x_1)^2 + a^4\Bigr]
+\equiv 24.
+\end{equation}
+On the support box $\mathcal{S} := [-1/2, 1/2] \times [-3/4, 3/4]$ (which contains $\supp(\pi^*)$), every coordinate $z \in \{x_1, x_2, \frac{x_1+x_2}{2}\}$ lies in $[-3/4, 3/4]$, so $u = \frac{1+z}{2} \in [1/8, 7/8]$ and $u(1-u) \ge \frac{7}{64}$.
+Since $\frac{du}{dz} = \frac{1}{2}$, each $z$-derivative in \eqref{eq:appC_bern_deriv} contributes at most $\frac{1}{2} \cdot \frac{64}{7} N = \frac{32}{7} N$.
+By nonnegativity of $c_{i,j}^{(1)}$ and $c_{i,j}^{(2)}$, every fourth-order partial derivative $(p+q=4)$ on $[-3/4,3/4]^2$ satisfies $|\partial_{z_1}^p \partial_{z_2}^q R_\nu(z_1, z_2)| \le \bigl(\frac{32}{7}\bigr)^4 N^4 R_\nu(z_1, z_2)$ ($\nu \in \{1,2\}$).
+For $R_1$, this directly yields $|\partial_{x_1}^2 \partial_{x_2}^2 R_1(x_1, x_2)| \le (\frac{32}{7})^4 N^4 R_1(x_1, x_2)$.
+For $R_2(x_2, \frac{x_1+x_2}{2})$, the chain rule gives $\partial_{x_1} = \frac{1}{2}\partial_{s_2}$ and $\partial_{x_2}|_{x_1} = \partial_{x_2} + \frac{1}{2}\partial_{s_2}$, so
+\[
+\partial_{x_1}^2 \partial_{x_2}^2 \!\left[R_2\!\left(x_2, \tfrac{x_1+x_2}{2}\right)\right]
+= \frac{1}{4}\partial_{x_2}^2\partial_{s_2}^2 R_2 + \frac{1}{4}\partial_{x_2}\partial_{s_2}^3 R_2 + \frac{1}{16}\partial_{s_2}^4 R_2,
+\]
+whose absolute weights sum to $\frac{1}{4} + \frac{1}{4} + \frac{1}{16} = \frac{9}{16} < 1$, yielding
+\[
+\left|\partial_{x_1}^2 \partial_{x_2}^2 \!\left[R_2\!\left(x_2, \tfrac{x_1+x_2}{2}\right)\right]\right|
+\le \frac{9}{16}\left(\frac{32}{7}\right)^4 N^4 R_2\!\left(x_2, \tfrac{x_1+x_2}{2}\right)
+\le \left(\frac{32}{7}\right)^4 N^4 R_2\!\left(x_2, \tfrac{x_1+x_2}{2}\right).
+\]
+Combining both bounds with \eqref{eq:appC_mixed24} gives, for every $(x_1, x_2) \in \mathcal{S}$,
+\[
+24 = \partial_{x_1}^2 \partial_{x_2}^2 R_{\mathrm{tot}}(x_1, x_2)
+\le \left(\frac{32}{7}\right)^4 N^4 R_{\mathrm{tot}}(x_1, x_2)
+\quad \Longrightarrow \quad
+R_{\mathrm{tot}}(x_1, x_2) \ge 24\left(\frac{7}{32}\right)^4 N^{-4} = \frac{7203}{131072}\, N^{-4}.
+\]
+(For the direct two-period Bernstein LP without $\Uval_2$, set $R_2 \equiv 0$ to obtain the identical bound.)
+Finally, integrating $R_{\mathrm{tot}}$ against $\pi^* \in \Mcal(\mu_1, \mu_2)$ cancels the martingale term $\int h_1(x_1)(x_2-x_1)\,d\pi^* = 0$ and uses $\int c\,d\pi^* = \Vstar(\mu) = 0$:
+\[
+\int_{-1}^1 \alpha_1\,d\mu_1 + \int_{-1}^1 \alpha_2\,d\mu_2 - \Vstar(\mu)
+= \int_{\mathcal{S}} R_{\mathrm{tot}}(x_1, x_2)\,d\pi^*(x_1, x_2)
+\ge \frac{7203}{131072}\, N^{-4}.
+\]
+Taking the infimum over all feasible Chain-Bernstein LP duals of certificate degree $N$ proves $V_N^{\mathrm{LP}}(\mu) - \Vstar(\mu) \ge c_0 N^{-4} > 0$ with $c_0 = \frac{7203}{131072} > 0.0549$, unconditionally for all $N \ge 2$ and arbitrary degree elevation.
 \end{proof}

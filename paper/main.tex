@@ -63,12 +63,11 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-We compute globally certified super-hedging upper bounds for multi-period path-dependent Martingale Optimal Transport (MMOT) from exact marginal moments or finite independent marginal samples.
-Existing grid, entropic, and neural solvers suffer continuous-box violations or exponential covering blow-up when certified globally, whereas dense pathwise Sum-of-Squares (SOS) hierarchies grow combinatorially in horizon $T$.
-We prove lossless Markovian chain localization on compact boxes, decomposing $T$-period dual inequalities into local Putinar or Schm\"udgen blocks of dimension $\le 3$ linked only across adjacent dates, paired with a fail-closed exact rational dyadic-Cholesky and Gershgorin verifier guaranteeing deterministic validity on $[-1,1]^T$ regardless of solver status.
-Via unit-factor Bernstein dominance, we prove $O(T/r)$ convergence for $C^{1,1}$ duals, $O(T/\sqrt{r})$ for Lipschitz duals, and an exact-moment $\Omega(r^{-1})$ barrier.
-Under independent sampling, unregularized empirical duals are almost surely unbounded below; we prove $(1-\delta)$-valid degree-decoupled excess-risk bounds via a Bernstein--Parseval bound and an $\Omega((nT)^{-1/2})$ Le Cam bound.
-Fixed-degree Gram storage scales as $\Theta(r^4 + (T-2)r^6)$ with constant max PSD size $\tbinom{\lceil r/2\rceil+3}{3}$, solving $T=32$ in $14.3$\,s ($0.13$\,s verify) while outperforming static, LP, and neural baselines on hard dynamic and $C^3$ benchmarks.
+We compute globally certified super-hedging upper bounds for multi-period path-dependent Martingale Optimal Transport (MMOT) from exact moments or independent marginal samples.
+Grid, entropic, and neural solvers incur continuous-box violations or covering blow-up when certified globally, while dense Sum-of-Squares (SOS) hierarchies grow combinatorially in horizon $T$.
+We prove lossless Markovian chain localization on compact boxes, decomposing $T$-period dual constraints into $\le 3$-D Putinar or Schm\"udgen blocks linked across adjacent dates, paired with a fail-closed rational dyadic-Cholesky and Gershgorin verifier guaranteeing deterministic validity on $[-1,1]^T$ regardless of solver status.
+Via a Jackson--Neumann inverse-kernel SOS proof and an exact Family~B dual, we prove same-class $\Theta(r^{-1})$ minimaxity ($O(T/r)$ for Lipschitz duals), an unconditional $\Omega(N^{-4})$ dynamic separation over Chain-Bernstein LP, and unified $O(T/r)$ degree-decoupled finite-sample bounds matching an $\Omega((nT)^{-1/2})$ Le Cam bound.
+Fixed-degree storage scales as $\Theta(r^4 + (T-2)r^6)$ with constant max PSD size $\tbinom{\lceil r/2\rceil+3}{3}$, solving $T=32$ in $11.8$--$14.3$\,s while beating static, elevated LP, chain-neural, and plug-in baselines across hard dynamic, $C^3$, and synthetic Heston smile tests.
 \end{abstract}
 
 \input{sections/sec1_intro}
@@ -97,12 +96,12 @@ All mathematical theorems, proof arguments, experimental protocols, and verified
 
 \section*{Proof and Appendix Map}
 The appendices provide complete proofs, diagnostics, and full experimental tables supporting every claim in the main text:
-\textbf{\Cref{app:duality}} summarizes our disambiguated notation (\Cref{tab:notation}), proves Lossless Markovian Chain Localization (\Cref{prop:chain_localization}) and Multi-Branch Weak Duality and Strict Post-Hoc Verification (\Cref{prop:chain_duality}), and documents our four standalone zero-solver witness replays (\Cref{tab:witness_replays}).
-\textbf{\Cref{app:dominance}} proves Signed-Tensor Chebyshev and Unit-Factor Bernstein Dominance (\Cref{lem:dominance}) and reports polynomial operator and moment-separation diagnostics (\Cref{tab:op_diagnostics,tab:op_barrier}, \Cref{fig:app_op_mart,fig:app_op_transfer}).
-\textbf{\Cref{app:approx}} proves Direct Chain-SOS Approximation Rates (\Cref{thm:approx}) and the Exact-Moment $\Omega(r^{-1})$ Information Barrier (\Cref{thm:lower_bound}).
-\textbf{\Cref{app:statistics}} proves Empirical Dual Unboundedness (\Cref{prop:unbounded}), Degree-Decoupled Finite-Sample Certified Risk (\Cref{thm:stats}), the End-to-End Bernstein--Parseval Corollary (\Cref{cor:end_to_end}), and the $\Omega((nT)^{-1/2})$ Le Cam Lower Bound (\Cref{prop:lecam}).
+\textbf{\Cref{app:duality}} summarizes our disambiguated notation (\Cref{tab:notation}), proves Lossless Markovian Chain Localization (\Cref{prop:chain_localization}) and Multi-Branch Weak Duality and Strict Post-Hoc Verification (\Cref{prop:chain_duality}), and documents our five standalone zero-solver witness replays (\Cref{tab:witness_replays}).
+\textbf{\Cref{app:dominance}} proves Signed-Tensor Chebyshev and Unit-Factor Bernstein Dominance (\Cref{lem:dominance}) and reports polynomial operator diagnostics and O1 Jackson--Neumann verification gates (\Cref{tab:op_diagnostics,tab:op_barrier,tab:o1_lipschitz}, \Cref{fig:app_op_mart,fig:app_op_transfer}).
+\textbf{\Cref{app:approx}} proves Direct Chain-SOS Approximation Rates via Jackson--Neumann and Bernstein (\Cref{thm:approx}), Same-Class $\Theta(r^{-1})$ Minimax Alignment (\Cref{thm:lower_bound}), and Unconditional Dynamic SOS--LP Separation (\Cref{thm:separation}).
+\textbf{\Cref{app:statistics}} proves Empirical Dual Unboundedness (\Cref{prop:unbounded}), Degree-Decoupled Finite-Sample Certified Risk (\Cref{thm:stats}), the End-to-End Jackson--Parseval Corollary (\Cref{cor:end_to_end}), and the $\Omega((nT)^{-1/2})$ Le Cam Lower Bound (\Cref{prop:lecam}).
 \textbf{\Cref{app:complexity}} proves Fixed-Degree Linear-in-Horizon Complexity and Exact Gram Counting (\Cref{thm:scaling}).
-\textbf{\Cref{app:experiments}} provides complete experimental tables across all benchmark suites (E0--E4), per-run timing breakdowns, solver environment details, and a mapping between paper method names and code identifiers.
+\textbf{\Cref{app:experiments}} provides complete experimental tables across all benchmark suites (E0--E4 and O2--O6), per-run timing breakdowns, solver environment details, and a mapping between paper method names and code identifiers.
 
 \input{appendix/appA_duality_cert}
 \input{appendix/appB_stage0_dominance}

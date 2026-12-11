@@ -1,10 +1,10 @@
-\section{Quantitative Approximation Rates and Exact-Moment Barrier}
+\section{Approximation Rates, Same-Class Minimaxity, and Dynamic SOS--LP Separation}
 \label{sec:approximation}
 
-We next bound $V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu)$ under dual regularity and prove an exact-moment $\Omega(r^{-1})$ information barrier.
+We prove an $O(T/r)$ Chain-SOS rate for Lipschitz chain duals via Jackson--Neumann inversion, align it with an $\Omega(r^{-1})$ same-class barrier, and prove an unconditional dynamic SOS--LP separation.
 
 \subsection{Signed-Tensor SOS Dominance Identities}
-To embed polynomial approximations into Schm\"udgen cones without rate loss, we prove two dominance identities (\Cref{app:proof_lem1}).
+To embed polynomial approximations into Schm\"udgen cones without rate loss, we record two dominance identities (\Cref{app:proof_lem1}).
 
 \begin{lemma}[Chebyshev and Unit-Factor Bernstein Dominance]
 \label{lem:dominance}
@@ -18,52 +18,63 @@ Let $d \ge 1$ and $u_j := (1 + x_j)/2 \in [0,1]$.
 where $D(\mathbf{m}) := \sum_{j=1}^d 2\lceil m_j/2 \rceil$, and identically on any sub-box $\prod_{j=1}^d [u_j, v_j]$ with generators $(x_j - u_j)(v_j - x_j)$.
 \end{lemma}
 
-Part (ii) pays an \emph{exact unit factor}: any polynomial with Bernstein control points $\ge -e$ enters $\SchmCone{D(\mathbf{m})}$ after adding $+e$, avoiding Chebyshev $\ell_1$ inflation.
+Part~(ii) incurs an \emph{exact unit factor}: any polynomial with Bernstein control points $\ge -e$ enters $\SchmCone{D(\mathbf{m})}$ after adding $+e$, avoiding Chebyshev $\ell_1$ inflation.
 
-\subsection{Direct Chain-SOS Approximation Rates}
+\subsection{Jackson--Neumann $O(T/r)$ Rate for Lipschitz Duals}
 \begin{theorem}[Direct Chain-SOS Approximation Rates]
 \label{thm:approx}
-Let $r \ge 8$, $\dcert = 2\lceil r/2 \rceil$, $\strike \in (-1,1)$ (or any fixed piecewise-linear terminal partition $I_1,\dots,I_M$), and $V_r^{\mathrm{Schm}}(\mu)$ be the optimal degree-$r$ Schm\"udgen Chain-SOS value.
-Suppose for every $\zeta > 0$ there exists a $\zeta$-optimal continuous chain dual $(\alpha^*, h^*, \Uval^*)$ on $[-1,1]^T$ with $h_t^*(x_t, s_t)$ $L_h$-Lipschitz in $x_t$ uniformly in $s_t \in [-1,1]$.
-(a) \emph{$C^{1,1}$ chain-dual regime ($O(T/r)$):} If $\alpha_t^* \in C^{1,1}([-1,1])$ ($\|(\alpha_t^*)''\|_\infty \le M_\alpha$) and $\Uval_t^* \in C^{1,1}([-1,1]^2)$ (gradient Lipschitz $M_\Uval$), then
-\begin{equation}
-\label{eq:rate_c11}
-V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu) \le \frac{4 T (M_\alpha + 16 L_h + 3 M_\Uval)}{r}.
-\end{equation}
-(b) \emph{Lipschitz-regular chain-dual regime ($O(T/\sqrt{r})$):} If $\alpha_t^*$ is $L_\alpha$-Lipschitz and $\Uval_t^*$ is $L_\Uval$-Lipschitz without $C^{1,1}$ smoothness, then
+Let $r \ge 2$, $\dcert = 2\lceil r/2 \rceil$, and $I_1,\dots,I_M$ be a piecewise-linear terminal partition with branch slopes $\le L_\phi$.
+Suppose every $\zeta > 0$ admits a $\zeta$-optimal continuous chain dual $(\alpha^*, h^*, \Uval^*)$ on $[-1,1]^T$.
+(a) \emph{Lipschitz duals ($O(T/r)$ via Jackson--Neumann):} If $\alpha_t^*$ is $L_\alpha$-Lipschitz, $\Uval_t^*$ is $L_\Uval$-Lipschitz, and $h_t^*$ is $L_h$-Lipschitz with $\|h_t^*\|_\infty \le M_h$, set $L_{\mathrm{dual}} := L_\alpha + L_\Uval + L_h + M_h + L_\phi/T$; then for a universal constant $C_{\mathrm{JN}} > 0$,
 \begin{equation}
 \label{eq:rate_lip}
-\begin{aligned}
-V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu) &\le \frac{2\sqrt{2}\, T (L_\alpha + \sqrt{3}\, L_\Uval)}{\sqrt{r}} \\
-&\quad + \frac{64 (T-1) L_h}{r}.
-\end{aligned}
+V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu) \le \frac{C_{\mathrm{JN}}\, T\, L_{\mathrm{dual}}}{r}.
+\end{equation}
+(b) \emph{$C^{1,1}$ duals ($O(T/r)$, also valid for \MBernLP):} For $r \ge 8$, if $\alpha_t^* \in C^{1,1}([-1,1])$ ($\|(\alpha_t^*)''\|_\infty \le M_\alpha$), $\Uval_t^* \in C^{1,1}([-1,1]^2)$ (gradient $M_\Uval$-Lipschitz), and $h_t^*$ is $L_h$-Lipschitz in $x_t$ uniformly in $s_t$, set $M_{\mathrm{dual}} := M_\alpha + 16 L_h + 3 M_\Uval$; then
+\begin{equation}
+\label{eq:rate_c11}
+V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu) \le V_r^{\mathrm{LP}}(\mu) - \Vstar(\mu) \le \frac{4 T M_{\mathrm{dual}}}{r}.
 \end{equation}
 \end{theorem}
 
 \paragraph{Proof overview (\Cref{app:proof_thm1}).}
-Bernstein operators of even degree $m := 2\lfloor \dcert/8 \rfloor \ge r/8$ place every $(m,m,2m)$ basis term in $\SchmCone{4m} \subseteq \SchmCone{\dcert}$.
-Degree elevation bounds martingale control-point error by $8L_h/m$, while a Binomial--Hypergeometric coupling represents each transfer control point as $\E[\hat{\Uval}_{t+1}^*(P/m, Q/m)]$ with exact mean and variance $\le \frac{3}{4m}$ ($\le \frac{1}{4m}$ on terminal branches).
-For $C^{1,1}$ duals the linear Taylor term vanishes, giving $O(T/r)$ via \Cref{lem:dominance}(ii); for Lipschitz duals, Cauchy--Schwarz (or mollification at $\eps \asymp r^{-1/2}$) gives $O(T/\sqrt{r})$.
-Since the comparator has nonnegative control points, both rates also apply to \MBernLP; operator diagnostics (\Cref{app:operator_diagnostics}) confirm first-order Bernstein coefficient decay on $C^{1,1}$ transfers ($a = 0.909, 0.990$) but not on arbitrary Lipschitz kinks ($a = 0.472, 0.262$).
-Unconditional dual regularity and direct Putinar-cone rates remain open.
+For Part~(a), convolving with the squared Fej\'er--Jackson kernel $K_m^{\mathrm{Jack}}(\phi) = \frac{3}{m(2m^2+1)}(\frac{\sin(m\phi/2)}{\sin(\phi/2)})^4$ ($\lambda_0^{(m)}=1$, $0\le 1-\lambda_j^{(m)}\le \frac{3j^2}{2m^2+1}$) yields a symmetrized operator $\mathcal{K}_m$ mapping nonnegative functions into $\SchmCone{2d(m-1)}([-1,1]^d)$ ($420/420$, O1-a).
+Uniform $x$-Lipschitz preservation including endpoints $x=\pm 1$ ($\|(\mathcal{J}_n f)'\|_\infty \le C_{\mathrm{Lip}}\Lip(f)$, O1-b ratio $\le 0.9996$) keeps pullback residuals $\tilde{R}_t$ uniformly $\theta$-Lipschitz; under $2k/m \le \sqrt{4/(3\pi^2 d)}$ (O1-c), the Neumann inverse satisfies $\|(\mathcal{K}_m^{-1} - I)\tilde{R}_t\|_\infty \le 2\|(I - \mathcal{K}_m)\tilde{R}_t\|_\infty = O(r^{-1})$, certifying $\tilde{R}_t + \delta_t \in \SchmCone{\dcert}$ with $O(T/r)$ excess.
+Part~(b) uses Bernstein operators, Binomial--Hypergeometric transfer, and \Cref{lem:dominance}(ii).
+Because O1's universal second-order gate did not pass, general $O(T/r^2)$ smooth rates (despite Huber exponents $2.13$--$3.23$, \Cref{sec:exp_hard}), unconditional dual regularity, and direct Putinar bounds stay open.
 
-\subsection{Exact-Moment $\Omega(r^{-1})$ Information Barrier}
+\subsection{Exact-Moment $\Omega(r^{-1})$ Barrier \& Same-Class $\Theta(r^{-1})$ Match}
 
-\begin{theorem}[Exact-Moment $\Omega(r^{-1})$ Information Barrier]
+\begin{theorem}[Same-Class $\Theta(r^{-1})$ Minimax Optimality]
 \label{thm:lower_bound}
-For every even $r \ge 2$, $T \ge 2$, and $\rho \in (0,1)$, there exist discrete marginal sequences $\mu^{+(r)}, \mu^{-(r)} \in \Pcal([-1,1])^T$ such that:
-(i) $\mu^{+(r)}$ and $\mu^{-(r)}$ share identical marginal moments up to degree $r$ at every date $t$;
-(ii) both have non-identical successive marginals in convex order ($\int x^2\,d\mu_{t+1}^\pm > \int x^2\,d\mu_t^\pm$); and
-(iii) for $c(x) = |\frac{1}{T}\sum_{t=1}^T x_t|$,
+For every even $r \ge 2$, $T \ge 2$, and $\rho \in (0,1)$, there exist discrete marginal sequences $\mu^{+(r)}, \mu^{-(r)} \in \Pcal([-1,1])^T$ with:
+(i) identical moments up to degree $r$ at every date;
+(ii) strict convex order ($\int x^2\,d\mu_{t+1}^\pm > \int x^2\,d\mu_t^\pm$);
+(iii) for $c(x) = |S_T|$, $|\Vstar(\mu^{+(r)}) - \Vstar(\mu^{-(r)})| \ge \frac{c_B\rho}{r} = \Omega(r^{-1})$ ($c_B > 0$ from \citet{bernstein1914meilleure}); and
+(iv) an explicit chain dual $\alpha_t(x) = |x|/T$, $h_t \equiv 0$, $\Uval_t(x,s) = |ts - x|/T$ feasible on all local boxes with $r,T$-independent Lipschitz constants ($\sum_t \Lip(\alpha_t)=1$, $\Lip_2(\Uval_t)\le\sqrt{5}/2$) and gap $\le 2\sigma\bar{\tau}_T = O(r^{-1})$.
+Hence at fixed $T$, over the uniform Lipschitz dual class $\mathcal{M}_{\mathrm{Lip}}$,
 \begin{equation}
 \label{eq:moment_barrier}
-\bigl|\Vstar(\mu^{+(r)}) - \Vstar(\mu^{-(r)})\bigr| \ge \frac{c_B \rho}{r} = \Omega(r^{-1}),
+\sup_{\mu \in \mathcal{M}_{\mathrm{Lip}}}\bigl(V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu)\bigr) = \Theta(r^{-1}).
 \end{equation}
-with universal $c_B > 0$ from \citet{bernstein1914meilleure}.
-Hence no method accessing only degree-$r$ marginal moments can beat $\Omega(r^{-1})$ uniformly.
 \end{theorem}
 
-Divided-difference weights on $r+2$ equioscillation nodes of $|x|$, rescaled by $\rho$ with independent Rademacher steps $\pm\sigma$ ($\sigma = \min(\frac{1-\rho}{T-1}, \frac{c_B\rho}{2r\sqrt{T}})$), preserve $\Omega(r^{-1})$ separation via martingale orthogonality $\E_\pi[(X_t-X_1)^2]=(t-1)\sigma^2$ without requiring $\E[X_1]=0$ (\Cref{app:proof_thm2}), matching \Cref{thm:approx}(a) while leaving a gap to \Cref{thm:approx}(b)'s $r^{-1/2}$ Lipschitz bound.
+Divided-difference weights on $r+2$ equioscillation nodes of $|x|$ plus Rademacher steps $\pm\sigma$ preserve $\Omega(r^{-1})$ separation via martingale orthogonality, while the closed-form dual aligns both bounds inside $\mathcal{M}_{\mathrm{Lip}}$ ($36/36$ in O1-d; \Cref{app:proof_thm2}).
+
+\subsection{Unconditional Dynamic SOS vs.\ Bernstein LP Separation}
+
+\begin{theorem}[Dynamic Separation: Chain-SOS vs.\ Bernstein LP]
+\label{thm:separation}
+Let $T=2$, $a = 1/4$, $\mu_1$ be any continuous marginal on $[-1/2, 1/2]$, $\mu_2 = \mu_1 * \operatorname{Unif}\{-a,+a\}$, and $c(x_1, x_2) = -((x_2 - x_1)^2 - a^2)^2$ ($\Vstar(\mu) = 0$). Then:
+(i) degree-$4$ Putinar Chain-SOS attains exact zero gap, $V_4^{\mathrm{Put}}(\mu) = V_4^{\mathrm{Schm}}(\mu) = 0$;
+(ii) for \emph{every} Bernstein degree $N \ge 2$ (including arbitrary degree elevation) and any $(\alpha_1, \alpha_2, h_1, \Uval_2)$, \MBernLP\ obeys
+\begin{equation}
+\label{eq:sos_lp_sep}
+V_N^{\mathrm{LP}}(\mu) - \Vstar(\mu) \ge \frac{7203}{131072}\, N^{-4} > 0.0549\, N^{-4}.
+\end{equation}
+\end{theorem}
+
+The proof (\Cref{app:proof_separation}) pairs $\partial_{x_1}^2\partial_{x_2}^2 R_{\mathrm{tot}} \equiv 24$ with $|b_{N,i}^{(k)}(u)| \le N^k (u(1-u))^{-k} b_{N,i}(u)$ on $[1/8, 7/8]$, explaining our $704$-run empirical separation over elevated \MBernLP\ (\Cref{sec:exp_hard}).
 
 \begin{figure*}[t]
 \centering

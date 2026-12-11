@@ -119,45 +119,49 @@ To obtain an \emph{end-to-end} upper bound relative to the comparator class $\Dc
 (If trajectories are sampled jointly across dates rather than independently per marginal, replacing the $\ell_2$ cross-period term $\sqrt{\sum_t (2\hatalphanorm{t})^2}$ in $\tau_{\mathrm{split}}$ with the $\ell_1$ path range $2\sum_t \hatalphanorm{t}$ preserves the exact $1-\delta$ guarantee.)
 \end{proof}
 
-\subsection{Proof of \Cref{cor:end_to_end} (End-to-End Degree-Decoupled Excess Risk via Bernstein--Parseval)}
+\subsection{Proof of \Cref{cor:end_to_end} (End-to-End Degree-Decoupled Rate via Jackson--Parseval and Bernstein--Parseval)}
 \label{app:proof_cor1}
 
 \begin{proof}[Proof of \Cref{cor:end_to_end}]
-Let $m := 2\lfloor \dcert/8 \rfloor \ge 2$ be the even Bernstein degree in \Cref{thm:approx}, and recall $\tilde{\alpha}_t(x) = \sum_{i=0}^m \hat{\alpha}_t^*(i/m)\, b_{m,i}(u)$ where $u = \frac{1+x}{2}$ and $\hat{\alpha}_t^*(u) = \alpha_t^*(2u-1)$.
-Note that adding the constant repair $e_t$ shifts only $\tilde{\alpha}_{t,0}$ and leaves both $\tilde{\alpha}'_t$ and $\tilde{\alpha}_{t,1:r}$ unchanged.
+We prove the degree-independent static complexity bounds for both the Jackson--Neumann comparator of \Cref{thm:approx}(a) (giving $\mathrm{Approx}_r(\mu) = O(T/r)$ for Lipschitz-regular duals) and the Bernstein comparator of \Cref{thm:approx}(b) (giving exact unit-factor derivative preservation and applying also to \MBernLP).
+In both cases, adding any constant shift $e_t$ or $\delta_t$ alters only $\tilde{\alpha}_{t,0}$ and leaves both $\tilde{\alpha}'_t$ and $\tilde{\alpha}_{t,1:r}$ unchanged.
 
-\paragraph{Step 1: Exact derivative SOS bound.}
-Using $\frac{du}{dx} = \frac{1}{2}$ and the Bernstein derivative identity $\frac{d}{du} \sum_{i=0}^m c_i b_{m,i}(u) = m \sum_{i=0}^{m-1} (c_{i+1} - c_i) b_{m-1,i}(u)$, we obtain
-\[
-\tilde{\alpha}'_t(x) = \sum_{i=0}^{m-1} d_{t,i}\, b_{m-1,i}(u), \qquad
-d_{t,i} := \frac{m}{2}\left[\hat{\alpha}_t^*\!\left(\frac{i+1}{m}\right) - \hat{\alpha}_t^*\!\left(\frac{i}{m}\right)\right].
-\]
-Because $\alpha_t^*$ is $L_{\alpha,t}$-Lipschitz on $[-1,1]$, $\hat{\alpha}_t^*$ is $2L_{\alpha,t}$-Lipschitz on $[0,1]$, so $|d_{t,i}| \le \frac{m}{2} \cdot \frac{2L_{\alpha,t}}{m} = L_{\alpha,t}$ for every $i = 0,\dots,m-1$.
-Since $m$ is even, $2\lceil (m-1)/2 \rceil = m \le \dcert$. By \Cref{lem:dominance}(ii) (Unit-Factor Bernstein Dominance applied in $d=1$ to $\pm \tilde{\alpha}'_t$), we obtain both $\|\tilde{\alpha}'_t\|_\infty \le L_{\alpha,t}$ and $L_{\alpha,t} \pm \tilde{\alpha}'_t \in \PutCone{m}([-1,1]) \subseteq \PutCone{\dcert}([-1,1])$.
-Hence $(\tilde{\alpha} + e, \tilde{h}, \tilde{\Uval}, L_\alpha)$ is feasible for $\Dcal_r^{\mathrm{Lip}}$.
+\paragraph{Step 1: Uniform derivative and Putinar SOS bounds.}
+\begin{itemize}
+    \item \emph{Jackson--Neumann comparator (\Cref{thm:approx}(a)):} For $r \ge 108$, $\tilde{\alpha}_t = \mathcal{J}_{n_J} \alpha_t^*$ has degree $\le k < r$, and Step~2 of \Cref{app:proof_thm1} establishes $\|\tilde{\alpha}'_t\|_\infty \le C_{\mathrm{Lip}}\, L_{\alpha,t}$ uniformly in $r$ (with $C_{\mathrm{Lip}} = \pi(2\sqrt{6}+5)$, and corroborated numerically $\le 0.9996\, L_{\alpha,t}$ in O1-b). Setting $L_t := C_{\mathrm{Lip}} L_{\alpha,t}$ makes $L_t \pm \tilde{\alpha}'_t(x) \ge 0$ on $[-1,1]$; since $\deg(\tilde{\alpha}'_t) < r \le \dcert$, the univariate Markov--Luk\'acs representation theorem places $L_t \pm \tilde{\alpha}'_t \in \PutCone{\dcert}([-1,1])$ with zero gap. (For $2 \le r < 108$, the constant comparator $\tilde{\alpha}_t \equiv \alpha_t^*(0)$ has $\tilde{\alpha}'_t \equiv 0$, so $L_t = 0$ suffices trivially.)
+    \item \emph{Bernstein comparator (\Cref{thm:approx}(b), $r \ge 8$):} With $m = 2\lfloor \dcert/8 \rfloor$, the Bernstein derivative identity gives $\tilde{\alpha}'_t(x) = \sum_{i=0}^{m-1} d_{t,i} b_{m-1,i}(\frac{1+x}{2})$ with $|d_{t,i}| = \frac{m}{2}|\hat{\alpha}_t^*(\frac{i+1}{m}) - \hat{\alpha}_t^*(\frac{i}{m})| \le L_{\alpha,t}$. By \Cref{lem:dominance}(ii) in $d=1$ ($2\lceil(m-1)/2\rceil = m \le \dcert$), both $\|\tilde{\alpha}'_t\|_\infty \le L_{\alpha,t}$ and $L_{\alpha,t} \pm \tilde{\alpha}'_t \in \PutCone{\dcert}([-1,1])$ hold with unit factor ($C_D = 1$).
+\end{itemize}
+Hence the comparator tuple lies in $\Dcal_r^{\mathrm{Lip}}$ with derivative budget $L_t \le C_D L_{\alpha,t}$ ($C_D = C_{\mathrm{Lip}}$ for Jackson--Neumann; $C_D = 1$ for Bernstein).
 
 \paragraph{Step 2: Degree-independent Chebyshev $\ell_1$ bound via Parseval.}
-Expand $\tilde{\alpha}_t(x) = \sum_{k=0}^m \tilde{\alpha}_{t,k} T_k(x)$ (with $\tilde{\alpha}_{t,k} = 0$ for $k > m$) and define $g_t(\theta) := \tilde{\alpha}_t(\cos\theta) = \sum_{k=0}^m \tilde{\alpha}_{t,k} \cos(k\theta)$.
-Differentiating gives $g'_t(\theta) = -\tilde{\alpha}'_t(\cos\theta)\sin\theta = -\sum_{k=1}^m k\,\tilde{\alpha}_{t,k}\sin(k\theta)$.
-By orthogonality of $\{\sin(k\theta)\}_{k=1}^m$ on $[0,\pi]$ ($\frac{2}{\pi}\int_0^\pi \sin(j\theta)\sin(k\theta)\,d\theta = \delta_{jk}$), Parseval's identity yields
+For any polynomial $\tilde{\alpha}_t(x) = \sum_{k=0}^r \tilde{\alpha}_{t,k} T_k(x)$, set $g_t(\theta) := \tilde{\alpha}_t(\cos\theta) = \sum_{k=0}^r \tilde{\alpha}_{t,k}\cos(k\theta)$, so $g'_t(\theta) = -\tilde{\alpha}'_t(\cos\theta)\sin\theta = -\sum_{k=1}^r k\,\tilde{\alpha}_{t,k}\sin(k\theta)$.
+By Parseval's identity for $\{\sin(k\theta)\}_{k=1}^r$ on $[0,\pi]$,
 \[
-\sum_{k=1}^m k^2 \tilde{\alpha}_{t,k}^2
-= \frac{2}{\pi}\int_0^\pi \bigl(g'_t(\theta)\bigr)^2 d\theta
+\sum_{k=1}^r k^2 \tilde{\alpha}_{t,k}^2
 = \frac{2}{\pi}\int_0^\pi \bigl(\tilde{\alpha}'_t(\cos\theta)\bigr)^2 \sin^2\theta\,d\theta
 \le \|\tilde{\alpha}'_t\|_\infty^2 \cdot \frac{2}{\pi}\int_0^\pi \sin^2\theta\,d\theta
-= \|\tilde{\alpha}'_t\|_\infty^2 \le L_{\alpha,t}^2.
+= \|\tilde{\alpha}'_t\|_\infty^2
+\le C_D^2 L_{\alpha,t}^2.
 \]
-Applying Cauchy--Schwarz gives
+Cauchy--Schwarz immediately yields
 \[
 \|\tilde{\alpha}_{t,1:r}\|_1
-= \sum_{k=1}^m \frac{1}{k}\bigl(k|\tilde{\alpha}_{t,k}|\bigr)
-\le \left(\sum_{k=1}^m \frac{1}{k^2}\right)^{1/2} \left(\sum_{k=1}^m k^2 \tilde{\alpha}_{t,k}^2\right)^{1/2}
-< \frac{\pi}{\sqrt{6}}\, L_{\alpha,t},
+= \sum_{k=1}^r \frac{1}{k}\bigl(k|\tilde{\alpha}_{t,k}|\bigr)
+\le \left(\sum_{k=1}^r \frac{1}{k^2}\right)^{1/2} \left(\sum_{k=1}^r k^2 \tilde{\alpha}_{t,k}^2\right)^{1/2}
+< \frac{\pi}{\sqrt{6}}\, \|\tilde{\alpha}'_t\|_\infty
+\le \frac{\pi}{\sqrt{6}}\, C_D L_{\alpha,t},
 \]
-proving \eqref{eq:bp_bound}.
+which holds uniformly in $r$ (proving \eqref{eq:bp_bound}, with exact factor $\frac{\pi}{\sqrt{6}}L_{\alpha,t}$ for Bernstein and $\frac{\pi}{\sqrt{6}}C_{\mathrm{Lip}}L_{\alpha,t}$ for Jackson--Neumann).
 
 \paragraph{Step 3: Plugging into \Cref{thm:stats}.}
-Substituting the feasible comparator $(\tilde{\alpha} + e, \tilde{h}, \tilde{\Uval}) \in \Dcal_r$ (and $(\tilde{\alpha} + e, \tilde{h}, \tilde{\Uval}, L_\alpha) \in \Dcal_r^{\mathrm{Lip}}$) into \Cref{thm:stats}(a) and (b), using the objective approximation bound $\sum_{t=1}^T \int (\tilde{\alpha}_t + e_t)\,d\mu_t - \Vstar(\mu) \le \zeta + \mathrm{Approx}_r(\mu)$ from \Cref{thm:approx}, and letting $\zeta \downarrow 0$ completes the proof.
+Substituting the Jackson--Neumann feasible comparator into \Cref{thm:stats}(a) and (b), applying \Cref{thm:approx}(a)'s $\mathrm{Approx}_r(\mu) = O(T/r)$ bound for Lipschitz-regular chain duals, and letting $\zeta \downarrow 0$ yields the unified end-to-end bounds on the respective $(1-\delta)$ events:
+\begin{align*}
+\Vhat_{r,n}^{\mathrm{cheb,cert}} - \Vstar(\mu)
+&\le O\!\left(\frac{T}{r}\right) + \frac{2\pi C_{\mathrm{Lip}}}{\sqrt{6}}\,\bar{L}_\alpha\,\eps_{n,\delta}^{\mathrm{cheb}} + \Drep + \eta_{\mathrm{sol}}, \\
+\Vhat_{r,n}^{\mathrm{W1,cert}} - \Vstar(\mu)
+&\le O\!\left(\frac{T}{r}\right) + 2 C_{\mathrm{Lip}}\,\bar{L}_\alpha\,\eps_{n,\delta}^{\mathrm{W1}} + \Drep^{\mathrm{tot}} + \eta_{\mathrm{sol}},
+\end{align*}
+with $\eps_{n,\delta}^{\mathrm{cheb}} = \sqrt{2\log(2Tr/\delta)/n}$ and $r$-free $\eps_{n,\delta}^{\mathrm{W1}} = \sqrt{2\log(2T/\delta)/n}$ (and with $C_{\mathrm{Lip}}$ replaced by $1$ when using the $C^{1,1}$ Bernstein comparator of \Cref{thm:approx}(b)).
 \end{proof}
 
 \subsection{Proof of \Cref{prop:lecam} (Minimax $\Omega((nT)^{-1/2})$ Le Cam Lower Bound)}

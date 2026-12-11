@@ -26,6 +26,7 @@ from matplotlib.ticker import ScalarFormatter, NullFormatter, FixedLocator, Fixe
 REPO = Path(__file__).resolve().parents[2]
 RESULTS = REPO / "results"
 REV = RESULTS / "revision"
+ORAL = RESULTS / "oral_upgrade"
 OUT = REPO / "paper/figures"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -137,13 +138,13 @@ def make_fig1_schematic():
         4.66,
         9.84,
         0.98,
-        r"$\mathbf{Dense\ Pathwise\ SOS}$ on $[-1,1]^T$: single $T$-dim block, max PSD $\binom{T+\ell}{T}$, storage $\Omega(T^{2\ell})$"
+        r"$\mathbf{Dense\ Pathwise\ SOS}$ on $[-1,1]^T$: single $T$-dim block, max PSD $\binom{T+\ell}{T}$, $\Omega(T^{2\ell})$ storage"
         + "\n"
-        + r"At $T=32, r=6$: $6{,}545\times 6{,}545$ PSD block, $53.5\mathrm{M}$ Gram entries (OOM / Timeout)",
+        + r"At $T{=}32, r{=}6$: $6{,}545{\times}6{,}545$ PSD block, $53.5\mathrm{M}$ Gram entries (OOM / Timeout)",
         fc="#FDF2EE",
         ec=VERMILION,
         lw=0.9,
-        fs=6.4,
+        fs=5.95,
     )
 
     ax1.text(
@@ -175,11 +176,11 @@ def make_fig1_schematic():
         1.48,
         r"Telescoping cancels $U_2,\dots,U_T$ $\Rightarrow\ \sum_{t=1}^T \alpha_t(x_t) + \sum_{t=1}^{T-1} h_t(x_t,s_t)(x_{t+1}-x_t) \geq \phi(s_T)$"
         + "\n"
-        + r"On $[-1,1]^T$. At $T=32, r=6$: $20\times 20$ max PSD, $11{,}541$ Gram entries ($14.3$ s total).",
+        + r"on $[-1,1]^T$. At $T{=}32, r{=}6$: $20{\times}20$ max PSD, $11{,}541$ Gram entries ($11.8$ s H1-long; $14.3$ s Fam. S).",
         fc="#F7F7F7",
         ec=SLATE,
         lw=0.75,
-        fs=6.15,
+        fs=5.72,
     )
 
     # Panel (b): Dual-Layer Certification Architecture
@@ -196,7 +197,7 @@ def make_fig1_schematic():
         fc="#F7F9FC",
         ec=SLATE,
         lw=0.85,
-        fs=6.45,
+        fs=6.05,
     )
     arrow(ax2, 5.0, 4.62, 5.0, 4.10, CHARCOAL, 1.0)
 
@@ -228,88 +229,86 @@ def make_fig1_schematic():
         + "\n"
         + r"Exact dyadic moments + 55-digit radii ($\varepsilon_{n,\delta}^{\mathrm{cheb}}$, $\varepsilon_{n,\delta}^{\mathrm{W1}}$, or $\tau_{\mathrm{split}}$)"
         + "\n"
-        + r"Output: $\widehat{V}_{r,n}^{\mathrm{cert}} \geq V^*(\mu)$ with degree-decoupled excess (indep. of solver)",
+        + r"Output: $\widehat{V}_{r,n}^{\mathrm{cert}} \geq V^*(\mu)$ with $O(T/r)$ Lip. rate & degree-decoupled risk",
         fc="#EDF8F4",
         ec=GREEN,
         lw=1.0,
-        fs=6.35,
+        fs=6.30,
     )
 
     save_fig(fig, "fig1_schematic")
 
 
 # ---------------------------------------------------------------------------
-# Figure 2: (a) Exact-Moment Convergence; (b) Family B Barrier (SEPARATE LEGENDS)
+# Figure 2: (a) O2 SOS vs Elevated LP Separation; (b) Family B Barrier (SEPARATE LEGENDS)
 # ---------------------------------------------------------------------------
 def make_fig2_rates_barrier():
     e1 = pd.read_csv(REV / "e1_hard_exact_sweep.csv")
-    e2 = pd.read_csv(REV / "e2_bernstein_lp.csv")
+    o2_sw = pd.read_csv(ORAL / "o2_separation_sweep.csv")
+    o2_sc = pd.read_csv(ORAL / "o2_screening.csv")
     orig1 = pd.read_csv(RESULTS / "exp1/rates.csv")
 
     fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(6.75, 2.40), gridspec_kw={"width_ratios": [1.10, 1.0]}, layout="constrained"
+        1, 2, figsize=(6.75, 2.50), gridspec_kw={"width_ratios": [1.12, 1.0]}, layout="constrained"
     )
 
-    # Panel (a): T=3 fixed-instance convergence on H1, H2a, Family A (K=0.15)
-    e1["ref_u"] = e1["ref_upper"].apply(parse_frac)
-    fam_cfg = [
-        ("H1", BLUE, "o", "H1 straddle"),
-        ("H2a", VERMILION, "s", "H2a butterfly"),
+    # Panel (a): O2 SOS vs LP & LP+4 separation (H1-cont Huber C^{1,1}, H2a Quartic) + H1 straddle
+    def ref_lo_o2(fam, pay):
+        return parse_frac(o2_sc[(o2_sc.family == fam) & (o2_sc["T"] == 3) & (o2_sc.payoff == pay)].iloc[0]["lower"])
+
+    o2_cfg = [
+        ("H1-cont", "huber", BLUE, "o", r"H1-cont Huber ($C^{1,1}$)"),
+        ("H2a", "quartic", VERMILION, "s", "H2a Quartic (poly.)"),
     ]
-    for fam, col, mk, lbl in fam_cfg:
-        sub = e1[
-            (e1.family == fam) & (e1["T"] == 3) & (e1.method == "Chain SOS")
-            & (e1.cone == "schmudgen") & (e1.tie_break == 0.0)
-        ].sort_values("r")
-        excess = np.maximum(sub.cert_value - sub.ref_u, 1e-6)
-        ax1.loglog(sub.r, excess, color=col, marker=mk, ls="-", lw=1.4, ms=4.0)
+    for fam, pay, col, mk, lbl in o2_cfg:
+        lo = ref_lo_o2(fam, pay)
+        for meth, ls, mfc, lw, ms in [
+            ("schmudgen", "-", col, 1.40, 3.9),
+            ("lp0", "--", "white", 1.10, 3.4),
+            ("lp4", "-.", "white", 1.05, 3.2),
+        ]:
+            sub = o2_sw[
+                (o2_sw.family == fam) & (o2_sw["T"] == 3) & (o2_sw.payoff == pay)
+                & (o2_sw.method == meth) & (o2_sw.tie_break == 0.0) & (o2_sw.r >= 4)
+            ].sort_values("r")
+            ex = np.maximum(sub.cert_value.values - lo, 2e-6)
+            ax1.loglog(sub.r, ex, color=col, marker=mk, ls=ls, lw=lw, ms=ms, mfc=mfc)
 
-        st = e1[(e1.family == fam) & (e1["T"] == 3) & (e1.method == "Static-only chain SOS") & (e1.r == 10)]
-        if not st.empty:
-            st_ex = float(st.iloc[0].cert_value - st.iloc[0].ref_u)
-            ax1.axhline(st_ex, color=col, ls=":", lw=1.05, alpha=0.85)
+    # Also show H1 straddle Chain-SOS + static plateau for context
+    e1["ref_u"] = e1["ref_upper"].apply(parse_frac)
+    h1_s = e1[(e1.family == "H1") & (e1["T"] == 3) & (e1.method == "Chain SOS") & (e1.cone == "schmudgen") & (e1.tie_break == 0.0)].sort_values("r")
+    ax1.loglog(h1_s.r, np.maximum(h1_s.cert_value - h1_s.ref_u, 2e-6), color=GREEN, marker="^", ls="-", lw=1.30, ms=3.8)
+    st_h1 = e1[(e1.family == "H1") & (e1["T"] == 3) & (e1.method == "Static-only chain SOS") & (e1.r == 10)]
+    if not st_h1.empty:
+        st_ex = float(st_h1.iloc[0].cert_value - st_h1.iloc[0].ref_u)
+        ax1.axhline(st_ex, color=GREEN, ls=":", lw=1.05, alpha=0.85)
+        ax1.text(12.2, st_ex * 1.15, "H1 static/Jensen", fontsize=6.4, color=GREEN, ha="right", va="bottom", bbox=WHITE_BG)
 
-        lp = e2[(e2.family == fam) & (e2["T"] == 3) & (e2.n == 0) & (e2.convention == "same")].sort_values("r")
-        if not lp.empty:
-            lp_ref = lp.ref_upper.apply(parse_frac)
-            ax1.loglog(lp.r, np.maximum(lp.cert_value - lp_ref, 1e-6), color=col, marker=mk, ls="--", lw=1.1, ms=3.4, mfc="white", alpha=0.92)
+    # Clean anchored reference slope guides in open white space
+    rr = np.array([4.3, 11.6])
+    ax1.loglog(rr, 0.040 / rr, color=".45", ls=":", lw=0.85)
+    ax1.text(10.0, 0.0050, r"$\propto r^{-1}$", fontsize=6.8, color=".3", ha="center", va="bottom", bbox=WHITE_BG)
+    ax1.loglog(rr, 0.045 / (rr ** 2), color=".45", ls=(0, (3, 1.5, 1, 1.5)), lw=0.85)
+    ax1.text(8.5, 0.00018, r"$\propto r^{-2}$", fontsize=6.8, color=".3", ha="center", va="top", bbox=WHITE_BG)
 
-    fa = orig1[(orig1.family == "A") & (orig1["T"] == 3) & (orig1.K == 0.15) & (orig1.cone == "schmudgen") & (orig1.r >= 4)].sort_values("r")
-    ax1.loglog(fa.r, np.maximum(fa.excess, 1e-6), color=GREEN, marker="^", ls="-", lw=1.35, ms=4.0)
-    lp_a = e2[(e2.family == "A") & (e2["T"] == 3) & (e2.n == 0) & (e2.convention == "same")].sort_values("r")
-    if not lp_a.empty:
-        lp_ref_a = lp_a.ref_upper.apply(parse_frac)
-        ax1.loglog(lp_a.r, np.maximum(lp_a.cert_value - lp_ref_a, 1e-6), color=GREEN, marker="^", ls="--", lw=1.1, ms=3.4, mfc="white", alpha=0.92)
-
-    # Cleanly placed reference slopes in open white bands (zero curve overlap)
-    rr = np.array([4.3, 11.8])
-    ax1.loglog(rr, 0.105 / rr, color=".45", ls="-.", lw=0.85)
-    ax1.text(10.0, 0.0155, r"$\propto r^{-1}$", fontsize=7.0, color=".3", ha="center", va="bottom", bbox=WHITE_BG)
-    ax1.loglog(rr, 0.0046 / np.sqrt(rr), color=".45", ls=(0, (1, 1.5)), lw=0.85)
-    ax1.text(9.8, 0.00175, r"$\propto r^{-1/2}$", fontsize=7.0, color=".3", ha="center", va="bottom", bbox=WHITE_BG)
-
-    # Clean non-overlapping plateau labels with white semi-transparent backgrounds
-    ax1.text(6.6, 0.235, "H2a static-only", fontsize=6.8, color=VERMILION, ha="center", va="bottom", bbox=WHITE_BG)
-    ax1.text(12.2, 0.091, "H1 static/Jensen", fontsize=6.5, color=BLUE, ha="right", va="bottom", bbox=WHITE_BG)
-
-    ax1.set_title(r"(a) Exact-Moment Convergence ($T=3$)", pad=4)
+    ax1.set_title(r"(a) SOS vs. Elevated LP Separation ($T=3$)", pad=4)
     ax1.set_xlabel(r"Polynomial degree $r$")
-    ax1.set_ylabel(r"Certified excess $V^{\mathrm{cert}} - V^*$")
+    ax1.set_ylabel(r"Certified excess $V^{\mathrm{cert}} - L_{\mathrm{ref}}$")
     ax1.set_xticks([4, 6, 8, 10, 12])
     ax1.set_xticklabels(["4", "6", "8", "10", "12"])
     ax1.xaxis.set_minor_formatter(NullFormatter())
     ax1.tick_params(axis="x", which="minor", bottom=False)
-    ax1.set_ylim(4e-5, 0.48)
+    ax1.set_ylim(1.2e-6, 0.50)
     ax1.grid(True, which="major", axis="y")
 
     # Separate Panel (a) legend below ax1
     handles_a = [
-        Line2D([], [], color=BLUE, marker="o", ls="-", ms=3.6, label="H1 straddle"),
-        Line2D([], [], color=VERMILION, marker="s", ls="-", ms=3.6, label="H2a butterfly"),
-        Line2D([], [], color=GREEN, marker="^", ls="-", ms=3.6, label="Family A"),
+        Line2D([], [], color=BLUE, marker="o", ls="-", ms=3.5, label=r"H1-c Huber ($C^{1,1}$)"),
+        Line2D([], [], color=VERMILION, marker="s", ls="-", ms=3.5, label="H2a Quartic"),
+        Line2D([], [], color=GREEN, marker="^", ls="-", ms=3.5, label="H1 straddle"),
         Line2D([], [], color=CHARCOAL, ls="-", label="Chain-SOS"),
-        Line2D([], [], color=CHARCOAL, ls="--", marker="o", mfc="white", ms=3.2, label="Bernstein LP"),
-        Line2D([], [], color=CHARCOAL, ls=":", label="Static-only"),
+        Line2D([], [], color=CHARCOAL, ls="--", marker="o", mfc="white", ms=3.1, label="Bernstein LP"),
+        Line2D([], [], color=CHARCOAL, ls="-.", marker="o", mfc="white", ms=3.1, label="Elevated LP+4"),
     ]
     ax1.legend(
         handles=handles_a,
@@ -317,10 +316,10 @@ def make_fig2_rates_barrier():
         bbox_to_anchor=(0.48, -0.24),
         ncol=3,
         frameon=False,
-        columnspacing=0.85,
-        handletextpad=0.35,
-        handlelength=1.5,
-        fontsize=7.0,
+        columnspacing=0.65,
+        handletextpad=0.30,
+        handlelength=1.45,
+        fontsize=6.7,
     )
 
     # Panel (b): Family B (K=0) exact-moment information barrier across T=2,3,4
@@ -543,18 +542,19 @@ def make_fig3_stats_decoupling():
         )
         save_fig(fig, stem)
 
-    build_for_T(3, "fig3_stats_decoupling", ref_upper_h1c=0.330499)
-    build_for_T(4, "fig_app_stats_T4", ref_upper_h1c=0.280210)
+    build_for_T(3, "fig3_stats_decoupling", ref_upper_h1c=0.330168)
+    build_for_T(4, "fig_app_stats_T4", ref_upper_h1c=0.280100)
 
 
 # ---------------------------------------------------------------------------
-# Figure 4: 2D PoC Pareto (Readable Log Ticks) + Accurate Neutral (c) PGD Bars
+# Figure 4: 2D PoC Pareto (Integrating O4 Chain-Neural & Full Neural) + PGD Bars
 # ---------------------------------------------------------------------------
 def make_fig4_poc_pareto():
     raw = pd.read_csv(REV / "e3_poc_pareto_raw.csv")
+    o4 = pd.read_csv(ORAL / "o4_chain_neural_comparison.csv")
 
     fig, axs = plt.subplots(
-        1, 3, figsize=(6.75, 2.28), gridspec_kw={"width_ratios": [1.05, 1.05, 1.10]}, layout="constrained"
+        1, 3, figsize=(6.75, 2.34), gridspec_kw={"width_ratios": [1.05, 1.05, 1.10]}, layout="constrained"
     )
 
     pareto_methods = [
@@ -564,18 +564,25 @@ def make_fig4_poc_pareto():
         ("chain_bernstein_lp_l1", AMBER, "D", "Chain-Bernstein LP"),
         ("sample_jensen", SKY, "v", "Sample-Jensen"),
         ("static_only_sos_l1", SLATE, "P", "Static-Only SOS"),
-        ("neural_mot", VERMILION, "X", "Tuned Neural (cap)"),
+        ("chain_neural", VERMILION, "X", "Chain-Neural (cap)"),
+        ("full_path_neural_same_weights", "#A63603", "*", "Full Neural (cap)"),
     ]
 
     panels = [
-        (axs[0], "H1-cont", 0.326989, 0.330499, r"(a) H1-cont ($T=3, n=5\mathrm{k}$)"),
+        (axs[0], "H1-cont", 0.329673, 0.330168, r"(a) H1-cont ($T=3, n=5\mathrm{k}$)"),
         (axs[1], "H2a", 0.025995, 0.025995, r"(b) H2a Butterfly ($T=3, n=5\mathrm{k}$)"),
     ]
     for ax, fam, ref_lo, ref_hi, title in panels:
         sub = raw[(raw.family == fam) & (raw["T"] == 3) & (raw.n == 5000) & (raw.r.isin([0, 8]))].copy()
         sub["tot_sec"] = sub["solve_seconds"].fillna(0.0) + sub["verify_seconds"].fillna(0.0)
+        sub_o4 = o4[(o4.family == fam) & (o4["T"] == 3) & (o4.n == 5000)].copy()
+        sub_o4["tot_sec"] = sub_o4["solve_seconds"].fillna(0.0) + sub_o4["verify_seconds"].fillna(0.0)
+
         for m_key, col, mk, lbl in pareto_methods:
-            gm = sub[sub.method == m_key]
+            if m_key in ("chain_neural", "full_path_neural_same_weights"):
+                gm = sub_o4[sub_o4.method == m_key]
+            else:
+                gm = sub[sub.method == m_key]
             if gm.empty or not gm.capped_cert_value.notna().any():
                 continue
             ex_vals = gm.capped_cert_value.dropna().values - ref_hi
@@ -585,6 +592,7 @@ def make_fig4_poc_pareto():
             y25, y50, y75 = np.percentile(ex_vals, [25, 50, 75])
             x25, x50, x75 = np.percentile(t_vals, [25, 50, 75])
             y_hi_bracket = y75 + (ref_hi - ref_lo)
+            ms_use = 6.4 if mk == "*" else 5.2
             ax.errorbar(
                 x50,
                 max(y50, 1e-4),
@@ -592,18 +600,18 @@ def make_fig4_poc_pareto():
                 yerr=[[max(y50 - y25, 0)], [max(y_hi_bracket - y50, 0)]],
                 fmt=mk,
                 color=col,
-                ms=5.3,
+                ms=ms_use,
                 elinewidth=1.05,
                 capsize=2.0,
                 mec="white",
                 mew=0.35,
-                zorder=5,
+                zorder=6 if m_key == "full_path_neural_same_weights" else 5,
             )
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.set_title(title, pad=4)
         ax.set_xlabel("Total wall time (s)")
-        ax.set_xlim(0.08, 5.2)
+        ax.set_xlim(0.08, 6.0)
         ax.set_ylim(0.015, 1.15)
         ax.xaxis.set_major_locator(FixedLocator([0.1, 0.3, 1.0, 3.0]))
         ax.xaxis.set_major_formatter(FixedFormatter(["0.1", "0.3", "1", "3"]))
@@ -615,20 +623,19 @@ def make_fig4_poc_pareto():
 
     axs[0].set_ylabel(r"Certified excess $V^{\mathrm{cert}}_{\mathrm{cap}} - U_{\mathrm{ref}}$")
     axs[0].annotate(
-        "Uncapped:\n1.83",
-        xy=(3.18, 0.67),
-        xytext=(0.35, 0.52),
-        fontsize=6.6,
+        "Uncapped:\n1.96 / 1.23",
+        xy=(3.52, 0.67),
+        xytext=(0.24, 0.48),
+        fontsize=6.3,
         color=VERMILION,
         bbox=WHITE_BG,
         arrowprops=dict(arrowstyle="->", color=VERMILION, lw=0.8),
     )
-    # Clear the gray '+' marker at (2.74, 0.218) by approaching steeply from upper-left to (3.20, 0.242)
     axs[1].annotate(
-        "Uncapped:\n1.85",
-        xy=(3.20, 0.248),
-        xytext=(0.75, 0.58),
-        fontsize=6.6,
+        "Uncapped:\n1.41 / 0.98",
+        xy=(3.88, 0.252),
+        xytext=(0.55, 0.55),
+        fontsize=6.3,
         color=VERMILION,
         bbox=WHITE_BG,
         arrowprops=dict(arrowstyle="->", color=VERMILION, lw=0.8),
@@ -695,10 +702,11 @@ def make_fig4_poc_pareto():
 
 
 # ---------------------------------------------------------------------------
-# Figure 5: Horizon Scaling Through T=32 (Clean r=4,6 Label & 2-Row Legend)
+# Figure 5: Horizon Scaling Through T=32 (H1-long & Family S) + Equal-Accuracy & Gram
 # ---------------------------------------------------------------------------
 def make_fig5_scaling():
     d = pd.read_csv(REV / "e4_scaling_extended.csv")
+    h1l = pd.read_csv(ORAL / "o5_h1_long_degrees.csv")
     fig, axs = plt.subplots(1, 2, figsize=(6.75, 2.58))
     fig.subplots_adjust(left=0.088, right=0.985, top=0.89, bottom=0.318, wspace=0.25)
 
@@ -715,52 +723,67 @@ def make_fig5_scaling():
     axs[0].text(2.1, 148.0, "120 s limit", fontsize=7.0, color=".4")
 
     ge = d[d.method == "structured_entropic"].sort_values("T")
-    axs[0].semilogy(ge["T"], ge.total_seconds, color=DARK_PURPLE, ls="-.", marker="P", ms=3.8, lw=1.25)
+    axs[0].semilogy(ge["T"], ge.total_seconds, color=DARK_PURPLE, ls="-.", marker="P", ms=3.7, lw=1.2)
 
-    for method in ["schmudgen", "putinar", "chain_bernstein", "dense"]:
+    # Plot H1-long for Chain-SOS & Bernstein LP (showing 15/15 equal-accuracy benchmark!)
+    h1_map = {"schmudgen": "schmudgen", "putinar": "putinar", "chain_bernstein": "lp0"}
+    for method in ["schmudgen", "putinar", "chain_bernstein"]:
+        col, mk, _ = palette[method]
+        m_h1 = h1_map[method]
+        for r_val, ls in [(4, "-"), (6, "--")]:
+            g = h1l[(h1l.method == m_h1) & (h1l.r == r_val)].sort_values("T")
+            if not g.empty:
+                axs[0].semilogy(g["T"], g.total_seconds, color=col, ls=ls, marker=mk, ms=3.5, lw=1.25)
+
+    # Plot Dense SOS (Family S) with OOM / Timeout markers
+    col_d, mk_d, _ = palette["dense"]
+    for r_val, ls in [(4, "-"), (6, "--")]:
+        g = d[(d.method == "dense") & (d.r == r_val)].sort_values("T")
+        ok = g.status.isin(["optimal", "optimal_inaccurate"])
+        if ok.any():
+            axs[0].semilogy(g["T"][ok], g.total_seconds[ok], color=col_d, ls=ls, marker=mk_d, ms=3.6, lw=1.25)
+        fail_to = g.status.eq("timeout_120s")
+        for _, row in g[fail_to].iterrows():
+            axs[0].scatter(row["T"], row.total_seconds, marker="x", s=38, color=col_d, lw=1.35, zorder=6)
+            if row["T"] == 16 and r_val == 6:
+                axs[0].text(row["T"] * 0.88, row.total_seconds * 1.38, r"$r=6$", fontsize=6.5, color=col_d, ha="right", fontweight="bold")
+            elif row["T"] == 32 and r_val == 6:
+                axs[0].text(row["T"] * 0.90, row.total_seconds * 0.56, r"$r=4, 6$", fontsize=6.5, color=col_d, ha="right", fontweight="bold", bbox=WHITE_BG)
+        fail_oom = g.status.eq("memory_limit")
+        for _, row in g[fail_oom].iterrows():
+            axs[0].scatter(row["T"], row.total_seconds, marker="v", s=36, color=col_d, zorder=6)
+            axs[0].text(row["T"] * 1.06, row.total_seconds * 1.18, rf"OOM ($r={r_val}$)", fontsize=6.4, color=col_d, ha="left", fontweight="bold")
+
+    # Panel (b): Packed Gram entries (Chain-SOS O(T) vs Dense SOS 53.5M) + H1-long Equal-Accuracy summary
+    for method in ["schmudgen", "putinar", "dense"]:
         col, mk, _ = palette[method]
         for r_val, ls in [(4, "-"), (6, "--")]:
             g = d[(d.method == method) & (d.r == r_val)].sort_values("T")
-            ok = g.status.isin(["optimal", "optimal_inaccurate"])
-            if ok.any():
-                axs[0].semilogy(g["T"][ok], g.total_seconds[ok], color=col, ls=ls, marker=mk, ms=3.6, lw=1.25)
-            fail_to = g.status.eq("timeout_120s")
-            for _, row in g[fail_to].iterrows():
-                axs[0].scatter(row["T"], row.total_seconds, marker="x", s=38, color=col, lw=1.35, zorder=6)
-                if row["T"] == 16 and r_val == 6:
-                    axs[0].text(row["T"] * 0.88, row.total_seconds * 1.38, r"$r=6$", fontsize=6.5, color=col, ha="right", fontweight="bold")
-                elif row["T"] == 32 and r_val == 6:
-                    # Single clean combined label for both r=4 and r=6 timeouts at T=32
-                    axs[0].text(row["T"] * 0.90, row.total_seconds * 0.56, r"$r=4, 6$", fontsize=6.5, color=col, ha="right", fontweight="bold", bbox=WHITE_BG)
-            fail_oom = g.status.eq("memory_limit")
-            for _, row in g[fail_oom].iterrows():
-                axs[0].scatter(row["T"], row.total_seconds, marker="v", s=36, color=col, zorder=6)
-                axs[0].text(row["T"] * 1.06, row.total_seconds * 1.18, rf"OOM ($r={r_val}$)", fontsize=6.4, color=col, ha="left", fontweight="bold")
+            axs[1].semilogy(g["T"], g.gram_floats, color=col, ls=ls, marker=mk, ms=3.5, lw=1.25)
 
-            if method in ("schmudgen", "putinar", "dense"):
-                axs[1].semilogy(g["T"], g.gram_floats, color=col, ls=ls, marker=mk, ms=3.6, lw=1.25)
-
-    axs[0].set_title(r"(a) Wall-Clock Time vs. Horizon $T$ (Family S)", pad=4)
+    axs[0].set_title(r"(a) Wall-Clock Time vs. Horizon $T$ (H1-long / Fam. S)", pad=4)
     axs[0].set_ylabel("Total wall time (s)")
     axs[0].set_ylim(0.008, 350.0)
 
-    axs[1].set_title("(b) Packed Gram Entries ($T=2$–$32$)", pad=4)
+    axs[1].set_title(r"(b) Packed Gram Entries & Equal-Acc. ($T=2$–$32$)", pad=4)
     axs[1].set_ylabel("Packed Gram entries")
-    axs[1].set_ylim(45.0, 1.5e8)
+    axs[1].set_ylim(45.0, 5.0e8)
     axs[1].text(
-        0.04,
-        0.95,
+        0.035,
+        0.96,
         r"Chain max PSD: $10$ ($r{=}4$), $20$ ($r{=}6$)"
         + "\n"
-        + r"Dense $T{=}32, r{=}6$: $6{,}545\times 6{,}545$ ($53.5\mathrm{M}$)"
+        + r"Dense $T{=}32, r{=}6$: $6{,}545{\times}6{,}545$ ($53.5\mathrm{M}$)"
         + "\n"
-        + "H1 equal-acc ($\\leq 5\\%$): SOS $r^*{=}4$–$6$ ($0.33$–$2.1$ s),\n"
-        + r"Bernstein LP: $0/6$ hits ($r \leq 10$)",
+        + r"H1-long (5/2/1%): SOS $15/15$ ($r^*{=}4$–$6$, $0.17$–$4.87$ s)"
+        + "\n"
+        + r"$T{=}32, r{=}6$: $11.8$ s ($0.38\%$ gap); LP: $0/15$ hits",
         transform=axs[1].transAxes,
-        fontsize=6.45,
+        fontsize=5.85,
         va="top",
         color=".2",
-        bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=".75", lw=0.6),
+        zorder=10,
+        bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=".75", lw=0.6, alpha=0.96),
     )
 
     for ax in axs:
