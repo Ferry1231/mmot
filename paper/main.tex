@@ -5,7 +5,12 @@
 \usepackage{subcaption}
 \usepackage{booktabs}
 \usepackage{multirow}
+\usepackage{placeins}
 \usepackage{hyperref}
+
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
 
 \newcommand{\theHalgorithm}{\arabic{algorithm}}
 
@@ -39,7 +44,7 @@
 \begin{document}
 
 \twocolumn[
-  \icmltitle{Chain-Sparse Sum-of-Squares Certificates for Data-Driven Martingale Transport}
+  \icmltitle{Chain-Sparse Sum-of-Squares Certificates \\ for Data-Driven Martingale Transport}
 
   \icmlsetsymbol{equal}{*}
 
@@ -58,12 +63,12 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-We study globally certified super-hedging upper bounds for multi-period path-dependent Martingale Optimal Transport (MMOT) from exact marginal moments or finite independent marginal samples.
-Existing grid, entropic, and neural solvers suffer off-grid continuous-box violations or exponential covering blow-up when certified globally, while dense pathwise Sum-of-Squares (SOS) hierarchies grow combinatorially in horizon $T$.
-We prove lossless Markovian chain localization on compact boxes, decoupling $T$-period dual inequalities into local Putinar or Schm\"udgen blocks of dimension at most three linked only across adjacent dates, paired with a fail-closed exact rational dyadic-Cholesky and Gershgorin verifier guaranteeing deterministic pathwise validity on $[-1,1]^T$ independently of solver status.
-Using unit-factor Bernstein dominance, we prove $O(T/r)$ convergence for $C^{1,1}$ chain duals, $O(T/\sqrt{r})$ for Lipschitz-regular near-optimal chain duals, and an exact-moment $\Omega(r^{-1})$ information barrier.
-Under independent marginal sampling, we prove unregularized empirical duals are almost surely unbounded below, establish $(1-\delta)$-valid degree-decoupled excess-risk bounds via a Bernstein--Parseval complexity bound, and prove an $\Omega((nT)^{-1/2})$ Le Cam lower bound.
-Fixed-degree Gram storage scales as $\Theta(r^4 + (T-2)r^6)$ with constant max PSD size $\tbinom{\lceil r/2\rceil+3}{3}$, scaling to $T=32$ in $14.3$\,s ($0.13$\,s verify) while strictly outperforming static, LP, and tuned neural baselines across hard dynamic and continuous $C^3$ benchmarks.
+We compute globally certified super-hedging upper bounds for multi-period path-dependent Martingale Optimal Transport (MMOT) from exact marginal moments or finite independent marginal samples.
+Existing grid, entropic, and neural solvers suffer continuous-box violations or exponential covering blow-up when certified globally, whereas dense pathwise Sum-of-Squares (SOS) hierarchies grow combinatorially in horizon $T$.
+We prove lossless Markovian chain localization on compact boxes, decomposing $T$-period dual inequalities into local Putinar or Schm\"udgen blocks of dimension $\le 3$ linked only across adjacent dates, paired with a fail-closed exact rational dyadic-Cholesky and Gershgorin verifier guaranteeing deterministic validity on $[-1,1]^T$ regardless of solver status.
+Via unit-factor Bernstein dominance, we prove $O(T/r)$ convergence for $C^{1,1}$ duals, $O(T/\sqrt{r})$ for Lipschitz duals, and an exact-moment $\Omega(r^{-1})$ barrier.
+Under independent sampling, unregularized empirical duals are almost surely unbounded below; we prove $(1-\delta)$-valid degree-decoupled excess-risk bounds via a Bernstein--Parseval bound and an $\Omega((nT)^{-1/2})$ Le Cam bound.
+Fixed-degree Gram storage scales as $\Theta(r^4 + (T-2)r^6)$ with constant max PSD size $\tbinom{\lceil r/2\rceil+3}{3}$, solving $T=32$ in $14.3$\,s ($0.13$\,s verify) while outperforming static, LP, and neural baselines on hard dynamic and $C^3$ benchmarks.
 \end{abstract}
 
 \input{sections/sec1_intro}
@@ -73,6 +78,7 @@ Fixed-degree Gram storage scales as $\Theta(r^4 + (T-2)r^6)$ with constant max P
 \input{sections/sec5_experiments}
 \input{sections/sec6_conclusion}
 
+\clearpage
 \section*{Impact Statement}
 This paper advances the mathematical theory and rigorously verified computation of path-dependent Martingale Optimal Transport via sparse Sum-of-Squares optimization.
 Its primary applications lie in model-free risk bounding and quantitative finance, where mathematically sound super-hedging upper bounds help prevent silent underestimation of tail hedging exposure due to discretization or optimization artifacts.

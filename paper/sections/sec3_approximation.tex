@@ -18,7 +18,7 @@ Let $d \ge 1$ and $u_j := (1 + x_j)/2 \in [0,1]$.
 where $D(\mathbf{m}) := \sum_{j=1}^d 2\lceil m_j/2 \rceil$, and identically on any sub-box $\prod_{j=1}^d [u_j, v_j]$ with generators $(x_j - u_j)(v_j - x_j)$.
 \end{lemma}
 
-Part (ii) pays an \emph{exact unit factor}: any polynomial whose Bernstein control points lie above $-e$ enters $\SchmCone{D(\mathbf{m})}$ after adding $+e$, avoiding Chebyshev $\ell_1$ inflation.
+Part (ii) pays an \emph{exact unit factor}: any polynomial with Bernstein control points $\ge -e$ enters $\SchmCone{D(\mathbf{m})}$ after adding $+e$, avoiding Chebyshev $\ell_1$ inflation.
 
 \subsection{Direct Chain-SOS Approximation Rates}
 \begin{theorem}[Direct Chain-SOS Approximation Rates]
@@ -64,3 +64,10 @@ Hence no method accessing only degree-$r$ marginal moments can beat $\Omega(r^{-
 \end{theorem}
 
 Divided-difference weights on $r+2$ equioscillation nodes of $|x|$, rescaled by $\rho$ with independent Rademacher steps $\pm\sigma$ ($\sigma = \min(\frac{1-\rho}{T-1}, \frac{c_B\rho}{2r\sqrt{T}})$), preserve $\Omega(r^{-1})$ separation via martingale orthogonality $\E_\pi[(X_t-X_1)^2]=(t-1)\sigma^2$ without requiring $\E[X_1]=0$ (\Cref{app:proof_thm2}), matching \Cref{thm:approx}(a) while leaving a gap to \Cref{thm:approx}(b)'s $r^{-1/2}$ Lipschitz bound.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_stats_decoupling.pdf}
+\caption{\textbf{Finite-sample $n^{-1/2}$ scaling and degree decoupling ($T=3$, $\delta=0.05$; $T=4$ in \Cref{fig:app_stats_T4}).} (a) On $C^3$ H1-cont ($r=8$, $20$ seeds), dynamic Chain-SOS tracks $n^{-1/2}$ below Bernstein LP, Sample-Jensen, and Static-Only, while Projected Certified explodes ($381$--$2{,}016$) and plug-ins undercover ($55\%$--$60\%$). (b--c) On Family A ($30$ seeds), mean excess decreases across $r=4$--$12$ ($24/24$) while $\ell_1$ norms stay bounded ($[0.75, 1.10]$).}
+\label{fig:stats_decoupling}
+\end{figure*}

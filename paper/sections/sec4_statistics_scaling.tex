@@ -10,14 +10,7 @@ Whenever consecutive empirical means differ ($\hat{m}_{t_0, 1} \ne \hat{m}_{t_0+
 For $t_0 = 1$ and any $(\alpha, h, \Uval) \in \Dcal_r$, shifting $\alpha_1 \leftarrow \alpha_1 {+} c x_1$, $\alpha_2 \leftarrow \alpha_2 {-} c x_2$, $\Uval_2 \leftarrow \Uval_2 {+} c x_2$, and $h_1 \leftarrow h_1 {+} c$ ($c \in \R$) leaves all local residuals unchanged while shifting the empirical objective by $c(\hat{m}_{1,1} - \hat{m}_{2,1})$.
 \end{proposition}
 
-Fixing $\alpha_{t,1} = 0$ ($t < T$) is lossless \emph{only} under equal population means; under unequal sample means this ray is genuine martingale arbitrage, and equalizing first moments alone does not repair higher-order convex-order violations (\Cref{sec:exp_stats}).
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig3_stats_decoupling.pdf}
-\caption{\textbf{Finite-sample $n^{-1/2}$ scaling and degree decoupling ($T=3$, $\delta=0.05$; $T=4$ in \Cref{fig:app_stats_T4}).} (a) On continuous $C^3$ H1-cont ($r=8$, $20$ seeds), dynamic Chain-SOS tracks $n^{-1/2}$ below Bernstein LP, Sample-Jensen, and Static-Only SOS, while Projected Certified explodes ($381$--$2{,}016$) and plug-ins undercover ($55\%$--$60\%$). (b--c) On Family A ($30$ seeds), mean excess decreases across $r=4$--$12$ ($24/24$ curves) while static $\ell_1$ norms stay bounded ($\ell_1(12)/\ell_1(4) \in [0.75, 1.10]$).}
-\label{fig:stats_decoupling}
-\end{figure*}
+Fixing $\alpha_{t,1} = 0$ ($t < T$) is lossless \emph{only} under equal population means; unequal sample means make this ray genuine arbitrage, and mean-matching alone cannot fix higher-order violations (\Cref{sec:exp_stats}).
 
 \subsection{Degree-Decoupled Finite-Sample Certified Risk}
 We analyze three certified estimators paired with our strict verifier (\Cref{app:proof_thm3}):
@@ -61,7 +54,7 @@ Hence, on the $(1-\delta)$ events of \Cref{thm:stats},
 \Vhat_{r,n}^{\mathrm{W1,cert}} {-} \Vstar(\mu) &\le \mathrm{Approx}_r(\mu) + 2\bar{L}_\alpha\eps_{n,\delta}^{\mathrm{W1}} \\
 &\quad + \Drep^{\mathrm{tot}} + \eta_{\mathrm{sol}},
 \end{align*}
-with $\mathrm{Approx}_r(\mu) = O(T/r)$ ($C^{1,1}$) or $O(T/\sqrt{r})$ (Lipschitz duals).
+with $\mathrm{Approx}_r(\mu) = O(T/r)$ for $C^{1,1}$ duals and $O(T/\sqrt{r})$ for Lipschitz duals.
 \end{corollary}
 
 Thus statistical error grows only as $\sqrt{\log(2Tr/\delta)/n}$ (or is $r$-free for \MLip), decoupling from $\Theta(r^6)$ Gram blocks.
@@ -89,6 +82,6 @@ Exact counts match Experiment~4 through $T=32$ (\Cref{app:proof_thm4}); we disti
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig4_poc_pareto.pdf}
-\caption{\textbf{Price of Certification Pareto and pre-repair PGD violations ($T=3, n=5{,}000, r=8$, $10$ seeds).} (a--b) Median capped certified excess (with 10-seed IQR and bracket) vs.\ wall time on H1-cont and H2a: Chain-SOS dominates in $\approx 2.2$--$2.4$\,s while tuned Neural MOT hits trivial caps ($1.0$/$0.25$; uncapped $1.83$--$1.85$). (c) Pre-repair max PGD violations: Grid LP ($0.29$--$4.29$), Entropic ($0.38$--$88.9$), and Neural MOT ($0.038$--$0.078$) violate dominance; Chain-SOS and Bernstein LP record exact $0.0$.}
+\caption{\textbf{Price of Certification Pareto and pre-repair PGD violations ($T=3, n=5{,}000, r=8$, $10$ seeds).} (a--b) Median capped excess (10-seed IQR + bracket) vs.\ wall time on H1-cont and H2a: Chain-SOS dominates in $\approx 2.2$--$2.4$\,s while tuned Neural MOT hits caps ($1.0$/$0.25$; uncapped $1.83$--$1.85$). (c) Pre-repair max PGD: Grid LP ($0.29$--$4.29$), Entropic ($0.38$--$88.9$), and Neural MOT ($0.038$--$0.078$) violate dominance; Bernstein LP is exact $0.0$, while Chain-SOS is $0.0$ on H1-cont/H2a and $<10^{-6}$ on Family A ($0.0$ post-repair).}
 \label{fig:poc_pareto}
 \end{figure*}

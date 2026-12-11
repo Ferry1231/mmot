@@ -6,7 +6,8 @@
 
 For reference across the main text and all appendices, \Cref{tab:notation} summarizes our disambiguated canonical notation. In particular, continuation potentials are denoted $\Uval_t(x_t, s_t)$ (reserving $\Vstar(\mu)$ and $\Vcert$ exclusively for primal and certified values), strikes are denoted $\strike$ (reserving $K_{\max}$ for SOS generator depth), confidence is denoted $\delta$ (reserving $e_t$ for local Bernstein control-point shifts), and near-optimality tolerance is denoted $\zeta$.
 
-\begin{table}[ht]
+\FloatBarrier
+\begin{table}[!htbp]
 \centering
 \caption{Canonical notation used throughout the paper and appendices.}
 \label{tab:notation}
@@ -29,11 +30,12 @@ $\alphanorm{t} := \sum_{k=1}^r |\alpha_{t,k}|$ & Nonconstant static Chebyshev $\
 $\Uval_t(x_t, s_t)$, $h_t(x_t, s_t)$ & Continuation potential ($\deg \le r$, $t\ge 2$; $\Uval_1 \equiv 0$) and dynamic hedge ($\deg \le r-1$, $t<T$) \\
 $\PutCone{\dcert}(\Bcal)$, $\SchmCone{\dcert}(\Bcal)$ & Degree-$\dcert$ Putinar and Schm\"udgen SOS cones on local box $\Bcal$ \\
 $n$, $\delta \in (0,1)$, $\hat{m}_{t,k}$ & Independent samples per date, confidence level ($\delta=0.05$), empirical Chebyshev moments \\
-$e_t$, $\zeta$, $\Drep$, $\Vcert$ & Local control-point shift, near-optimality tolerance, total cash repair, certified upper bound \\
+$e_t$, $\zeta$, $\Drep$, $\Vcert$, $\PoC$ & Local control-point shift, near-optimality tolerance, total cash repair, certified upper bound, Price of Certification ($\Vcert - \Vstar(\mu)$) \\
 \bottomrule
 \end{tabular}
 \end{small}
 \end{table}
+\FloatBarrier
 
 \subsection{Proof of \Cref{prop:chain_localization} (Lossless Markovian Chain Localization and Strong Duality)}
 \label{app:proof_localization}

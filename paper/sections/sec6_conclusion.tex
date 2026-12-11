@@ -1,11 +1,11 @@
 \section{Conclusion, Limitations, and Open Problems}
 \label{sec:conclusion}
 
-We introduced a chain-sparse SOS framework for data-driven path-dependent MMOT separating deterministic continuous-box certification from $(1-\delta)$ statistical coverage: lossless localization (\Cref{prop:chain_localization}), fail-closed rational repair (\Cref{prop:chain_duality}), Bernstein--SOS rates of $O(T/r)$ ($C^{1,1}$) and $O(T/\sqrt{r})$ (Lipschitz duals) with an exact-moment $\Omega(r^{-1})$ barrier (\Cref{thm:approx,thm:lower_bound}), degree-decoupled bounds via Bernstein--Parseval with an $\Omega((nT)^{-1/2})$ Le Cam bound (\Cref{prop:unbounded,prop:lecam}, \Cref{thm:stats}, \Cref{cor:end_to_end}), and fixed-degree $\Theta(r^4+(T-2)r^6)$ bandwidth-$1$ storage (\Cref{thm:scaling}).
-Chain-SOS scales to $T=32$ in $14.3$\,s ($0.13$\,s verify) and strictly outperforms static bounds, \MBernLP\ ($96$--$0$--$0$), plug-ins, and tuned capped Neural MOT on hard dynamic, continuous $C^3$, and non-convex benchmarks.
+We introduced a chain-sparse SOS framework for data-driven path-dependent MMOT separating deterministic continuous-box certification from $(1-\delta)$ statistical coverage: lossless localization (\Cref{prop:chain_localization}), fail-closed rational repair (\Cref{prop:chain_duality}), Bernstein--SOS rates of $O(T/r)$ ($C^{1,1}$) and $O(T/\sqrt{r})$ (Lipschitz) with an $\Omega(r^{-1})$ moment barrier (\Cref{thm:approx,thm:lower_bound}), degree-decoupled bounds via Bernstein--Parseval with an $\Omega((nT)^{-1/2})$ Le Cam bound (\Cref{prop:unbounded,prop:lecam}, \Cref{thm:stats}, \Cref{cor:end_to_end}), and fixed-degree $\Theta(r^4+(T-2)r^6)$ bandwidth-$1$ storage (\Cref{thm:scaling}).
+Chain-SOS scales to $T=32$ in $14.3$\,s ($0.13$\,s verify) and beats static bounds, \MBernLP\ ($96$--$0$--$0$), plug-ins, and tuned capped Neural MOT on hard dynamic, $C^3$, and non-convex benchmarks.
 
 \paragraph{Limitations and open problems.}
-(i) \emph{State dimension:} $d_s$-D Markov summaries scale PSD blocks as $\tbinom{d_s+2+\ell}{d_s+2}$;
-(ii) \emph{Degree scaling:} $\Theta(r^6)$ Gram growth makes $r=12$ slow under Clarabel ($804$\,s vs.\ $0.45$--$3.73$\,s at $r\in\{6,8\}$), motivating custom block-tridiagonal SDP solvers;
+(i) \emph{State dimension:} $d_s$-D summaries scale PSD blocks as $\tbinom{d_s+2+\ell}{d_s+2}$;
+(ii) \emph{Degree scaling:} $\Theta(r^6)$ Gram growth slows Clarabel at $r=12$ ($804$\,s vs.\ $0.45$--$3.73$\,s at $r\in\{6,8\}$), motivating block-tridiagonal SDP solvers;
 (iii) \emph{Regularity \& Putinar:} unconditional kinked-payoff rates, sharp $r^{-1}$ kink-localized bounds, and direct Putinar rates remain open;
-(iv) \emph{Sampling:} \MSplit's $\ell_2$ cross-period gain requires independent marginal draws (joint trajectories use $\ell_1$ path range).
+(iv) \emph{Sampling:} \MSplit's $\ell_2$ cross-period gain requires independent draws (joint paths use $\ell_1$ range).
