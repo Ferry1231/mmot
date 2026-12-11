@@ -1,36 +1,83 @@
-\section{Complete Experimental Tables and Diagnostics}
+\section{Complete Experimental Tables, Solver Environment, and Diagnostics}
 \label{app:experiments}
 
-All numerical tables in this appendix are exported verbatim from the sealed experimental archives under \texttt{results/} without modification.
-
-\subsection{Experiment 1: Exact-Moment Rates, Family B Information Gaps, and Tie-Break Ablation}
-\label{app:exp1}
+All tables in this appendix are exported programmatically and verbatim from read-only CSV and JSON archives under \texttt{results/} and \texttt{results/revision/}. All SDPs were solved in CPU double precision (\texttt{float64}) with single-threaded BLAS using Clarabel~\cite{goulart2024clarabel} (commercial MOSEK was not installed in the compute environment), and all Chain-Bernstein LPs were solved with HiGHS IPM (Clarabel LP fallback). All verification uses strict fail-closed exact rational arithmetic (\Cref{prop:chain_duality}(ii)). \Cref{tab:appF_namemap} maps the method names used in the main text to their software identifiers.
 
 \begin{table}[ht]
 \centering
-\caption{Experiment 1 Family A continuous reference brackets and fitted log-log convergence exponents $\eta$ across all six degrees $r \in \{2,4,6,8,10,12\}$ (propagating continuous reference uncertainty into $[\eta_{\mathrm{lo}}, \eta_{\mathrm{hi}}]$).}
-\label{tab:appF_exp1_ref}
-\begin{small}
-\begin{tabular}{cccccccc}
+\caption{Mapping between paper method names and code identifiers in \texttt{mmot\_sos/} and \texttt{results/}.}
+\label{tab:appF_namemap}
+\begin{footnotesize}
+\begin{tabular}{ll|ll}
 \toprule
-$T$ & $K$ & Reference & Cont.\ lower & Cont.\ upper & Schm.\ $\eta$ $[\eta_{\mathrm{lo}}, \eta_{\mathrm{hi}}]$ & Put.\ $\eta$ $[\eta_{\mathrm{lo}}, \eta_{\mathrm{hi}}]$ & $D_2/D_4$ (Schm.) \\
+Paper name & Code identifier & Paper name & Code identifier \\
 \midrule
-2 & 0 & 0.099930 & 0.099920 & 0.099933 & 0.8179 [0.8167, 0.8186] & 0.8029 [0.8017, 0.8036] & 0.08532 \\
-2 & 0.15 & 0.162493 & 0.162485 & 0.162502 & 1.1848 [1.1829, 1.1870] & 1.2357 [1.2337, 1.2380] & 10.96 \\
-3 & 0 & 0.101344 & 0.101304 & 0.101405 & 0.7578 [0.7519, 0.7651] & 0.7942 [0.7880, 0.8019] & 0.08761 \\
-3 & 0.15 & 0.163300 & 0.163206 & 0.163321 & 1.1534 [1.1353, 1.1614] & 1.0840 [1.0676, 1.0917] & 10.46 \\
-4 & 0 & 0.102794 & 0.102710 & 0.102854 & 0.8145 [0.8036, 0.8238] & 0.7062 [0.6966, 0.7144] & 0.08999 \\
-4 & 0.15 & 0.164080 & 0.163981 & 0.164139 & 1.0470 [1.0292, 1.0606] & 1.0958 [1.0769, 1.1101] & 10.01 \\
+\MCheb & \texttt{cheb\_l1\_robust} & \MBernLP & \texttt{chain\_bernstein\_lp\_l1} \\
+\MLip & \texttt{lipschitz\_w1} & \MStaticSOS & \texttt{static\_only\_sos\_l1} \\
+\MSplit & \texttt{sample\_split} & \MUniSOS & \texttt{moment\_static\_sos\_l1} \\
+\MCommonMean & \texttt{common\_mean\_plugin} & \MProjPlug\ / Cert. & \texttt{convex\_order\_proj\_plugin} / \texttt{\_cert} \\
 \bottomrule
 \end{tabular}
-\end{small}
+\end{footnotesize}
+\end{table}
+
+\subsection{Family A Static-Bound Audit (E0), Hard Dynamic Benchmarks (E1), and Tie-Break Ablations}
+\label{app:exp_e0}
+\label{app:exp_e1}
+
+\paragraph{Family A static-bound provenance (E0).} Exact rational Jensen evaluation matches all six archived continuous upper reference brackets on Family A ($T \in \{2,3,4\}$, $\strike \in \{0, 0.15\}$) within $3.52\times 10^{-17}$, and all $3{,}640$ univariate static SOS solves pass strict verification. At $n=5{,}000, r=8$ ($30$ paired seeds, Chebyshev-$\ell_1$), Sample-Jensen attains $0.111236$ ($T=3$) and $0.111322$ ($T=4$), compared with $0.152580$ / $0.154822$ for Univariate Static SOS and $0.151496$ / $0.153517$ for archived Chain-SOS. Family A is therefore a controlled statistical and degree-decoupling benchmark rather than a dynamic-separation benchmark.
+
+\begin{table}[ht]
+\centering
+\caption{Hard dynamic benchmark exact-moment sweep (E1: H1, H2a, H2b; Schm\"udgen cone, $\lambda=0$). Source: \texttt{results/revision/e1\_hard\_exact\_sweep.csv}.}
+\label{tab:appF_e1_hard}
+\begin{scriptsize}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cccrrrrrrl}
+\toprule
+Family & $T$ & $r$ & Exact $\Vstar$ & $\Vcert$ & Excess & Static $\ell_1$ & Repair & Solve (s) & Status \\
+\midrule
+H1 & 3 & 4 & 0.326989 & 0.343941 & 0.016952 & 176.88 & $6.20\times 10^{-7}$ & 0.193 & \texttt{opt\_inacc} \\
+H1 & 3 & 6 & 0.326989 & 0.327259 & $2.70\times 10^{-4}$ & 3116.39 & $3.31\times 10^{-6}$ & 0.500 & \texttt{opt} \\
+H1 & 3 & 8 & 0.326989 & 0.327671 & $6.82\times 10^{-4}$ & 1044.35 & $5.61\times 10^{-4}$ & 2.395 & \texttt{opt\_inacc} \\
+H1 & 3 & 10 & 0.326989 & 0.327054 & $6.56\times 10^{-5}$ & 3100.34 & $3.06\times 10^{-5}$ & 18.028 & \texttt{opt\_inacc} \\
+H1 & 3 & 12 & 0.326989 & 0.327232 & $2.43\times 10^{-4}$ & 1356.62 & $2.10\times 10^{-4}$ & 136.704 & \texttt{opt\_inacc} \\
+H1 & 4 & 4 & 0.276784 & 0.290916 & 0.014132 & 204.88 & $6.28\times 10^{-9}$ & 0.184 & \texttt{opt\_inacc} \\
+H1 & 4 & 6 & 0.276784 & 0.278455 & 0.0016703 & 560.89 & $2.32\times 10^{-5}$ & 1.709 & \texttt{opt\_inacc} \\
+H1 & 4 & 8 & 0.276784 & 0.278413 & 0.0016283 & 5171.57 & $3.21\times 10^{-4}$ & 7.284 & \texttt{opt\_inacc} \\
+H1 & 4 & 10 & 0.276784 & 0.277868 & 0.001084 & 2346.12 & $7.58\times 10^{-5}$ & 40.573 & \texttt{opt} \\
+H1 & 6 & 4 & 0.203581 & 0.214193 & 0.010612 & 256.91 & $1.72\times 10^{-6}$ & 0.296 & \texttt{opt\_inacc} \\
+H1 & 6 & 6 & 0.203581 & 0.204319 & $7.38\times 10^{-4}$ & 895.39 & $2.75\times 10^{-6}$ & 1.434 & \texttt{opt\_inacc} \\
+H1 & 6 & 8 & 0.203581 & 0.204443 & $8.62\times 10^{-4}$ & 1264.70 & $8.35\times 10^{-6}$ & 8.782 & \texttt{opt} \\
+H1 & 6 & 10 & 0.203581 & 0.204475 & $8.94\times 10^{-4}$ & 8109.98 & $3.90\times 10^{-4}$ & 85.825 & \texttt{opt\_inacc} \\
+H2a & 3 & 4 & 0.025995 & 0.036618 & 0.010623 & 583.97 & $7.97\times 10^{-7}$ & 0.140 & \texttt{opt\_inacc} \\
+H2a & 3 & 6 & 0.025995 & 0.026920 & $9.25\times 10^{-4}$ & 11531.09 & $5.40\times 10^{-4}$ & 0.655 & \texttt{opt\_inacc} \\
+H2a & 3 & 8 & 0.025995 & 0.026326 & $3.31\times 10^{-4}$ & 4579.55 & $4.28\times 10^{-5}$ & 2.746 & \texttt{opt\_inacc} \\
+H2a & 3 & 10 & 0.025995 & 0.026297 & $3.02\times 10^{-4}$ & 605.30 & $2.11\times 10^{-5}$ & 16.822 & \texttt{opt} \\
+H2a & 3 & 12 & 0.025995 & 0.026260 & $2.65\times 10^{-4}$ & 4825.36 & $3.45\times 10^{-5}$ & 140.078 & \texttt{opt\_inacc} \\
+H2a & 4 & 4 & 0.031564 & 0.044827 & 0.013263 & 1264.45 & $1.09\times 10^{-5}$ & 0.183 & \texttt{opt\_inacc} \\
+H2a & 4 & 6 & 0.031564 & 0.034825 & 0.0032612 & 3134.88 & $1.86\times 10^{-5}$ & 0.866 & \texttt{opt\_inacc} \\
+H2a & 4 & 8 & 0.031564 & 0.034541 & 0.0029771 & 2341.91 & $1.87\times 10^{-5}$ & 4.460 & \texttt{opt\_inacc} \\
+H2a & 4 & 10 & 0.031564 & 0.035001 & 0.0034374 & 5782.83 & $7.81\times 10^{-4}$ & 43.180 & \texttt{opt\_inacc} \\
+H2b & 3 & 4 & 0.189250 & 0.220302 & 0.031052 & 39.41 & $7.90\times 10^{-11}$ & 0.129 & \texttt{opt\_inacc} \\
+H2b & 3 & 6 & 0.189250 & 0.193820 & 0.0045702 & 9221.67 & $1.25\times 10^{-4}$ & 0.576 & \texttt{opt\_inacc} \\
+H2b & 3 & 8 & 0.189250 & 0.190340 & 0.0010902 & 15072.03 & $1.01\times 10^{-4}$ & 2.884 & \texttt{opt\_inacc} \\
+H2b & 3 & 10 & 0.189250 & 0.189832 & $5.83\times 10^{-4}$ & 4774.23 & $1.11\times 10^{-5}$ & 15.535 & \texttt{opt\_inacc} \\
+H2b & 3 & 12 & 0.189250 & 0.189975 & $7.25\times 10^{-4}$ & 2879.74 & $2.67\times 10^{-4}$ & 168.258 & \texttt{opt\_inacc} \\
+H2b & 4 & 4 & 0.176444 & 0.197938 & 0.021494 & 201.22 & $2.40\times 10^{-7}$ & 0.329 & \texttt{opt\_inacc} \\
+H2b & 4 & 6 & 0.176444 & 0.185656 & 0.009212 & 2488.26 & $1.89\times 10^{-5}$ & 0.827 & \texttt{opt\_inacc} \\
+H2b & 4 & 8 & 0.176444 & 0.181444 & 0.0050001 & 13876.41 & $3.03\times 10^{-4}$ & 4.774 & \texttt{opt\_inacc} \\
+H2b & 4 & 10 & 0.176444 & 0.180037 & 0.0035931 & 4008.85 & $4.56\times 10^{-6}$ & 34.691 & \texttt{opt\_inacc} \\
+\bottomrule
+\end{tabular}
+\end{scriptsize}
 \end{table}
 
 \begin{table}[ht]
 \centering
-\caption{Experiment 1 Family B ($K=0$) moment-matched pairs $(\mu^{+(r)}, \mu^{-(r)})$. Both members share identical degree-$r$ marginal moments and hence identical Chain-SOS certificates; the residual above $\max \Vstar$ is tiny relative to the $\Omega(r^{-1})$ information gap.}
+\caption{Family B ($\strike=0$) exact moment-matched pairs $(\mu^{+(r)}, \mu^{-(r)})$ across $T \in \{2,3,4\}$. Both members share identical degree-$r$ moments and identical Chain-SOS certificates. Source: \texttt{results/exp1/rates.csv}.}
 \label{tab:appF_exp1_famB}
-\begin{small}
+\begin{scriptsize}
 \begin{tabular}{ccrrrrrrr}
 \toprule
 $T$ & $r$ & $\max \Vstar$ & $\min \Vstar$ & Info.\ gap & Putinar $\Vcert$ & Put.\ res. & Schm\"udgen $\Vcert$ & Schm.\ res. \\
@@ -55,19 +102,19 @@ $T$ & $r$ & $\max \Vstar$ & $\min \Vstar$ & Info.\ gap & Putinar $\Vcert$ & Put.
 4 & 12 & 0.132023 & 0.099217 & 0.032805 & 0.132446 & $4.23\times 10^{-4}$ & 0.132427 & $4.05\times 10^{-4}$ \\
 \bottomrule
 \end{tabular}
-\end{small}
+\end{scriptsize}
 \end{table}
 
 \begin{table}[ht]
 \centering
-\caption{Complete 60-row support-exterior tie-break ablation ($T \in \{2,3\}$, $K \in \{0,0.15\}$, $r \in \{4,6,8,10,12\}$, Schm\"udgen cone). Prices are certified on true unpenalized moments; $\lambda$ enters training only.}
+\caption{Support-exterior tie-break ablation on Family A ($T\in\{2,3\}, \strike\in\{0,0.15\}, r\in\{4,\dots,12\}$, Schm\"udgen; $60$ fits). Source: \texttt{results/exp1/tiebreak\_ablation.csv}. On E1 hard families ($\lambda=10^{-5}$ vs.\ $0$, $62$ pairs), max static $\ell_1$ similarly drops ($8{,}545.8 \to 37.1$ on H1, $13{,}607.1 \to 77.9$ on H2a, $20{,}849.4 \to 146.0$ on H2b), improving strict optimality on H1 ($7/26 \to 19/26$) while increasing max repair on H2a ($7.81\times 10^{-4} \to 2.31\times 10^{-3}$).}
 \label{tab:appF_tiebreak_all}
 \begin{scriptsize}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3.8pt}
 \begin{tabular}{ccc|rrr|rrr|rrr}
 \toprule
  & & & \multicolumn{3}{c|}{$\lambda = 0$} & \multicolumn{3}{c|}{$\lambda = 10^{-5}$} & \multicolumn{3}{c}{$\lambda = 10^{-4}$} \\
-$T$ & $K$ & $r$ & $\Vcert$ & $\ell_1$ & Repair & $\Vcert$ & $\ell_1$ & Repair & $\Vcert$ & $\ell_1$ & Repair \\
+$T$ & $\strike$ & $r$ & $\Vcert$ & $\ell_1$ & Repair & $\Vcert$ & $\ell_1$ & Repair & $\Vcert$ & $\ell_1$ & Repair \\
 \midrule
 2 & 0 & 4 & 0.120552$^\dagger$ & 0.885 & $8.26\times 10^{-9}$ & 0.120552$^\dagger$ & 0.885 & $3.13\times 10^{-8}$ & 0.120552$^\dagger$ & 0.884 & $4.53\times 10^{-11}$ \\
 2 & 0 & 6 & 0.108401 & 401.70 & $9.42\times 10^{-6}$ & 0.109186 & 208.52 & $4.42\times 10^{-6}$ & 0.114987 & 20.218 & $2.63\times 10^{-6}$ \\
@@ -90,151 +137,225 @@ $T$ & $K$ & $r$ & $\Vcert$ & $\ell_1$ & Repair & $\Vcert$ & $\ell_1$ & Repair & 
 3 & 0.15 & 10 & 0.166974$^\dagger$ & 14988.75 & $2.29\times 10^{-4}$ & 0.167987 & 45.674 & $4.52\times 10^{-6}$ & 0.168888 & 2.876 & $3.22\times 10^{-6}$ \\
 3 & 0.15 & 12 & 0.166872$^\dagger$ & 25289.76 & $7.51\times 10^{-4}$ & 0.167437 & 29.391 & $2.70\times 10^{-5}$ & 0.168230 & 3.770 & $2.64\times 10^{-6}$ \\
 \bottomrule
-\multicolumn{12}{l}{\footnotesize $^\dagger$Solver returned \texttt{optimal\_inaccurate}; certificate remains 100\% mathematically valid after independent post-hoc repair.}
+\multicolumn{12}{l}{\footnotesize $^\dagger$Solver exited inaccurately; certificate remains deterministically valid after fail-closed repair.}
 \end{tabular}
 \end{scriptsize}
 \end{table}
 
 \clearpage
-\subsection{Experiment 2: Complete 4,800-Run Statistical Summary, $T=4$ Curves, and Compute Profile}
-\label{app:exp2}
+\subsection{Chain-Bernstein LP versus Chain-SOS Cone Ablation (E2)}
+\label{app:exp_e2}
 
-\Cref{fig:exp2_T4} displays the four-period ($T=4$) degree-decoupling curves complementing \Cref{fig:exp2_stats}. Across all $4{,}800$ paired runs ($1{,}200$ per mode), \empunreg\ was analytically unbounded in $1{,}200/1{,}200$ runs ($0\%$ coverage), whereas all three robust estimators achieved $30/30$ ($100\%$) coverage of the continuous upper reference in every one of the $40$ $(T,n,r)$ groups (exact two-sided $95\%$ binomial lower endpoint $0.8843$). Clarabel returned \texttt{optimal} on $820/1{,}200$ (\cheblone), $1{,}016/1{,}200$ (\lipwone), and $774/1{,}200$ (\sampsplit) runs, with the remainder \texttt{optimal\_inaccurate} concentrated at $r=4$ ($654/720$) and small-$n$ $r=12$ ($266/720$), while $r=6$ ($720/720$) and $r=8$ ($719/720$) were virtually 100\% strict \texttt{optimal}. Maximum post-hoc local cash repair across all $3{,}600$ finite runs was $3.515\times 10^{-3}$. Total cumulative wall time was $13.44$\,h across all $2{,}880$ runs at $r \le 10$ ($0.03$\,h at $r=4$, $0.10$\,h at $r=6$, $0.79$\,h at $r=8$, $12.52$\,h at $r=10$) versus $182.89$\,h for the $720$ runs at $r=12$, while post-hoc verification at $r=12$ required only $0.35$\,s median ($0.36$\,s mean, $1.02$\,s max).
+\begin{table}[ht]
+\centering
+\caption{Matched comparison of Chain-Bernstein LP against Chain-SOS across all $96$ non-degenerate pairs (H1, H2a, H2b, Family A; exact and $n=5{,}000$, seed $0$). At $r\in\{4,6\}$, the theorem-matched base degree $m = 2\lfloor \dcert/8\rfloor = 0$ is degenerate and excluded. Source: \texttt{results/revision/e2\_bernstein\_lp.csv}.}
+\label{tab:appF_e2}
+\begin{footnotesize}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+Regime & Convention & Pairs & Win/tie/loss & Med.\ $(\mathrm{LP}{-}\mathrm{SOS})/U$ & LP (s) & SOS (s) & LP ver.\ (s) \\
+\midrule
+Exact & Same-degree & 32 & 32/0/0 & +46.37\% & 0.527 & 2.052 & 0.004 \\
+Exact & Theorem-matched & 16 & 16/0/0 & +241.06\% & 0.042 & 11.620 & 0.003 \\
+$n=5{,}000$ & Same-degree & 32 & 32/0/0 & +62.48\% & 0.533 & 1.477 & 0.004 \\
+$n=5{,}000$ & Theorem-matched & 16 & 16/0/0 & +223.53\% & 0.046 & 9.849 & 0.002 \\
+\bottomrule
+\end{tabular}
+\end{footnotesize}
+\end{table}
+
+\subsection{Finite-Sample Statistical Certification (E3A), $T=4$ Decoupling, and Per-Run Timings}
+\label{app:exp_e3a}
+
+\Cref{fig:app_stats_T4} provides the four-period ($T=4$) companion to \Cref{fig:stats_decoupling}. \Cref{tab:appF_e3a_cov} summarizes overall coverage across all $11{,}360$ E3A runs ($\delta=0.05$) and median certified values at $n=20{,}000, r=8$, while \Cref{tab:appF_exp2_timings} reports per-run solve and verification timings across degrees $r=4\text{--}12$ from the $4{,}800$-run Family A degree sweep.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.96\linewidth]{figures/fig2_stats_decoupling_T4.pdf}
-\caption{Experiment 2 four-period ($T=4$, $K=0$, $\delta=0.05$, $30$ seeds) mean certified excess (left, log scale, 90\% Student CI) and nonconstant static $\ell_1$ norm (right) across degrees $r \in \{4,6,8,10,12\}$. All curves decrease monotonically in $r$ while static $\ell_1$ norms stay tightly bounded in $[0.517, 0.823]$.}
-\label{fig:exp2_T4}
+\includegraphics[width=0.96\linewidth]{figures/fig_app_stats_T4.pdf}
+\caption{Four-period ($T=4$, $\delta=0.05$) companion to \Cref{fig:stats_decoupling}: (a) $n^{-1/2}$ scaling on continuous $C^3$ H1-cont ($r=8$, $20$ seeds); (b--c) degree decoupling and bounded static $\ell_1$ norm across $r=4\text{--}12$ on Family A ($30$ seeds).}
+\label{fig:app_stats_T4}
 \end{figure}
 
 \begin{table}[ht]
 \centering
-\caption{Experiment 2 grouped summary across $T \in \{3,4\}$, $n \in \{200, 1000, 5000, 20000\}$, and $r \in \{4, 8, 12\}$ ($30$ seeds per row; coverage vs.\ continuous upper reference is $1.00$ for every row shown, with exact 95\% binomial lower bound $0.884$). Source: \texttt{results/exp2/summary.csv}.}
-\label{tab:appF_exp2_summary}
+\caption{Upgraded E3A statistical summary ($11{,}360$ total rows, $\delta=0.05$). Overall coverage pools all $(T, r, n)$ cells; median certified values are shown at $n=20{,}000, r=8$ ($T=3$). Exact two-sided $95\%$ Clopper--Pearson lower endpoints are $0.884$ ($30/30$ cells) and $0.832$ ($20/20$ cells). Source: \texttt{results/revision/e3\_stats\_summary.csv}.}
+\label{tab:appF_e3a_cov}
 \begin{scriptsize}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{ccclrrrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
-$T$ & $n$ & $r$ & Mode & Mean exc. & Median & 90\% CI lo & 90\% CI hi & Mean $\ell_1$ & Mean $\|\alpha'\|_\infty$ \\
+Method & Total covered & Avail. & H1-cont ($T{=}3$) & H1 ($T{=}3$) & H2a ($T{=}3$) & Fam.\ A ($T{=}3$) \\
 \midrule
-3 & 200 & 4 & \cheblone & 0.19763 & 0.19748 & 0.19705 & 0.19821 & 0.6257 & 3.247 \\
-3 & 200 & 4 & \lipwone & 0.36313 & 0.36325 & 0.36276 & 0.36350 & 0.5189 & 1.257 \\
-3 & 200 & 4 & \sampsplit & 0.16324 & 0.16328 & 0.15815 & 0.16833 & 0.5816 & 2.819 \\
-3 & 200 & 8 & \cheblone & 0.17434 & 0.17427 & 0.17357 & 0.17511 & 0.5866 & 2.544 \\
-3 & 200 & 8 & \lipwone & 0.28789 & 0.28824 & 0.28735 & 0.28842 & 0.5473 & 1.110 \\
-3 & 200 & 8 & \sampsplit & 0.13136 & 0.12377 & 0.12549 & 0.13723 & 0.5725 & 2.335 \\
-3 & 200 & 12 & \cheblone & 0.17197 & 0.17212 & 0.17114 & 0.17280 & 0.5821 & 2.449 \\
-3 & 200 & 12 & \lipwone & 0.26021 & 0.26083 & 0.25956 & 0.26086 & 0.5668 & 1.059 \\
-3 & 200 & 12 & \sampsplit & 0.12657 & 0.11733 & 0.12010 & 0.13304 & 0.5739 & 2.155 \\
-3 & 1,000 & 4 & \cheblone & 0.10720 & 0.10731 & 0.10683 & 0.10757 & 0.7171 & 4.664 \\
-3 & 1,000 & 4 & \lipwone & 0.20020 & 0.20025 & 0.19994 & 0.20045 & 0.5933 & 1.492 \\
-3 & 1,000 & 4 & \sampsplit & 0.08235 & 0.08054 & 0.08074 & 0.08397 & 0.6795 & 4.255 \\
-3 & 1,000 & 8 & \cheblone & 0.08947 & 0.08964 & 0.08902 & 0.08993 & 0.6061 & 2.856 \\
-3 & 1,000 & 8 & \lipwone & 0.14959 & 0.14962 & 0.14926 & 0.14993 & 0.5730 & 1.211 \\
-3 & 1,000 & 8 & \sampsplit & 0.06315 & 0.06184 & 0.06139 & 0.06492 & 0.5990 & 2.693 \\
-3 & 1,000 & 12 & \cheblone & 0.08601 & 0.08609 & 0.08554 & 0.08648 & 0.5934 & 2.605 \\
-3 & 1,000 & 12 & \lipwone & 0.13058 & 0.13054 & 0.13020 & 0.13096 & 0.5788 & 1.113 \\
-3 & 1,000 & 12 & \sampsplit & 0.05898 & 0.05724 & 0.05713 & 0.06084 & 0.5889 & 2.579 \\
-3 & 5,000 & 4 & \cheblone & 0.06138 & 0.06147 & 0.06125 & 0.06152 & 0.7879 & 5.464 \\
-3 & 5,000 & 4 & \lipwone & 0.11283 & 0.11292 & 0.11273 & 0.11294 & 0.6691 & 1.773 \\
-3 & 5,000 & 4 & \sampsplit & 0.04662 & 0.04631 & 0.04607 & 0.04718 & 0.7606 & 5.146 \\
-3 & 5,000 & 8 & \cheblone & 0.05015 & 0.05027 & 0.05000 & 0.05030 & 0.6177 & 3.263 \\
-3 & 5,000 & 8 & \lipwone & 0.08140 & 0.08152 & 0.08128 & 0.08153 & 0.6006 & 1.330 \\
-3 & 5,000 & 8 & \sampsplit & 0.03690 & 0.03634 & 0.03623 & 0.03757 & 0.6132 & 3.079 \\
-3 & 5,000 & 12 & \cheblone & 0.04641 & 0.04652 & 0.04626 & 0.04656 & 0.6074 & 3.858 \\
-3 & 5,000 & 12 & \lipwone & 0.06899 & 0.06913 & 0.06885 & 0.06912 & 0.5932 & 1.178 \\
-3 & 5,000 & 12 & \sampsplit & 0.03292 & 0.03222 & 0.03228 & 0.03355 & 0.6001 & 3.028 \\
-3 & 20,000 & 4 & \cheblone & 0.04153 & 0.04154 & 0.04143 & 0.04162 & 0.8277 & 5.784 \\
-3 & 20,000 & 4 & \lipwone & 0.07224 & 0.07224 & 0.07217 & 0.07231 & 0.7559 & 2.016 \\
-3 & 20,000 & 4 & \sampsplit & 0.03330 & 0.03321 & 0.03317 & 0.03344 & 0.8100 & 5.605 \\
-3 & 20,000 & 8 & \cheblone & 0.03405 & 0.03407 & 0.03396 & 0.03415 & 0.6283 & 4.205 \\
-3 & 20,000 & 8 & \lipwone & 0.05145 & 0.05143 & 0.05136 & 0.05153 & 0.6212 & 1.430 \\
-3 & 20,000 & 8 & \sampsplit & 0.02702 & 0.02697 & 0.02688 & 0.02716 & 0.6223 & 3.534 \\
-3 & 20,000 & 12 & \cheblone & 0.02998 & 0.02996 & 0.02988 & 0.03007 & 0.6233 & 6.104 \\
-3 & 20,000 & 12 & \lipwone & 0.04283 & 0.04281 & 0.04275 & 0.04292 & 0.6034 & 1.230 \\
-3 & 20,000 & 12 & \sampsplit & 0.02271 & 0.02266 & 0.02258 & 0.02283 & 0.6182 & 5.261 \\
-4 & 200 & 4 & \cheblone & 0.20022 & 0.19996 & 0.19965 & 0.20079 & 0.6222 & 3.271 \\
-4 & 200 & 4 & \lipwone & 0.37034 & 0.37021 & 0.37000 & 0.37068 & 0.5169 & 1.249 \\
-4 & 200 & 4 & \sampsplit & 0.15916 & 0.16174 & 0.15436 & 0.16395 & 0.5785 & 2.684 \\
-4 & 200 & 8 & \cheblone & 0.17675 & 0.17625 & 0.17598 & 0.17753 & 0.5851 & 2.607 \\
-4 & 200 & 8 & \lipwone & 0.29447 & 0.29422 & 0.29395 & 0.29500 & 0.5471 & 1.107 \\
-4 & 200 & 8 & \sampsplit & 0.12625 & 0.12433 & 0.12160 & 0.13091 & 0.5714 & 2.215 \\
-4 & 200 & 12 & \cheblone & 0.17447 & 0.17378 & 0.17355 & 0.17538 & 0.5814 & 2.438 \\
-4 & 200 & 12 & \lipwone & 0.26648 & 0.26608 & 0.26583 & 0.26714 & 0.5667 & 1.057 \\
-4 & 200 & 12 & \sampsplit & 0.12234 & 0.12129 & 0.11773 & 0.12696 & 0.5733 & 2.179 \\
-4 & 1,000 & 4 & \cheblone & 0.10839 & 0.10848 & 0.10806 & 0.10873 & 0.7130 & 4.175 \\
-4 & 1,000 & 4 & \lipwone & 0.20375 & 0.20385 & 0.20353 & 0.20398 & 0.5902 & 1.480 \\
-4 & 1,000 & 4 & \sampsplit & 0.07670 & 0.07483 & 0.07497 & 0.07843 & 0.6754 & 3.810 \\
-4 & 1,000 & 8 & \cheblone & 0.09053 & 0.09076 & 0.09012 & 0.09093 & 0.6047 & 3.170 \\
-4 & 1,000 & 8 & \lipwone & 0.15260 & 0.15274 & 0.15231 & 0.15288 & 0.5724 & 1.206 \\
-4 & 1,000 & 8 & \sampsplit & 0.06001 & 0.05866 & 0.05848 & 0.06154 & 0.5973 & 2.912 \\
-4 & 1,000 & 12 & \cheblone & 0.08694 & 0.08713 & 0.08654 & 0.08735 & 0.5928 & 3.127 \\
-4 & 1,000 & 12 & \lipwone & 0.13332 & 0.13346 & 0.13300 & 0.13364 & 0.5781 & 1.110 \\
-4 & 1,000 & 12 & \sampsplit & 0.05647 & 0.05518 & 0.05480 & 0.05814 & 0.5881 & 2.814 \\
-4 & 5,000 & 4 & \cheblone & 0.06193 & 0.06202 & 0.06180 & 0.06206 & 0.7830 & 5.177 \\
-4 & 5,000 & 4 & \lipwone & 0.11476 & 0.11477 & 0.11466 & 0.11485 & 0.6657 & 1.757 \\
-4 & 5,000 & 4 & \sampsplit & 0.04365 & 0.04307 & 0.04308 & 0.04421 & 0.7559 & 4.750 \\
-4 & 5,000 & 8 & \cheblone & 0.05072 & 0.05083 & 0.05058 & 0.05086 & 0.6160 & 4.004 \\
-4 & 5,000 & 8 & \lipwone & 0.08307 & 0.08308 & 0.08295 & 0.08318 & 0.6023 & 1.324 \\
-4 & 5,000 & 8 & \sampsplit & 0.03523 & 0.03472 & 0.03471 & 0.03575 & 0.6114 & 3.629 \\
-4 & 5,000 & 12 & \cheblone & 0.04688 & 0.04699 & 0.04674 & 0.04702 & 0.6060 & 4.542 \\
-4 & 5,000 & 12 & \lipwone & 0.07043 & 0.07047 & 0.07031 & 0.07055 & 0.5931 & 1.174 \\
-4 & 5,000 & 12 & \sampsplit & 0.03164 & 0.03119 & 0.03112 & 0.03216 & 0.5990 & 3.590 \\
-4 & 20,000 & 4 & \cheblone & 0.04171 & 0.04172 & 0.04162 & 0.04179 & 0.8225 & 5.622 \\
-4 & 20,000 & 4 & \lipwone & 0.07327 & 0.07326 & 0.07321 & 0.07333 & 0.7489 & 1.997 \\
-4 & 20,000 & 4 & \sampsplit & 0.03156 & 0.03153 & 0.03144 & 0.03167 & 0.8049 & 5.419 \\
-4 & 20,000 & 8 & \cheblone & 0.03429 & 0.03429 & 0.03421 & 0.03437 & 0.6271 & 5.300 \\
-4 & 20,000 & 8 & \lipwone & 0.05234 & 0.05235 & 0.05228 & 0.05241 & 0.6236 & 1.424 \\
-4 & 20,000 & 8 & \sampsplit & 0.02627 & 0.02629 & 0.02615 & 0.02639 & 0.6208 & 4.481 \\
-4 & 20,000 & 12 & \cheblone & 0.03014 & 0.03011 & 0.03007 & 0.03022 & 0.6223 & 7.013 \\
-4 & 20,000 & 12 & \lipwone & 0.04358 & 0.04358 & 0.04351 & 0.04365 & 0.6029 & 1.227 \\
-4 & 20,000 & 12 & \sampsplit & 0.02197 & 0.02199 & 0.02187 & 0.02207 & 0.6162 & 5.998 \\
+\MSplit & 1200/1200 & 1200/1200 & 0.3434 & 0.3426 & 0.0493 & 0.1283 \\
+\MCheb & 1200/1200 & 1200/1200 & 0.3493 & 0.3487 & 0.0534 & 0.1354 \\
+\MLip & 1200/1200 & 1200/1200 & 0.3709 & 0.3705 & 0.0846 & 0.1528 \\
+\MBernLP & 1200/1200 & 1200/1200 & 0.4024 & 0.4022 & 0.1935 & 0.2236 \\
+\MSampJensen & 880/880 & 880/880 & 0.4174 & 0.4170 & --- & 0.1063 \\
+\MUniSOS & 880/880 & 880/880 & 0.4298 & 0.4294 & --- & 0.1364 \\
+\MStaticSOS & 1200/1200 & 1200/1200 & 0.4303 & 0.4299 & 0.2366 & 0.1397 \\
+\MProjCert & 1200/1200 & 1200/1200 & 381.0 & 768.2 & 1283.8 & 63.8 \\
+\MProjPlug\ (uncert.) & 1134/1200 & 1200/1200 & 0.3307 & 0.3279 & 0.0266 & 0.1096 \\
+\MCommonMean\ (uncert.) & 955/1200 & 1103/1200 & 0.3305 & 0.3273 & 0.0264 & 0.1096 \\
+\bottomrule
+\end{tabular}
+\end{scriptsize}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Per-run single-solve and verification wall-clock timings across polynomial degrees $r \in \{4,6,8,10,12\}$ from the $4{,}800$-run Family A statistical sweep ($720$ finite robust runs per degree). Source: \texttt{results/exp2/stats.csv}.}
+\label{tab:appF_exp2_timings}
+\begin{footnotesize}
+\begin{tabular}{crrrrr}
+\toprule
+Degree $r$ & Runs & Med.\ solve (s) & Mean solve (s) & Med.\ verify (s) & Mean verify (s) \\
+\midrule
+4 & 720 & 0.148 & 0.141 & 0.011 & 0.011 \\
+6 & 720 & 0.447 & 0.501 & 0.017 & 0.017 \\
+8 & 720 & 3.733 & 3.943 & 0.041 & 0.038 \\
+10 & 720 & 40.487 & 62.615 & 0.117 & 0.111 \\
+12 & 720 & 803.965 & 914.457 & 0.352 & 0.359 \\
+\bottomrule
+\end{tabular}
+\end{footnotesize}
+\end{table}
+
+\clearpage
+\subsection{Price-of-Certification Pareto Summary Across $T \in \{3, 4\}$ (E3B)}
+\label{app:exp_e3b}
+
+\begin{table}[ht]
+\centering
+\caption{E3B 10-seed Pareto summary at $n=5{,}000$, $r \in \{0, 8\}$ across H1-cont, H2a, and Family A ($T \in \{3,4\}$, $\delta=0.05$). Tuned Neural MOT uses penalty $1{,}000$ and $2{,}000$ steps. Source: \texttt{results/revision/e3\_poc\_pareto\_raw.csv}.}
+\label{tab:appF_e3b}
+\begin{scriptsize}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{cclrrrrr}
+\toprule
+Family & $T$ & Method & Med.\ uncapped & Med.\ capped & Med.\ PGD viol. & Med.\ solve (s) & Med.\ verify (s) \\
+\midrule
+H1-cont & 3 & Sample-Split SOS & 0.35199 & 0.35199 & 0 & 2.183 & 0.024 \\
+H1-cont & 3 & Chebyshev-$\ell_1$ SOS & 0.36303 & 0.36303 & 0 & 2.205 & 0.024 \\
+H1-cont & 3 & DKW-$W_1$ SOS & 0.39896 & 0.39896 & 0 & 1.722 & 0.029 \\
+H1-cont & 3 & Chain-Bernstein LP & 0.41659 & 0.41659 & 0 & 0.639 & 0.004 \\
+H1-cont & 3 & Sample-Jensen & 0.42174 & 0.42174 & 0 & 0.115 & 0.000 \\
+H1-cont & 3 & Static-Only SOS & 0.44513 & 0.44513 & 0 & 2.063 & 0.025 \\
+H1-cont & 3 & Tuned Neural MOT & 1.8269 & 1 & 0.067596 & 2.965 & 0.443 \\
+H1-cont & 3 & Grid LP (uncert.) & --- & --- & 0.94721 & 0.015 & 0.203 \\
+H1-cont & 3 & Entropic (uncert.) & --- & --- & 0.64261 & 0.024 & 0.202 \\
+\midrule
+H1-cont & 4 & Sample-Split SOS & 0.30145 & 0.30145 & 0 & 3.784 & 0.039 \\
+H1-cont & 4 & Chebyshev-$\ell_1$ SOS & 0.31465 & 0.31465 & 0 & 4.082 & 0.038 \\
+H1-cont & 4 & DKW-$W_1$ SOS & 0.35275 & 0.35275 & 0 & 3.744 & 0.044 \\
+H1-cont & 4 & Chain-Bernstein LP & 0.37759 & 0.37759 & 0 & 1.608 & 0.006 \\
+H1-cont & 4 & Sample-Jensen & 0.37589 & 0.37589 & 0 & 0.154 & 0.000 \\
+H1-cont & 4 & Static-Only SOS & 0.40126 & 0.40126 & 0 & 3.525 & 0.039 \\
+H1-cont & 4 & Tuned Neural MOT & 2.3502 & 1 & 0.061127 & 4.028 & 1.391 \\
+H1-cont & 4 & Grid LP (uncert.) & --- & --- & 2.2453 & 0.071 & 0.343 \\
+H1-cont & 4 & Entropic (uncert.) & --- & --- & 0.7163 & 0.037 & 0.338 \\
+\midrule
+H2a & 3 & Sample-Split SOS & 0.057608 & 0.057608 & 0 & 2.351 & 0.029 \\
+H2a & 3 & Chebyshev-$\ell_1$ SOS & 0.064433 & 0.064433 & 0 & 2.303 & 0.029 \\
+H2a & 3 & DKW-$W_1$ SOS & 0.10684 & 0.10684 & 0 & 2.653 & 0.034 \\
+H2a & 3 & Chain-Bernstein LP & 0.19673 & 0.19673 & 0 & 0.728 & 0.005 \\
+H2a & 3 & Static-Only SOS & 0.24448 & 0.24448 & 0 & 2.713 & 0.029 \\
+H2a & 3 & Tuned Neural MOT & 1.8459 & 0.25 & 0.066267 & 2.946 & 0.257 \\
+H2a & 3 & Grid LP (uncert.) & --- & --- & 0.38473 & 0.005 & 0.119 \\
+H2a & 3 & Entropic (uncert.) & --- & --- & 0.28694 & 0.017 & 0.120 \\
+\midrule
+H2a & 4 & Sample-Split SOS & 0.071608 & 0.071608 & 0 & 4.393 & 0.043 \\
+H2a & 4 & Chebyshev-$\ell_1$ SOS & 0.07979 & 0.07979 & 0 & 4.310 & 0.044 \\
+H2a & 4 & DKW-$W_1$ SOS & 0.12544 & 0.12544 & 0 & 4.462 & 0.048 \\
+H2a & 4 & Chain-Bernstein LP & 0.21141 & 0.21141 & 0 & 1.810 & 0.006 \\
+H2a & 4 & Static-Only SOS & 0.25 & 0.25 & 0 & 2.749 & 0.044 \\
+H2a & 4 & Tuned Neural MOT & 2.3067 & 0.25 & 0.080562 & 4.073 & 1.161 \\
+H2a & 4 & Grid LP (uncert.) & --- & --- & 0.34441 & 0.006 & 0.194 \\
+H2a & 4 & Entropic (uncert.) & --- & --- & 0.27299 & 0.024 & 0.194 \\
+\midrule
+A & 3 & Sample-Split SOS & 0.13755 & 0.13755 & $6.69\times 10^{-7}$ & 1.694 & 0.025 \\
+A & 3 & Chebyshev-$\ell_1$ SOS & 0.15121 & 0.15121 & $6.81\times 10^{-7}$ & 1.718 & 0.024 \\
+A & 3 & DKW-$W_1$ SOS & 0.18253 & 0.18253 & $6.97\times 10^{-8}$ & 1.855 & 0.029 \\
+A & 3 & Chain-Bernstein LP & 0.25939 & 0.25939 & 0 & 0.890 & 0.004 \\
+A & 3 & Sample-Jensen & 0.11097 & 0.11097 & 0 & 0.117 & 0.000 \\
+A & 3 & Static-Only SOS & 0.15733 & 0.15733 & 0 & 2.113 & 0.024 \\
+A & 3 & Tuned Neural MOT & 1.2935 & 1 & 0.028602 & 2.941 & 0.362 \\
+A & 3 & Grid LP (uncert.) & --- & --- & 4.2898 & 0.069 & 0.292 \\
+A & 3 & Entropic (uncert.) & --- & --- & 88.89 & 0.139 & 0.298 \\
+\midrule
+A & 4 & Sample-Split SOS & 0.13731 & 0.13731 & $7.76\times 10^{-7}$ & 3.456 & 0.039 \\
+A & 4 & Chebyshev-$\ell_1$ SOS & 0.15335 & 0.15335 & $8.07\times 10^{-7}$ & 3.559 & 0.038 \\
+A & 4 & DKW-$W_1$ SOS & 0.18569 & 0.18569 & $4.02\times 10^{-7}$ & 3.494 & 0.044 \\
+A & 4 & Chain-Bernstein LP & 0.261 & 0.261 & 0 & 1.967 & 0.006 \\
+A & 4 & Sample-Jensen & 0.11111 & 0.11111 & 0 & 0.153 & 0.000 \\
+A & 4 & Static-Only SOS & 0.16166 & 0.16166 & 0 & 3.143 & 0.038 \\
+A & 4 & Tuned Neural MOT & 1.7892 & 1 & 0.038236 & 4.045 & 1.325 \\
+A & 4 & Grid LP (uncert.) & --- & --- & 7.7229 & 0.790 & 0.521 \\
+A & 4 & Entropic (uncert.) & --- & --- & 225.38 & 0.304 & 0.525 \\
 \bottomrule
 \end{tabular}
 \end{scriptsize}
 \end{table}
 
 \clearpage
-\subsection{Experiment 3: Full Price-of-Certification Breakdown and Neural Certification Diagnostics}
-\label{app:exp3}
-
-\Cref{tab:appF_neural_cert} details the dyadic interval-arithmetic covering ($33^T$ grid points) and spectral-norm Lipschitz certification (\texttt{certifier.certify\_neural}) applied to the ReLU Neural MOT baseline in Experiment 3. Moving from $T=3$ to $T=4$ multiplies the covering grid size by $33\times$ ($35{,}937 \to 1{,}185{,}921$) and increases the global spectral-norm Lipschitz bound by more than $3.2\times$ ($29.09 \to 94.48$ exact; $28.38 \to 97.97$ finite-sample), inflating the covering repair from $1.065$ to $3.243$ (exact) and $1.037$ to $3.357$ (finite-sample) and verification runtime from $0.39$\,s to $12.07$\,s ($3.05$\,s to $15.27$\,s finite-sample).
+\subsection{Extended Horizon Scaling Through $T=32$ and Equal-Accuracy Probe (E4)}
+\label{app:exp_scaling}
 
 \begin{table}[ht]
 \centering
-\caption{Complete 24-row Price of Certification comparison in Experiment 3 (Family A, $K=0$, $T \in \{3,4\}$, exact marginals and $n=5{,}000$, seed $2027$, $\delta=0.05$). Source: \texttt{results/exp3/poc\_table.csv}.}
-\label{tab:appF_poc_full}
+\caption{Complete E4 extended horizon scaling table on Family S ($T \in \{2,4,8,16,32\}$, $r \in \{4,6\}$; Entropic shown at $r=0$). Source: \texttt{results/revision/e4\_scaling\_extended.csv}.}
+\label{tab:appF_e4}
 \begin{scriptsize}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{cclrrrrrrrr}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{ccllrrrrrrr}
 \toprule
-$T$ & $n$ & Method & $\Vraw$ & PGD viol. & $\Vcert$ & $\PoC$ & Repair & Stat.\ marg. & Solve (s) & Verify (s) \\
+$r$ & $T$ & Method & Status & Max PSD & Gram floats & Total (s) & Verify (s) & RSS (MB) & JSON (KB) & Max bits \\
 \midrule
-3 & 0 & Grid LP & 0.101405 & 0.72917 & --- & --- & --- & --- & 0.14 & 0.48 \\
-3 & 0 & Neural MOT & -0.020041 & 0.15645 & 1.04488 & 0.943533 & --- & 0 & 1.43 & 0.39 \\
-3 & 0 & SOS exact (r=6) & 0.116158 & $6.22\times 10^{-7}$ & 0.116161 & 0.0148163 & $2.84\times 10^{-6}$ & 0 & 0.47 & 0.38 \\
-3 & 0 & SOS exact (r=8) & 0.110872 & 0 & 0.110874 & 0.00952963 & $2.19\times 10^{-6}$ & 0 & 2.56 & 0.48 \\
-3 & 0 & Structured entropic & 0.058689 & 5.176 & --- & --- & --- & --- & 1.29 & 0.48 \\
-3 & 5,000 & Grid LP & 0.099665 & 0.72276 & --- & --- & --- & --- & 0.11 & 0.42 \\
-3 & 5,000 & Neural MOT & -0.016033 & 0.15396 & 1.28957 & 1.18823 & --- & 0.2688 & 1.42 & 3.05 \\
-3 & 5,000 & SOS Chebyshev L1 (r=6) & 0.121229 & $1.54\times 10^{-7}$ & 0.154918 & 0.0535741 & $2.19\times 10^{-6}$ & 0.033687 & 0.46 & 0.38 \\
-3 & 5,000 & SOS Chebyshev L1 (r=8) & 0.119136 & $1.39\times 10^{-6}$ & 0.151498 & 0.0501536 & $6.62\times 10^{-6}$ & 0.032355 & 1.66 & 0.46 \\
-3 & 5,000 & SOS Lipschitz W1 (r=6) & 0.129605 & $1.11\times 10^{-7}$ & 0.196455 & 0.095111 & $1.88\times 10^{-6}$ & 0.066848 & 0.50 & 0.47 \\
-3 & 5,000 & SOS Lipschitz W1 (r=8) & 0.124632 & $3.05\times 10^{-7}$ & 0.18279 & 0.0814462 & $3.65\times 10^{-6}$ & 0.058155 & 1.93 & 0.60 \\
-3 & 5,000 & Structured entropic & 0.060028 & 34.369 & --- & --- & --- & --- & 1.11 & 0.42 \\
-4 & 0 & Grid LP & 0.102854 & 0.55703 & --- & --- & --- & --- & 2.61 & 0.88 \\
-4 & 0 & Neural MOT & -0.091250 & 0.30207 & 3.15195 & 3.04916 & --- & 0 & 1.93 & 12.07 \\
-4 & 0 & SOS exact (r=6) & 0.117426 & 0 & 0.117429 & 0.0146355 & $2.92\times 10^{-6}$ & 0 & 0.89 & 0.52 \\
-4 & 0 & SOS exact (r=8) & 0.112232 & 0 & 0.112237 & 0.00944268 & $4.19\times 10^{-6}$ & 0 & 4.13 & 0.70 \\
-4 & 0 & Structured entropic & 0.038015 & 5.3705 & --- & --- & --- & --- & 5.84 & 0.88 \\
-4 & 5,000 & Grid LP & 0.102615 & 0.61719 & --- & --- & --- & --- & 1.33 & 0.75 \\
-4 & 5,000 & Neural MOT & -0.082699 & 0.30291 & 3.77638 & 3.67359 & --- & 0.5022 & 1.93 & 15.27 \\
-4 & 5,000 & SOS Chebyshev L1 (r=6) & 0.123341 & $7.79\times 10^{-8}$ & 0.157534 & 0.05474 & $8.81\times 10^{-7}$ & 0.034192 & 0.64 & 0.52 \\
-4 & 5,000 & SOS Chebyshev L1 (r=8) & 0.120924 & $8.17\times 10^{-7}$ & 0.15384 & 0.0510466 & $3.72\times 10^{-6}$ & 0.032913 & 3.13 & 0.70 \\
-4 & 5,000 & SOS Lipschitz W1 (r=6) & 0.131737 & 0 & 0.200118 & 0.0973238 & $9.65\times 10^{-7}$ & 0.068379 & 0.66 & 0.71 \\
-4 & 5,000 & SOS Lipschitz W1 (r=8) & 0.126554 & 0 & 0.186164 & 0.08337 & $6.59\times 10^{-6}$ & 0.059603 & 3.24 & 0.89 \\
-4 & 5,000 & Structured entropic & 0.044271 & 38.699 & --- & --- & --- & --- & 4.00 & 0.76 \\
+0 & 2 & Entropic (3-pt) & \texttt{converged} & --- & --- & 0.012 & --- & 137 & --- & --- \\
+0 & 4 & Entropic (3-pt) & \texttt{converged} & --- & --- & 0.043 & --- & 137 & --- & --- \\
+0 & 8 & Entropic (3-pt) & \texttt{converged} & --- & --- & 0.143 & --- & 138 & --- & --- \\
+0 & 16 & Entropic (3-pt) & \texttt{converged} & --- & --- & 1.321 & --- & 144 & --- & --- \\
+0 & 32 & Entropic (3-pt) & \texttt{converged} & --- & --- & 11.341 & --- & 174 & --- & --- \\
+4 & 2 & Chain-Bernstein LP & \texttt{optimal} & --- & --- & 0.063 & 0.001 & 142 & 0.9 & 182 \\
+4 & 2 & Dense SOS & \texttt{optimal} & 6 & 68 & 0.081 & 0.004 & 143 & 6.0 & 185 \\
+4 & 2 & Chain-SOS (Put.) & \texttt{opt\_inacc} & 6 & 99 & 0.128 & 0.005 & 143 & 9.2 & 181 \\
+4 & 2 & Chain-SOS (Schm.) & \texttt{opt\_inacc} & 6 & 102 & 0.110 & 0.005 & 143 & 9.6 & 187 \\
+4 & 4 & Chain-Bernstein LP & \texttt{optimal} & --- & --- & 0.186 & 0.004 & 146 & 3.4 & 181 \\
+4 & 4 & Dense SOS & \texttt{optimal} & 15 & 372 & 0.380 & 0.010 & 147 & 29.9 & 183 \\
+4 & 4 & Chain-SOS (Put.) & \texttt{optimal} & 10 & 269 & 0.191 & 0.008 & 145 & 26.0 & 183 \\
+4 & 4 & Chain-SOS (Schm.) & \texttt{optimal} & 10 & 278 & 0.229 & 0.011 & 146 & 27.2 & 183 \\
+4 & 8 & Chain-Bernstein LP & \texttt{optimal} & --- & --- & 0.313 & 0.004 & 153 & 8.4 & 183 \\
+4 & 8 & Dense SOS & \texttt{optimal} & 45 & 2,846 & 5.513 & 0.049 & 286 & 220.7 & 183 \\
+4 & 8 & Chain-SOS (Put.) & \texttt{optimal} & 10 & 609 & 0.422 & 0.016 & 152 & 58.7 & 182 \\
+4 & 8 & Chain-SOS (Schm.) & \texttt{opt\_inacc} & 10 & 630 & 0.542 & 0.021 & 159 & 61.0 & 179 \\
+4 & 16 & Chain-Bernstein LP & \texttt{optimal} & --- & --- & 0.830 & 0.008 & 164 & 14.2 & 177 \\
+4 & 16 & Dense SOS & \texttt{memory\_limit} & 153 & 28,698 & 21.184 & --- & 5109 & --- & --- \\
+4 & 16 & Chain-SOS (Put.) & \texttt{opt\_inacc} & 10 & 1,289 & 0.962 & 0.031 & 220 & 123.0 & 187 \\
+4 & 16 & Chain-SOS (Schm.) & \texttt{opt\_inacc} & 10 & 1,334 & 1.509 & 0.049 & 275 & 128.3 & 187 \\
+4 & 32 & Chain-Bernstein LP & \texttt{optimal} & --- & --- & 2.293 & 0.015 & 190 & 38.4 & 183 \\
+4 & 32 & Dense SOS & \texttt{timeout\_120s} & 561 & 352,178 & 120.103 & --- & 469 & --- & --- \\
+4 & 32 & Chain-SOS (Put.) & \texttt{opt\_inacc} & 10 & 2,649 & 2.535 & 0.060 & 745 & 254.5 & 187 \\
+4 & 32 & Chain-SOS (Schm.) & \texttt{optimal} & 10 & 2,742 & 3.433 & 0.085 & 1199 & 268.8 & 199 \\
+6 & 2 & Chain-Bernstein LP & \texttt{optimal} & --- & --- & 0.087 & 0.001 & 144 & 1.7 & 182 \\
+6 & 2 & Dense SOS & \texttt{optimal} & 10 & 206 & 0.112 & 0.005 & 144 & 15.6 & 181 \\
+6 & 2 & Chain-SOS (Put.) & \texttt{optimal} & 10 & 291 & 0.149 & 0.006 & 144 & 23.4 & 183 \\
+6 & 2 & Chain-SOS (Schm.) & \texttt{optimal} & 10 & 309 & 0.198 & 0.008 & 144 & 24.8 & 183 \\
+6 & 4 & Chain-Bernstein LP & \texttt{optimal} & --- & --- & 0.467 & 0.004 & 157 & 7.5 & 183 \\
+6 & 4 & Dense SOS & \texttt{optimal} & 35 & 2,408 & 4.077 & 0.029 & 218 & 178.9 & 183 \\
+6 & 4 & Chain-SOS (Put.) & \texttt{opt\_inacc} & 20 & 1,041 & 1.379 & 0.017 & 154 & 83.2 & 183 \\
+6 & 4 & Chain-SOS (Schm.) & \texttt{optimal} & 20 & 1,121 & 1.159 & 0.017 & 155 & 90.8 & 183 \\
+6 & 8 & Chain-Bernstein LP & \texttt{optimal} & --- & --- & 1.742 & 0.007 & 194 & 18.8 & 179 \\
+6 & 8 & Dense SOS & \texttt{memory\_limit} & 165 & 46,582 & 21.653 & --- & 4639 & --- & --- \\
+6 & 8 & Chain-SOS (Put.) & \texttt{optimal} & 20 & 2,541 & 2.334 & 0.030 & 189 & 206.0 & 180 \\
+6 & 8 & Chain-SOS (Schm.) & \texttt{optimal} & 20 & 2,745 & 2.995 & 0.039 & 230 & 224.3 & 183 \\
+6 & 16 & Chain-Bernstein LP & \texttt{optimal} & --- & --- & 5.874 & 0.015 & 257 & 38.0 & 182 \\
+6 & 16 & Dense SOS & \texttt{timeout\_120s} & 969 & 1,354,762 & 120.152 & --- & 773 & --- & --- \\
+6 & 16 & Chain-SOS (Put.) & \texttt{optimal} & 20 & 5,541 & 5.969 & 0.064 & 519 & 448.0 & 185 \\
+6 & 16 & Chain-SOS (Schm.) & \texttt{optimal} & 20 & 5,993 & 7.746 & 0.084 & 900 & 485.0 & 193 \\
+6 & 32 & Chain-Bernstein LP & \texttt{optimal} & --- & --- & 22.183 & 0.030 & 392 & 79.4 & 181 \\
+6 & 32 & Dense SOS & \texttt{timeout\_120s} & 6,545 & 53,499,026 & 120.115 & --- & 681 & --- & --- \\
+6 & 32 & Chain-SOS (Put.) & \texttt{optimal} & 20 & 11,541 & 14.320 & 0.130 & 3166 & 939.2 & 187 \\
+6 & 32 & Chain-SOS (Schm.) & \texttt{optimal} & 20 & 12,489 & 24.801 & 0.171 & 6428 & 1031.3 & 186 \\
 \bottomrule
 \end{tabular}
 \end{scriptsize}
@@ -242,93 +363,49 @@ $T$ & $n$ & Method & $\Vraw$ & PGD viol. & $\Vcert$ & $\PoC$ & Repair & Stat.\ m
 
 \begin{table}[ht]
 \centering
-\caption{Neural MOT full-box dyadic + spectral-norm certification breakdown in Experiment 3. Source: \texttt{results/exp3/poc\_table.csv}.}
-\label{tab:appF_neural_cert}
-\begin{small}
-\begin{tabular}{ccrrrrrrr}
-\toprule
-$T$ & $n$ & Grid pts ($33^T$) & Grid max viol. & Spectral Lip. & Grid repair & Stat.\ margin & $\Vcert$ & Verify (s) \\
-\midrule
-3 & 0 & 35,937 & 0.15588 & 29.09 & 1.06492 & 0.00000 & 1.04488 & 0.39 \\
-3 & 5,000 & 35,937 & 0.15003 & 28.38 & 1.03680 & 0.26880 & 1.28957 & 3.05 \\
-4 & 0 & 1,185,921 & 0.29077 & 94.48 & 3.24320 & 0.00000 & 3.15195 & 12.07 \\
-4 & 5,000 & 1,185,921 & 0.29524 & 97.97 & 3.35688 & 0.50220 & 3.77638 & 15.27 \\
-\bottomrule
-\end{tabular}
-\end{small}
-\end{table}
-
-\subsection{Experiment 4: Complete Horizon Scaling Table ($T = 2\text{--}16$) and Dense Exit Logs}
-\label{app:exp4}
-
-\Cref{tab:appF_scaling} reports all $56$ cells of Experiment 4 ($T \in \{2,3,4,6,8,12,16\}$, $r \in \{4,6\}$, four methods). Dense SOS operates inside an isolated child process capped at a $120$\,s wall-clock deadline and an $8$\,GiB virtual-address limit (\texttt{RLIMIT\_AS}), with stderr captured under \texttt{results/exp4/dense\_logs/}. At $r=4$, Dense SOS exits with \texttt{timeout\_120s} at $T=12$ ($10{,}688$ Gram entries, max PSD $91$) and \texttt{memory\_limit} at $T=16$ ($28{,}698$ Gram entries, max PSD $153$). At $r=6$, Dense SOS exits at every $T \ge 6$: \texttt{timeout\_120s} at $T=6, 16$ and \texttt{memory\_limit} at $T=8, 12$ (reaching $1{,}354{,}762$ Gram entries and a $969\times 969$ PSD block at $T=16$). Every Chain-SOS cell achieved verified temporal Schur bandwidth $1$ and passed independent post-hoc verification.
-
-\begin{table}[ht]
-\centering
-\caption{Complete Experiment 4 scaling table across $T \in \{2,3,4,6,8,12,16\}$ and $r \in \{4,6\}$ (Family A, $K=0$, $\lambda = 10^{-4}$ tie-break). Source: \texttt{results/exp4/scaling.csv}.}
-\label{tab:appF_scaling}
+\caption{E4 equal-accuracy probe ($r \le 10$): smallest degree $r^*$ and cumulative wall time required to certify relative excess $\le 10\%$ or $\le 5\%$ on H1 ($T \in \{2,4,8\}$) and Family S ($T \in \{4,8\}$). Source: \texttt{results/revision/e4\_equal\_accuracy.csv}.}
+\label{tab:appF_equal_acc}
 \begin{scriptsize}
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{ccllrrrrrrr}
+\begin{tabular}{cclclrrr}
 \toprule
-$r$ & $T$ & Method & Status & Vars & Max PSD & Gram floats & Wall (s) & Iter (s) & Verify (s) & Repair \\
+Family & $T$ & Method & Target & Status & Hit degree $r^*$ & Hit time (s) & Cumul.\ time (s) \\
 \midrule
-4 & 2 & Chain SOS (Put.) & \texttt{opt\_inacc} & 136 & 6 & 99 & 0.070 & 0.000382 & 0.00548 & $1.02\times 10^{-8}$ \\
-4 & 2 & Chain SOS (Schm.) & \texttt{opt\_inacc} & 139 & 6 & 102 & 0.079 & 0.000365 & 0.00593 & $4.53\times 10^{-11}$ \\
-4 & 2 & Dense SOS & \texttt{optimal} & 90 & 6 & 68 & 0.052 & 0.000256 & 0.00401 & $2.48\times 10^{-10}$ \\
-4 & 2 & Entropic & \texttt{converged} & 28 & 0 & 0 & 0.056 & 0.00108 & --- & --- \\
-4 & 3 & Chain SOS (Put.) & \texttt{opt\_inacc} & 255 & 10 & 184 & 0.106 & 0.000828 & 0.00773 & $2.69\times 10^{-7}$ \\
-4 & 3 & Chain SOS (Schm.) & \texttt{opt\_inacc} & 261 & 10 & 190 & 0.121 & 0.000817 & 0.00849 & $7.31\times 10^{-7}$ \\
-4 & 3 & Dense SOS & \texttt{opt\_inacc} & 217 & 10 & 176 & 0.093 & 0.001 & 0.00628 & $1.07\times 10^{-8}$ \\
-4 & 3 & Entropic & \texttt{converged} & 141 & 0 & 0 & 0.153 & 0.00222 & --- & --- \\
-4 & 4 & Chain SOS (Put.) & \texttt{opt\_inacc} & 374 & 10 & 269 & 0.132 & 0.00127 & 0.00854 & $8.16\times 10^{-7}$ \\
-4 & 4 & Chain SOS (Schm.) & \texttt{opt\_inacc} & 383 & 10 & 278 & 0.149 & 0.00129 & 0.00988 & $2.19\times 10^{-7}$ \\
-4 & 4 & Dense SOS & \texttt{opt\_inacc} & 432 & 15 & 372 & 0.306 & 0.00949 & 0.00992 & $4.09\times 10^{-7}$ \\
-4 & 4 & Entropic & \texttt{converged} & 547 & 0 & 0 & 0.377 & 0.00449 & --- & --- \\
-4 & 6 & Chain SOS (Put.) & \texttt{opt\_inacc} & 612 & 10 & 439 & 0.198 & 0.00225 & 0.0119 & $1.67\times 10^{-7}$ \\
-4 & 6 & Chain SOS (Schm.) & \texttt{optimal} & 627 & 10 & 454 & 0.222 & 0.00225 & 0.0154 & $1.27\times 10^{-8}$ \\
-4 & 6 & Dense SOS & \texttt{opt\_inacc} & 1,276 & 28 & 1,178 & 0.925 & 0.0353 & 0.0223 & $9.17\times 10^{-8}$ \\
-4 & 6 & Entropic & \texttt{converged} & 2,157 & 0 & 0 & 1.445 & 0.0135 & --- & --- \\
-4 & 8 & Chain SOS (Put.) & \texttt{opt\_inacc} & 850 & 10 & 609 & 0.267 & 0.00326 & 0.0155 & $9.05\times 10^{-9}$ \\
-4 & 8 & Chain SOS (Schm.) & \texttt{opt\_inacc} & 871 & 10 & 630 & 0.364 & 0.00328 & 0.0218 & $2.95\times 10^{-8}$ \\
-4 & 8 & Dense SOS & \texttt{opt\_inacc} & 2,982 & 45 & 2,846 & 4.684 & 0.187 & 0.0466 & $8.26\times 10^{-7}$ \\
-4 & 8 & Entropic & \texttt{converged} & 5,146 & 0 & 0 & 2.731 & 0.0346 & --- & --- \\
-4 & 12 & Chain SOS (Put.) & \texttt{opt\_inacc} & 1,326 & 10 & 949 & 0.430 & 0.0052 & 0.0239 & $1.74\times 10^{-8}$ \\
-4 & 12 & Chain SOS (Schm.) & \texttt{opt\_inacc} & 1,359 & 10 & 982 & 0.629 & 0.00534 & 0.0308 & $4.22\times 10^{-6}$ \\
-4 & 12 & Dense SOS & \texttt{timeout\_120s} & 10,900 & 91 & 10,688 & 120.488 & --- & --- & --- \\
-4 & 12 & Entropic & \texttt{converged} & 16,989 & 0 & 0 & 10.527 & 0.122 & --- & --- \\
-4 & 16 & Chain SOS (Put.) & \texttt{opt\_inacc} & 1,802 & 10 & 1,289 & 0.632 & 0.00725 & 0.0306 & $3.49\times 10^{-8}$ \\
-4 & 16 & Chain SOS (Schm.) & \texttt{opt\_inacc} & 1,847 & 10 & 1,334 & 0.925 & 0.00736 & 0.041 & $2.22\times 10^{-7}$ \\
-4 & 16 & Dense SOS & \texttt{memory\_limit} & 28,986 & 153 & 28,698 & 45.403 & --- & --- & --- \\
-4 & 16 & Entropic & \texttt{converged} & 40,012 & 0 & 0 & 26.005 & 0.265 & --- & --- \\
-6 & 2 & Chain SOS (Put.) & \texttt{optimal} & 351 & 10 & 291 & 0.105 & 0.00157 & 0.00667 & $2.08\times 10^{-6}$ \\
-6 & 2 & Chain SOS (Schm.) & \texttt{optimal} & 369 & 10 & 309 & 0.117 & 0.00164 & 0.00786 & $2.63\times 10^{-6}$ \\
-6 & 2 & Dense SOS & \texttt{optimal} & 238 & 10 & 206 & 0.074 & 0.00108 & 0.00483 & $1.86\times 10^{-10}$ \\
-6 & 2 & Entropic & \texttt{converged} & 28 & 0 & 0 & 0.060 & 0.00116 & --- & --- \\
-6 & 3 & Chain SOS (Put.) & \texttt{optimal} & 788 & 20 & 666 & 0.455 & 0.0146 & 0.00997 & $3.55\times 10^{-6}$ \\
-6 & 3 & Chain SOS (Schm.) & \texttt{optimal} & 837 & 20 & 715 & 0.510 & 0.0159 & 0.0131 & $2.84\times 10^{-6}$ \\
-6 & 3 & Dense SOS & \texttt{optimal} & 878 & 20 & 812 & 0.526 & 0.019 & 0.0119 & $9.57\times 10^{-9}$ \\
-6 & 3 & Entropic & \texttt{converged} & 141 & 0 & 0 & 0.149 & 0.00216 & --- & --- \\
-6 & 4 & Chain SOS (Put.) & \texttt{opt\_inacc} & 1,225 & 20 & 1,041 & 1.186 & 0.018 & 0.0142 & $3.01\times 10^{-6}$ \\
-6 & 4 & Chain SOS (Schm.) & \texttt{optimal} & 1,305 & 20 & 1,121 & 0.927 & 0.021 & 0.0176 & $2.92\times 10^{-6}$ \\
-6 & 4 & Dense SOS & \texttt{optimal} & 2,508 & 35 & 2,408 & 3.057 & 0.105 & 0.0287 & $1.41\times 10^{-8}$ \\
-6 & 4 & Entropic & \texttt{converged} & 547 & 0 & 0 & 0.379 & 0.00451 & --- & --- \\
-6 & 6 & Chain SOS (Put.) & \texttt{opt\_inacc} & 2,099 & 20 & 1,791 & 1.244 & 0.0392 & 0.0244 & $9.03\times 10^{-7}$ \\
-6 & 6 & Chain SOS (Schm.) & \texttt{optimal} & 2,241 & 20 & 1,933 & 1.160 & 0.0332 & 0.0275 & $2.84\times 10^{-6}$ \\
-6 & 6 & Dense SOS & \texttt{timeout\_120s} & 13,060 & 84 & 12,892 & 120.413 & --- & --- & --- \\
-6 & 6 & Entropic & \texttt{converged} & 2,157 & 0 & 0 & 1.457 & 0.0136 & --- & --- \\
-6 & 8 & Chain SOS (Put.) & \texttt{optimal} & 2,973 & 20 & 2,541 & 1.618 & 0.0479 & 0.0307 & $1.30\times 10^{-6}$ \\
-6 & 8 & Chain SOS (Schm.) & \texttt{optimal} & 3,177 & 20 & 2,745 & 1.897 & 0.0536 & 0.0388 & $1.78\times 10^{-6}$ \\
-6 & 8 & Dense SOS & \texttt{memory\_limit} & 46,818 & 165 & 46,582 & 14.738 & --- & --- & --- \\
-6 & 8 & Entropic & \texttt{converged} & 5,146 & 0 & 0 & 2.706 & 0.0343 & --- & --- \\
-6 & 12 & Chain SOS (Put.) & \texttt{optimal} & 4,721 & 20 & 4,041 & 2.680 & 0.0825 & 0.047 & $1.38\times 10^{-6}$ \\
-6 & 12 & Chain SOS (Schm.) & \texttt{optimal} & 5,049 & 20 & 4,369 & 3.322 & 0.0917 & 0.0591 & $1.72\times 10^{-6}$ \\
-6 & 12 & Dense SOS & \texttt{memory\_limit} & 320,768 & 455 & 320,396 & 43.040 & --- & --- & --- \\
-6 & 12 & Entropic & \texttt{converged} & 16,989 & 0 & 0 & 10.633 & 0.124 & --- & --- \\
-6 & 16 & Chain SOS (Put.) & \texttt{optimal} & 6,469 & 20 & 5,541 & 3.930 & 0.119 & 0.0635 & $1.22\times 10^{-6}$ \\
-6 & 16 & Chain SOS (Schm.) & \texttt{optimal} & 6,921 & 20 & 5,993 & 5.056 & 0.133 & 0.0787 & $1.02\times 10^{-6}$ \\
-6 & 16 & Dense SOS & \texttt{timeout\_120s} & 1,355,270 & 969 & 1,354,762 & 120.230 & --- & --- & --- \\
-6 & 16 & Entropic & \texttt{converged} & 40,012 & 0 & 0 & 26.105 & 0.266 & --- & --- \\
+S & 2 & Chain-SOS (Put.) & $\le 10\%$ & Hit & 2 & 0.077 & 0.077 \\
+S & 2 & Chain-SOS (Put.) & $\le 5\%$ & Hit & 2 & 0.077 & 0.077 \\
+S & 2 & Chain-SOS (Schm.) & $\le 10\%$ & Hit & 2 & 0.081 & 0.081 \\
+S & 2 & Chain-SOS (Schm.) & $\le 5\%$ & Hit & 2 & 0.081 & 0.081 \\
+S & 2 & Chain-Bernstein LP & $\le 10\%$ & No hit ($r{\le}10$) & --- & --- & 0.633 \\
+S & 2 & Chain-Bernstein LP & $\le 5\%$ & No hit ($r{\le}10$) & --- & --- & 0.633 \\
+S & 4 & Chain-SOS (Put.) & $\le 10\%$ & No hit ($r{\le}10$) & --- & --- & 79.650 \\
+S & 4 & Chain-SOS (Put.) & $\le 5\%$ & No hit ($r{\le}10$) & --- & --- & 79.650 \\
+S & 4 & Chain-SOS (Schm.) & $\le 10\%$ & No hit ($r{\le}10$) & --- & --- & 63.968 \\
+S & 4 & Chain-SOS (Schm.) & $\le 5\%$ & No hit ($r{\le}10$) & --- & --- & 63.968 \\
+S & 4 & Chain-Bernstein LP & $\le 10\%$ & No hit ($r{\le}10$) & --- & --- & 11.280 \\
+S & 4 & Chain-Bernstein LP & $\le 5\%$ & No hit ($r{\le}10$) & --- & --- & 11.280 \\
+S & 8 & Chain-SOS (Put.) & $\le 10\%$ & No hit ($r{\le}10$) & --- & --- & 143.725 \\
+S & 8 & Chain-SOS (Put.) & $\le 5\%$ & No hit ($r{\le}10$) & --- & --- & 143.725 \\
+S & 8 & Chain-SOS (Schm.) & $\le 10\%$ & No hit ($r{\le}10$) & --- & --- & 146.436 \\
+S & 8 & Chain-SOS (Schm.) & $\le 5\%$ & No hit ($r{\le}10$) & --- & --- & 146.436 \\
+S & 8 & Chain-Bernstein LP & $\le 10\%$ & No hit ($r{\le}10$) & --- & --- & 76.723 \\
+S & 8 & Chain-Bernstein LP & $\le 5\%$ & No hit ($r{\le}10$) & --- & --- & 76.723 \\
+H1 & 2 & Chain-SOS (Put.) & $\le 10\%$ & Hit & 2 & 0.080 & 0.080 \\
+H1 & 2 & Chain-SOS (Put.) & $\le 5\%$ & Hit & 6 & 0.156 & 0.333 \\
+H1 & 2 & Chain-SOS (Schm.) & $\le 10\%$ & Hit & 2 & 0.085 & 0.085 \\
+H1 & 2 & Chain-SOS (Schm.) & $\le 5\%$ & Hit & 6 & 0.180 & 0.377 \\
+H1 & 2 & Chain-Bernstein LP & $\le 10\%$ & No hit ($r{\le}10$) & --- & --- & 0.605 \\
+H1 & 2 & Chain-Bernstein LP & $\le 5\%$ & No hit ($r{\le}10$) & --- & --- & 0.605 \\
+H1 & 4 & Chain-SOS (Put.) & $\le 10\%$ & Hit & 2 & 0.130 & 0.130 \\
+H1 & 4 & Chain-SOS (Put.) & $\le 5\%$ & Hit & 6 & 1.783 & 2.103 \\
+H1 & 4 & Chain-SOS (Schm.) & $\le 10\%$ & Hit & 2 & 0.132 & 0.132 \\
+H1 & 4 & Chain-SOS (Schm.) & $\le 5\%$ & Hit & 6 & 1.196 & 1.554 \\
+H1 & 4 & Chain-Bernstein LP & $\le 10\%$ & No hit ($r{\le}10$) & --- & --- & 8.740 \\
+H1 & 4 & Chain-Bernstein LP & $\le 5\%$ & No hit ($r{\le}10$) & --- & --- & 8.740 \\
+H1 & 8 & Chain-SOS (Put.) & $\le 10\%$ & Hit & 2 & 0.228 & 0.228 \\
+H1 & 8 & Chain-SOS (Put.) & $\le 5\%$ & Hit & 4 & 0.450 & 0.678 \\
+H1 & 8 & Chain-SOS (Schm.) & $\le 10\%$ & Hit & 2 & 0.224 & 0.224 \\
+H1 & 8 & Chain-SOS (Schm.) & $\le 5\%$ & Hit & 4 & 0.548 & 0.772 \\
+H1 & 8 & Chain-Bernstein LP & $\le 10\%$ & No hit ($r{\le}10$) & --- & --- & 68.663 \\
+H1 & 8 & Chain-Bernstein LP & $\le 5\%$ & No hit ($r{\le}10$) & --- & --- & 68.663 \\
 \bottomrule
 \end{tabular}
 \end{scriptsize}

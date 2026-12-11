@@ -6,246 +6,204 @@
 
 \begin{proof}[Proof of \Cref{prop:unbounded}]
 Suppose the empirical marginal first moments differ across some consecutive pair of dates $t_0, t_0 + 1 \in \{1,\dots,T\}$, i.e., $\hat{m}_{t_0, 1} \ne \hat{m}_{t_0 + 1, 1}$ (for continuous population marginals $\mu_1,\dots,\mu_T$, the event $\{\hat{m}_{1,1} \ne \hat{m}_{2,1}\}$ holds with probability $1$).
-Without loss of generality, let $t_0 = 1$ so $\Delta_m := \hat{m}_{1,1} - \hat{m}_{2,1} \ne 0$ (the identical construction shifts dates $t_0$ and $t_0+1$ in general, adding $c x_{t_0}$ to $\alpha_{t_0}$, subtracting $c x_{t_0+1}$ from $\alpha_{t_0+1}$, adding $c x_{t_0+1}$ to $V_{t_0+1}$, and adding $c$ to $h_{t_0}$).
+Without loss of generality, let $t_0 = 1$ so $\Delta_m := \hat{m}_{1,1} - \hat{m}_{2,1} \ne 0$ (the identical construction shifts dates $t_0$ and $t_0+1$ in general, adding $c x_{t_0}$ to $\alpha_{t_0}$, subtracting $c x_{t_0+1}$ from $\alpha_{t_0+1}$, adding $c x_{t_0+1}$ to $\Uval_{t_0+1}$, and adding $c$ to $h_{t_0}$).
 
-First observe that the feasible set $\Dcal_r$ of the degree-$r$ Chain-SOS SDP is nonempty for every $r \ge 2$: setting $\alpha_t \equiv 0$ ($t < T$), $\alpha_T \equiv 2$, $V_t \equiv 0$, and $h_t \equiv 0$ gives $R_t \equiv 0$ for $t < T$ and $R_{T,\pm}(x_T, s_T) = 2 - |s_T - K| \ge 0$ on $\Bcal_{T,\pm}$ (explicitly, on $\Bcal_{T,+}$, $2 - (s_T - K) = (1 + K) + (1 - s_T) \in \PutCone{2}(\Bcal_{T,+})$ by \eqref{eq:appB_linear_to_putinar}, and identically on $\Bcal_{T,-}$).
+First observe that the feasible set $\Dcal_r$ of the degree-$r$ Chain-SOS SDP is nonempty for every $r \ge 2$: setting $\alpha_t \equiv 0$ ($t < T$), $\alpha_T \equiv M_\phi := \max_{s \in [-1,1]} \phi(s) + 1$ (e.g.\ $\alpha_T \equiv 2$ for the straddle $|s_T - \strike|$), $\Uval_t \equiv 0$, and $h_t \equiv 0$ gives $R_t \equiv 0$ for $t < T$ and strictly positive affine terminal residuals $R_{T,m} = M_\phi - \phi_m(s_T) \in \PutCone{2}(\Bcal_{T,m})$ by \eqref{eq:appB_linear_to_putinar}.
 
-Now let $(\alpha, h, V) \in \Dcal_r$ be any feasible Chain-SOS dual strategy, and for arbitrary $c \in \R$ define the perturbed tuple $(\alpha^{(c)}, h^{(c)}, V^{(c)})$ by
+Now let $(\alpha, h, \Uval) \in \Dcal_r$ be any feasible Chain-SOS dual strategy, and for arbitrary $c \in \R$ define $(\alpha^{(c)}, h^{(c)}, \Uval^{(c)})$ by
 \begin{align*}
 \alpha_1^{(c)}(x_1) &:= \alpha_1(x_1) + c x_1, &
 \alpha_2^{(c)}(x_2) &:= \alpha_2(x_2) - c x_2, \\
-V_2^{(c)}(x_2, s_2) &:= V_2(x_2, s_2) + c x_2, &
+\Uval_2^{(c)}(x_2, s_2) &:= \Uval_2(x_2, s_2) + c x_2, &
 h_1^{(c)}(x_1) &:= h_1(x_1) + c,
 \end{align*}
-with all other fields ($\alpha_t$ for $t \ge 3$, $V_t$ for $t \ge 3$, and $h_t$ for $t \ge 2$) unchanged.
-Because $r \ge 2$, the linear term $c x_t = c T_1(x_t)$ belongs to $\Poly_r$, and the constant $c$ belongs to $\Poly_{r-1}$; moreover, the constant gauge $\alpha_{t,0} = 0$ ($t < T$) is preserved.
-We verify that every local residual polynomial is \emph{identically unchanged}:
+with all other fields ($\alpha_t, \Uval_t$ for $t \ge 3$ and $h_t$ for $t \ge 2$) unchanged.
+Because $r \ge 2$, $c x_t = c T_1(x_t) \in \Poly_r$ and $c \in \Poly_{r-1}$; moreover, the constant gauge $\alpha_{t,0} = 0$ ($t < T$) is preserved.
+Every local residual polynomial is \emph{identically unchanged}:
 \begin{itemize}
     \item At $t = 1$:
-    \begin{align*}
-    R_1^{(c)}(x_1, x_2)
-    &= \bigl(\alpha_1(x_1) + c x_1\bigr) + \bigl(h_1(x_1) + c\bigr)(x_2 - x_1) - \Bigl(V_2\!\bigl(x_2, \tfrac{x_1+x_2}{2}\bigr) + c x_2\Bigr) \\
-    &= R_1(x_1, x_2) + c x_1 + c x_2 - c x_1 - c x_2 = R_1(x_1, x_2).
-    \end{align*}
-    \item At $t = 2$ (whether $t = 2$ is an interior block for $T \ge 3$ or the terminal split pair for $T = 2$): $\alpha_2$ and $V_2$ enter $R_2$ (or $R_{2,\pm}$) solely through their sum
     \[
-    \alpha_2^{(c)}(x_2) + V_2^{(c)}(x_2, s_2)
-    = \bigl(\alpha_2(x_2) - c x_2\bigr) + \bigl(V_2(x_2, s_2) + c x_2\bigr)
-    = \alpha_2(x_2) + V_2(x_2, s_2),
+    R_1^{(c)}(x_1, x_2)
+    = \bigl(\alpha_1(x_1) + c x_1\bigr) + \bigl(h_1(x_1) + c\bigr)(x_2 - x_1) - \Bigl(\Uval_2\!\bigl(x_2, \tfrac{x_1+x_2}{2}\bigr) + c x_2\Bigr)
+    = R_1(x_1, x_2).
     \]
-    so $R_2^{(c)} \equiv R_2$ (respectively $R_{2,\pm}^{(c)} \equiv R_{2,\pm}$).
-    \item At every $t \ge 3$, no field changes, so $R_t^{(c)} \equiv R_t$ and $R_{T,\pm}^{(c)} \equiv R_{T,\pm}$.
+    \item At $t = 2$ (whether interior or terminal): $\alpha_2$ and $\Uval_2$ enter $R_2$ (or $R_{2,m}$) solely through $\alpha_2^{(c)}(x_2) + \Uval_2^{(c)}(x_2, s_2) = \alpha_2(x_2) + \Uval_2(x_2, s_2)$, so $R_2^{(c)} \equiv R_2$.
+    \item At every $t \ge 3$, no field changes.
 \end{itemize}
-Consequently, $(\alpha^{(c)}, h^{(c)}, V^{(c)}) \in \Dcal_r$ with the \emph{exact same} SOS Gram matrices $\{Q_{b,J}\}$ for every $c \in \R$.
-Meanwhile, the unregularized empirical objective evaluates to
+Consequently, $(\alpha^{(c)}, h^{(c)}, \Uval^{(c)}) \in \Dcal_r$ with the \emph{exact same} SOS Gram matrices $\{Q_{b,J}\}$ for all $c \in \R$, while the unregularized empirical objective evaluates to
 \[
 \sum_{t=1}^T \int_{-1}^1 \alpha_t^{(c)}\,d\hat{\mu}_t
 = \sum_{t=1}^T \int_{-1}^1 \alpha_t\,d\hat{\mu}_t + c\bigl(\hat{m}_{1,1} - \hat{m}_{2,1}\bigr).
 \]
 Choosing $c = -\lambda \operatorname{sgn}(\hat{m}_{1,1} - \hat{m}_{2,1})$ and sending $\lambda \to +\infty$ drives the empirical objective linearly to $-\infty$ with exact recession slope $-|\hat{m}_{1,1} - \hat{m}_{2,1}| < 0$.
+
+\emph{Remark on linear gauge fixing and higher-order empirical violations.}
+Fixing the linear coefficients $\alpha_{t,1} = 0$ for $t < T$ is a lossless gauge transformation \emph{only} when the marginals share a common mean ($m_{1,1} = \cdots = m_{T,1}$, as holds in exact convex order). Under finite-sample empirical marginals with $\hat{m}_{t,1} \ne \hat{m}_{t+1,1}$, the recession ray above reflects genuine finite-sample martingale arbitrage rather than a redundant gauge degree of freedom; moreover, merely equalizing empirical first moments (our Common-Mean Plug-in baseline in \Cref{sec:experiments}) does not repair higher-order convex-order violations, leaving unregularized empirical duals either unbounded or severely undercovering.
 \end{proof}
 
 \subsection{Proof of \Cref{thm:stats} (Degree-Decoupled Finite-Sample Certified Excess Risk)}
 \label{app:proof_thm3}
 
 \begin{proof}[Proof of \Cref{thm:stats}]
-At each date $t \in \{1,\dots,T\}$, we observe $n$ i.i.d.\ samples $\{X_t^{(i)}\}_{i=1}^n \sim \mu_t$ supported in $[-1,1]$, independent across dates. Denote the empirical marginal by $\hat{\mu}_t := \frac{1}{n}\sum_{i=1}^n \delta_{X_t^{(i)}}$ and its Chebyshev moments by $\hat{m}_{t,k} := \frac{1}{n}\sum_{i=1}^n T_k(X_t^{(i)})$, with population counterparts $m_{t,k} := \int_{-1}^1 T_k(x)\,d\mu_t(x)$ (note $\hat{m}_{t,0} = m_{t,0} = 1$).
-Let $\eta_{\mathrm{sol}} \ge 0$ denote the optimization suboptimality of the numerical SDP iterate relative to the exact conic infimum (with $\eta_{\mathrm{sol}} = 0$ at an exact optimum).
+At each date $t \in \{1,\dots,T\}$, we observe $n$ i.i.d.\ samples $\{X_t^{(i)}\}_{i=1}^n \sim \mu_t$ supported in $[-1,1]$, independent across dates. Denote the empirical marginal by $\hat{\mu}_t := \frac{1}{n}\sum_{i=1}^n \delta_{X_t^{(i)}}$ and its Chebyshev moments by $\hat{m}_{t,k} := \frac{1}{n}\sum_{i=1}^n T_k(X_t^{(i)})$, with population counterparts $m_{t,k} := \int_{-1}^1 T_k(x)\,d\mu_t(x)$ ($\hat{m}_{t,0} = m_{t,0} = 1$).
+Let $\eta_{\mathrm{sol}} \ge 0$ denote the uncertified optimization suboptimality of the numerical SDP iterate relative to the exact conic infimum ($\eta_{\mathrm{sol}} = 0$ at an exact optimum).
 We prove each of the three robust modes in turn.
 
-\paragraph{Part (a): \cheblone\ estimator.}
+\paragraph{Part (a): \MCheb\ estimator.}
 Set $\eps_{n,\delta}^{\mathrm{cheb}} := \sqrt{\frac{2 \log(2 T r / \delta)}{n}}$.
-For any fixed pair $(t, k) \in \{1,\dots,T\} \times \{1,\dots,r\}$, the random variables $T_k(X_t^{(1)}),\dots,T_k(X_t^{(n)})$ are i.i.d.\ with mean $m_{t,k}$ and take values in $[-1, 1]$ (an interval of length $b - a = 2$).
-By Hoeffding's inequality \cite{hoeffding1963probability},
-\[
-\P\!\left(|\hat{m}_{t,k} - m_{t,k}| > \eps_{n,\delta}^{\mathrm{cheb}}\right)
-\le 2 \exp\!\left(-\frac{2 n (\eps_{n,\delta}^{\mathrm{cheb}})^2}{(1 - (-1))^2}\right)
-= 2 \exp\!\left(-\frac{n (\eps_{n,\delta}^{\mathrm{cheb}})^2}{2}\right)
-= \frac{\delta}{T r}.
-\]
-Applying a union bound over all $T r$ nonconstant Chebyshev moments shows that the uniform moment event
+For any fixed $(t, k) \in \{1,\dots,T\} \times \{1,\dots,r\}$, the variables $T_k(X_t^{(1)}),\dots,T_k(X_t^{(n)})$ are i.i.d.\ with mean $m_{t,k}$ and range $[-1, 1]$ (width $2$).
+By Hoeffding's inequality \cite{hoeffding1963probability} and a union bound over all $T r$ nonconstant Chebyshev moments, the event
 \[
 \mathcal{E}_{\mathrm{cheb}} := \left\{ \max_{1 \le t \le T}\max_{1 \le k \le r} |\hat{m}_{t,k} - m_{t,k}| \le \eps_{n,\delta}^{\mathrm{cheb}} \right\}
 \]
 satisfies $\P(\mathcal{E}_{\mathrm{cheb}}) \ge 1 - \delta$.
-
-Condition on $\mathcal{E}_{\mathrm{cheb}}$. For \emph{any} polynomial tuple $(\alpha, h, V)$ with $\alpha_t(x) = \sum_{k=0}^r \alpha_{t,k} T_k(x)$, Hölder's inequality ($\ell_1$--$\ell_\infty$) gives
+Condition on $\mathcal{E}_{\mathrm{cheb}}$. For every polynomial tuple $(\alpha, h, \Uval)$ with $\alpha_t(x) = \sum_{k=0}^r \alpha_{t,k} T_k(x)$, H\"older's inequality ($\ell_1$--$\ell_\infty$) yields
 \begin{equation}
 \label{eq:appD_holder}
 \left|\sum_{t=1}^T \int \alpha_t\,d\mu_t - \sum_{t=1}^T \int \alpha_t\,d\hat{\mu}_t\right|
 = \left|\sum_{t=1}^T \sum_{k=1}^r \alpha_{t,k}(m_{t,k} - \hat{m}_{t,k})\right|
 \le \eps_{n,\delta}^{\mathrm{cheb}} \sum_{t=1}^T \alphanorm{t}.
 \end{equation}
-\emph{Dual well-posedness and boundedness below:} For every feasible $(\alpha, h, V) \in \Dcal_r$, \eqref{eq:appD_holder} and \Cref{prop:chain_duality}(i) imply
-\[
-\sum_{t=1}^T \int \alpha_t\,d\hat{\mu}_t + \eps_{n,\delta}^{\mathrm{cheb}} \sum_{t=1}^T \alphanorm{t}
-\ge \sum_{t=1}^T \int \alpha_t\,d\mu_t \ge \Vstar(\mu) > -\infty,
-\]
-so the penalized empirical SDP is globally bounded below on $\Dcal_r$ on $\mathcal{E}_{\mathrm{cheb}}$ (in particular, along the linear recession ray of \Cref{prop:unbounded}, $|\hat{m}_{1,1} - \hat{m}_{2,1}| \le |\hat{m}_{1,1} - m_{1,1}| + |m_{2,1} - \hat{m}_{2,1}| \le 2\eps_{n,\delta}^{\mathrm{cheb}}$ since $m_{1,1} = m_{2,1}$, whereas $\sum_t \alphanorm{t}$ increases at rate $2|c|$, ensuring a nonnegative recession slope $\ge (2\eps_{n,\delta}^{\mathrm{cheb}} - |\hat{m}_{1,1} - \hat{m}_{2,1}|)|c| \ge 0$).
+\emph{Dual boundedness and control of mean mismatch:}
+For every $(\alpha, h, \Uval) \in \Dcal_r$, \eqref{eq:appD_holder} and \Cref{prop:chain_duality}(i) give $\sum_{t=1}^T \int \alpha_t\,d\hat{\mu}_t + \eps_{n,\delta}^{\mathrm{cheb}} \sum_{t=1}^T \alphanorm{t} \ge \sum_{t=1}^T \int \alpha_t\,d\mu_t \ge \Vstar(\mu) > -\infty$.
+In particular, on $\mathcal{E}_{\mathrm{cheb}}$, the penalty controls the mean-mismatch recession direction of \Cref{prop:unbounded}: since $m_{1,1} = m_{2,1}$, we have $|\hat{m}_{1,1} - \hat{m}_{2,1}| \le 2\eps_{n,\delta}^{\mathrm{cheb}}$, while $\sum_t \alphanorm{t}$ grows at rate $2|c|$, ensuring a nonnegative recession slope $\ge (2\eps_{n,\delta}^{\mathrm{cheb}} - |\hat{m}_{1,1} - \hat{m}_{2,1}|)|c| \ge 0$.
 
-\emph{Certified validity (lower bound):} Let $(\hat{\alpha}, \hat{h}, \hat{V})$ be the post-hoc repaired strategy returned by \texttt{certifier.certify}. By \Cref{prop:chain_duality}(ii), $(\hat{\alpha}, \hat{h}, \hat{V})$ is pathwise feasible on $[-1,1]^T$. Applying \Cref{prop:chain_duality}(i) and \eqref{eq:appD_holder} gives
+\emph{Certified validity:} Let $(\hat{\alpha}, \hat{h}, \hat{\Uval})$ be the strictly verified, post-hoc repaired strategy (\Cref{prop:chain_duality}(ii)). Pathwise feasibility, \Cref{prop:chain_duality}(i), and \eqref{eq:appD_holder} yield
 \[
 \Vstar(\mu)
 \le \sum_{t=1}^T \int \hat{\alpha}_t\,d\mu_t
 \le \sum_{t=1}^T \int \hat{\alpha}_t\,d\hat{\mu}_t + \eps_{n,\delta}^{\mathrm{cheb}} \sum_{t=1}^T \hatalphanorm{t}
 \le \Vhat_{r,n}^{\mathrm{cert}},
 \]
-where the final inequality accounts for exact rational evaluation and upward decimal rounding.
+where the final inequality accounts for exact rational evaluation and outward 55-digit rounding of $\eps_{n,\delta}^{\mathrm{cheb}}$.
 
-\emph{Degree-decoupled excess risk (upper bound):} Crucially, post-hoc repair modifies \emph{only} the constant terms $\alpha_{t,0}$, leaving every nonconstant coefficient $\alpha_{t,k}$ ($k \ge 1$) and hence $\sum_t \hatalphanorm{t}$ unchanged.
-Therefore, denoting by $(\alpha^{\mathrm{raw}}, h^{\mathrm{raw}}, V^{\mathrm{raw}})$ the pre-repair SDP output with objective $\Vhat_{\mathrm{raw}} = \sum_t \int \alpha_t^{\mathrm{raw}}\,d\hat{\mu}_t + \eps_{n,\delta}^{\mathrm{cheb}}\sum_t \|\alpha_{t,1:r}^{\mathrm{raw}}\|_1$, we have (ignoring negligible 55-digit rounding)
+\emph{Degree-decoupled excess risk:} Because post-hoc repair shifts only constant terms $\alpha_{t,0}$, the nonconstant $\ell_1$ norms $\hatalphanorm{t}$ are unchanged. Denoting the pre-repair SDP objective by $\Vhat_{\mathrm{raw}}$ (and absorbing negligible outward decimal rounding into $\Drep$),
 \begin{align*}
 \Vhat_{r,n}^{\mathrm{cert}}
 &= \Vhat_{\mathrm{raw}} + \Drep
-\le \inf_{(\alpha, h, V) \in \Dcal_r} \left\{ \sum_{t=1}^T \int \alpha_t\,d\hat{\mu}_t + \eps_{n,\delta}^{\mathrm{cheb}} \sum_{t=1}^T \alphanorm{t} \right\} + \Drep + \eta_{\mathrm{sol}} \\
-&\le \inf_{(\alpha, h, V) \in \Dcal_r} \left\{ \sum_{t=1}^T \int \alpha_t\,d\mu_t + 2 \eps_{n,\delta}^{\mathrm{cheb}} \sum_{t=1}^T \alphanorm{t} \right\} + \Drep + \eta_{\mathrm{sol}},
+\le \inf_{(\alpha, h, \Uval) \in \Dcal_r} \left\{ \sum_{t=1}^T \int \alpha_t\,d\hat{\mu}_t + \eps_{n,\delta}^{\mathrm{cheb}} \sum_{t=1}^T \alphanorm{t} \right\} + \Drep + \eta_{\mathrm{sol}} \\
+&\le \inf_{(\alpha, h, \Uval) \in \Dcal_r} \left\{ \sum_{t=1}^T \int \alpha_t\,d\mu_t + 2 \eps_{n,\delta}^{\mathrm{cheb}} \sum_{t=1}^T \alphanorm{t} \right\} + \Drep + \eta_{\mathrm{sol}}.
 \end{align*}
-where the last step applies \eqref{eq:appD_holder} to every comparator $(\alpha, h, V) \in \Dcal_r$.
-Notice that $r$ enters the statistical penalty exclusively through $\sqrt{\log(2Tr/\delta)}$, while the complexity multiplier is the intrinsic static $\ell_1$ norm $\sum_t \alphanorm{t}$ rather than $r$ or the $O(r^6)$ Gram dimension.
 
-\paragraph{Part (b): \lipwone\ estimator.}
-Set $\eps_{n,\delta}^{\mathrm{W1}} := 2\sqrt{\frac{\log(2T/\delta)}{2n}} = \sqrt{\frac{2\log(2T/\delta)}{n}}$.
-Let $F_t$ and $\hat{F}_t$ denote the population and empirical CDFs of $\mu_t$ and $\hat{\mu}_t$ on $[-1, 1]$.
-By the Dvoretzky--Kiefer--Wolfowitz inequality with Massart's sharp constant \cite{massart1990tight}, for each $t \in \{1,\dots,T\}$,
-\[
-\P\!\left(\|\hat{F}_t - F_t\|_\infty > \sqrt{\frac{\log(2T/\delta)}{2n}}\right) \le 2 \exp\!\left(-2n \cdot \frac{\log(2T/\delta)}{2n}\right) = \frac{\delta}{T}.
-\]
-By a union bound over $t = 1,\dots,T$ and the one-dimensional Wasserstein-1 representation on $[-1,1]$ (diameter $2$),
-\[
-W_1(\hat{\mu}_t, \mu_t) = \int_{-1}^1 |\hat{F}_t(u) - F_t(u)|\,du \le 2 \|\hat{F}_t - F_t\|_\infty \le \eps_{n,\delta}^{\mathrm{W1}} \qquad \forall t \in \{1,\dots,T\}
-\]
-simultaneously on an event $\mathcal{E}_{\mathrm{W1}}$ with $\P(\mathcal{E}_{\mathrm{W1}}) \ge 1 - \delta$.
-For any feasible $(\alpha, h, V, L) \in \Dcal_r^{\mathrm{Lip}}$, the univariate SOS derivative constraints $L_t \pm \alpha'_t(x) \in \Sigma_{\dcert}([-1,1])$ imply $\|\alpha'_t\|_\infty \le L_t$ on $[-1,1]$ (and post-hoc repair adds $\Delta_{L,t} \ge 0$ to $L_t$ so $\hat{L}_t \ge \|\hat{\alpha}'_t\|_\infty$ rigorously).
-By Kantorovich--Rubinstein duality \cite{villani2009optimal}, on $\mathcal{E}_{\mathrm{W1}}$ every feasible tuple satisfies
-\[
-\left|\sum_{t=1}^T \int \alpha_t\,d\mu_t - \sum_{t=1}^T \int \alpha_t\,d\hat{\mu}_t\right|
-\le \sum_{t=1}^T \|\alpha'_t\|_\infty W_1(\hat{\mu}_t, \mu_t)
-\le \eps_{n,\delta}^{\mathrm{W1}} \sum_{t=1}^T L_t.
-\]
-Repeating the identical validity and excess-risk algebra as in Part (a) (with total repair $\Drep^{\mathrm{tot}} := \Drep + \eps_{n,\delta}^{\mathrm{W1}} \sum_{t=1}^T \Delta_{L,t}$) yields, on $\mathcal{E}_{\mathrm{W1}}$,
+\paragraph{Part (b): \MLip\ estimator.}
+Set $\eps_{n,\delta}^{\mathrm{W1}} := \sqrt{\frac{2\log(2T/\delta)}{n}}$.
+By the Dvoretzky--Kiefer--Wolfowitz inequality with Massart's sharp constant \cite{massart1990tight} and a union bound over $t = 1,\dots,T$, the event $\mathcal{E}_{\mathrm{W1}} := \{\max_{1 \le t \le T} W_1(\hat{\mu}_t, \mu_t) \le \eps_{n,\delta}^{\mathrm{W1}}\}$ satisfies $\P(\mathcal{E}_{\mathrm{W1}}) \ge 1 - \delta$ (using $W_1(\hat{\mu}_t, \mu_t) = \int_{-1}^1 |\hat{F}_t - F_t|\,du \le 2\|\hat{F}_t - F_t\|_\infty$).
+For any feasible $(\alpha, h, \Uval, L) \in \Dcal_r^{\mathrm{Lip}}$, the univariate SOS derivative constraints $L_t \pm \alpha'_t(x) \in \PutCone{\dcert}([-1,1])$ ensure $\|\alpha'_t\|_\infty \le L_t$ (with post-hoc repair adding $\Delta_{L,t} \ge 0$ so $\hat{L}_t \ge \|\hat{\alpha}'_t\|_\infty$ rigorously).
+Kantorovich--Rubinstein duality \cite{villani2009optimal} gives $|\sum_t \int \alpha_t\,d(\mu_t - \hat{\mu}_t)| \le \eps_{n,\delta}^{\mathrm{W1}} \sum_{t=1}^T L_t$ on $\mathcal{E}_{\mathrm{W1}}$.
+Repeating the validity and excess-risk steps with $\Drep^{\mathrm{tot}} := \Drep + \eps_{n,\delta}^{\mathrm{W1}} \sum_{t=1}^T \Delta_{L,t}$ proves that on $\mathcal{E}_{\mathrm{W1}}$,
 \[
 \Vstar(\mu) \le \Vhat_{r,n}^{\mathrm{W1,cert}}
-\le \inf_{(\alpha, h, V, L) \in \Dcal_r^{\mathrm{Lip}}} \left\{ \sum_{t=1}^T \int \alpha_t\,d\mu_t + 2\eps_{n,\delta}^{\mathrm{W1}} \sum_{t=1}^T L_t \right\} + \Drep^{\mathrm{tot}} + \eta_{\mathrm{sol}}.
+\le \inf_{(\alpha, h, \Uval, L) \in \Dcal_r^{\mathrm{Lip}}} \left\{ \sum_{t=1}^T \int \alpha_t\,d\mu_t + 2\eps_{n,\delta}^{\mathrm{W1}} \sum_{t=1}^T L_t \right\} + \Drep^{\mathrm{tot}} + \eta_{\mathrm{sol}}.
 \]
 
-\paragraph{Part (c): \sampsplit\ estimator.}
-Partition the $n$ i.i.d.\ draws at each date into non-overlapping training and evaluation halves $\mathcal{S}_{\mathrm{train}}$ ($\ntrain = \lfloor n/2 \rfloor$) and $\mathcal{S}_{\mathrm{eval}}$ ($\neval = n - \ntrain$).
-Using $\mathcal{S}_{\mathrm{train}}$ alone, the algorithm solves the \cheblone\ Chain-SOS SDP with radius $\eps_{\ntrain,\delta}^{\mathrm{cheb}}$ (requiring no convex-order projection) and passes the resulting candidate through the independent pathwise verifier to produce a globally feasible super-hedging strategy $(\hat{\alpha}, \hat{h}, \hat{V})$ that is $\sigma(\mathcal{S}_{\mathrm{train}})$-measurable.
-
-Condition on $\mathcal{S}_{\mathrm{train}}$. Then $(\hat{\alpha}, \hat{h}, \hat{V})$ is a single deterministic feasible policy.
-Write $\tilde{\alpha}_t(x) := \hat{\alpha}_t(x) - \hat{\alpha}_{t,0} = \sum_{k=1}^r \hat{\alpha}_{t,k} T_k(x)$.
-Since $|T_k(x)| \le 1$ on $[-1,1]$, for every $x \in [-1,1]$ we have $\tilde{\alpha}_t(x) \in \bigl[-\hatalphanorm{t},\; +\hatalphanorm{t}\bigr]$, an interval of width $w_t := 2\hatalphanorm{t}$.
-Define the $T \neval$ random variables
+\paragraph{Part (c): \MSplit\ estimator.}
+Split the $n$ i.i.d.\ draws at each date into non-overlapping training and holdout halves $\mathcal{S}_{\mathrm{train}}$ ($\ntrain = \lfloor n/2 \rfloor$) and $\mathcal{S}_{\mathrm{eval}}$ ($\neval = n - \ntrain$).
+Using $\mathcal{S}_{\mathrm{train}}$ alone, fit a Chebyshev-$\ell_1$ Chain-SOS policy with radius $\eps_{\ntrain,\delta}^{\mathrm{cheb}}$ and pass it through the strict pathwise verifier to obtain a globally feasible, $\sigma(\mathcal{S}_{\mathrm{train}})$-measurable policy $(\hat{\alpha}, \hat{h}, \hat{\Uval})$.
+Conditioned on $\mathcal{S}_{\mathrm{train}}$, $\tilde{\alpha}_t(x) := \hat{\alpha}_t(x) - \hat{\alpha}_{t,0}$ has range width at most $w_t := 2\hatalphanorm{t}$ on $[-1,1]$, and the $T\neval$ variables $Z_{t,i} := \neval^{-1}\tilde{\alpha}_t(X_t^{(i,\mathrm{eval})})$ are mutually independent across both $t$ and $i$.
+Applying the one-sided Hoeffding inequality conditionally on $\mathcal{S}_{\mathrm{train}}$ with
 \[
-Z_{t,i} := \frac{1}{\neval}\tilde{\alpha}_t\!\left(X_t^{(i,\mathrm{eval})}\right), \qquad t \in \{1,\dots,T\},\; i \in \{1,\dots,\neval\}.
+\tau_{\mathrm{split}} := \sqrt{\frac{\log(1/\delta)}{2\neval} \sum_{t=1}^T \bigl(2\hatalphanorm{t}\bigr)^2}
 \]
-Under the independent marginal sampling model, conditioned on $\mathcal{S}_{\mathrm{train}}$, all $T \neval$ variables $\{Z_{t,i}\}$ are mutually independent and each $Z_{t,i}$ takes values in an interval of length $w_t / \neval$.
-Their sum equals $\sum_{t=1}^T \int \tilde{\alpha}_t\,d\hat{\mu}_t^{\mathrm{eval}}$ with conditional expectation $\sum_{t=1}^T \int \tilde{\alpha}_t\,d\mu_t$.
-Applying the one-sided Hoeffding inequality \cite{hoeffding1963probability} conditionally on $\mathcal{S}_{\mathrm{train}}$ gives, for any $\tau > 0$,
-\begin{align*}
-\P\!\left(\sum_{t=1}^T \int \hat{\alpha}_t\,d\mu_t - \sum_{t=1}^T \int \hat{\alpha}_t\,d\hat{\mu}_t^{\mathrm{eval}} > \tau \;\middle|\; \mathcal{S}_{\mathrm{train}}\right)
-&\le \exp\!\left(-\frac{2 \tau^2}{\sum_{t=1}^T \neval (w_t / \neval)^2}\right) \\
-&= \exp\!\left(-\frac{2 \neval \tau^2}{\sum_{t=1}^T \bigl(2\hatalphanorm{t}\bigr)^2}\right).
-\end{align*}
-Setting $\tau_{\mathrm{split}} := \sqrt{\frac{\log(1/\delta)}{2\neval} \sum_{t=1}^T \bigl(2\hatalphanorm{t}\bigr)^2}$ makes the right-hand side equal to $\delta$.
-Taking expectation over $\mathcal{S}_{\mathrm{train}}$ (tower property) and applying \Cref{prop:chain_duality}(i) to the repaired feasible policy $(\hat{\alpha}, \hat{h}, \hat{V})$ yields the exact $1-\delta$ validity guarantee:
+and taking expectation over $\mathcal{S}_{\mathrm{train}}$ yields the exact $1-\delta$ validity guarantee:
 \[
-\P\!\left(\Vstar(\mu) \le \sum_{t=1}^T \int \hat{\alpha}_t\,d\hat{\mu}_t^{\mathrm{eval}} + \tau_{\mathrm{split}} \le \Vhat_{r,n}^{\mathrm{split,cert}}\right) \ge 1 - \delta.
+\P\!\left(\Vstar(\mu) \le \sum_{t=1}^T \int \hat{\alpha}_t\,d\mu_t \le \sum_{t=1}^T \int \hat{\alpha}_t\,d\hat{\mu}_t^{\mathrm{eval}} + \tau_{\mathrm{split}} \le \Vhat_{r,n}^{\mathrm{split,cert}}\right) \ge 1 - \delta.
 \]
-Moreover, to bound the upper excess risk of $\Vhat_{r,n}^{\mathrm{split,cert}}$: applying the opposite one-sided Hoeffding tail on $\mathcal{S}_{\mathrm{eval}}$ (probability $\ge 1-\delta$) yields $\sum_t \int \hat{\alpha}_t\,d\hat{\mu}_t^{\mathrm{eval}} \le \sum_t \int \hat{\alpha}_t\,d\mu_t + \tau_{\mathrm{split}}$, while on the training-half concentration event $\mathcal{E}_{\mathrm{cheb}}^{\mathrm{train}}$ (probability $\ge 1-\delta$),
+\emph{Conditional holdout vs.\ end-to-end excess risk:}
+Conditioned on $\mathcal{S}_{\mathrm{train}}$, the opposite one-sided Hoeffding tail holds on an event $\mathcal{E}_{\mathrm{eval}}^+$ of probability $\ge 1-\delta$, giving $\Vhat_{r,n}^{\mathrm{split,cert}} - \sum_{t=1}^T \int \hat{\alpha}_t\,d\mu_t \le 2\tau_{\mathrm{split}}$ (eliminating the $\sqrt{\log(2Tr/\delta)}$ union bound and aggregating across independent dates in $\ell_2$ rather than $\ell_1$).
+To obtain an \emph{end-to-end} upper bound relative to the comparator class $\Dcal_r$, intersect $\mathcal{E}_{\mathrm{eval}}^+$ with the training concentration event $\mathcal{E}_{\mathrm{cheb}}^{\mathrm{train}}$ (probability $\ge 1-\delta$); by a union bound (probability $\ge 1 - 2\delta$, or $\ge 1-\delta$ when allocating confidence $\delta/2$ to each half),
 \begin{align*}
-\sum_{t=1}^T \int \hat{\alpha}_t\,d\mu_t
-&\le \sum_{t=1}^T \int \hat{\alpha}_t\,d\hat{\mu}_t^{\mathrm{train}} + \eps_{\ntrain,\delta}^{\mathrm{cheb}} \sum_{t=1}^T \hatalphanorm{t} \\
-&\le \inf_{(\alpha,h,V)\in\Dcal_r} \left\{\sum_{t=1}^T \int \alpha_t\,d\mu_t + 2\eps_{\ntrain,\delta}^{\mathrm{cheb}} \sum_{t=1}^T \alphanorm{t}\right\} + \Drep + \eta_{\mathrm{sol}}.
+\Vhat_{r,n}^{\mathrm{split,cert}}
+&\le \sum_{t=1}^T \int \hat{\alpha}_t\,d\mu_t + 2\tau_{\mathrm{split}} \\
+&\le \inf_{(\alpha,h,\Uval)\in\Dcal_r} \left\{\sum_{t=1}^T \int \alpha_t\,d\mu_t + 2\eps_{\ntrain,\delta}^{\mathrm{cheb}} \sum_{t=1}^T \alphanorm{t}\right\} + 2\tau_{\mathrm{split}} + \Drep + \eta_{\mathrm{sol}}.
 \end{align*}
-Thus, with probability at least $1 - 2\delta$, the certified price $\Vhat_{r,n}^{\mathrm{split,cert}}$ exceeds the population value of the fitted policy $\sum_t \int \hat{\alpha}_t\,d\mu_t$ by at most $2\tau_{\mathrm{split}}$, which eliminates the $\sqrt{\log(2Tr/\delta)}$ union-bound factor and aggregates across independent dates in $\ell_2$ rather than $\ell_1$ (saving up to a factor of $\sqrt{T}$).
-
-\emph{Remark on jointly sampled trajectories:} If instead of independent marginal samples one observes $n$ i.i.d.\ joint trajectories $\{(X_1^{(i)},\dots,X_T^{(i)})\}_{i=1}^n$ (dependent across dates), then $Z_i := \frac{1}{\neval}\sum_{t=1}^T \tilde{\alpha}_t(X_t^{(i,\mathrm{eval})})$ are $\neval$ independent variables each of range $2\sum_{t=1}^T \hatalphanorm{t}$, so the identical proof remains valid upon replacing the $\ell_2$ cross-period sum $\sqrt{\sum_t (2\hatalphanorm{t})^2}$ in $\tau_{\mathrm{split}}$ with the $\ell_1$ path range $2\sum_t \hatalphanorm{t}$.
+(If trajectories are sampled jointly across dates rather than independently per marginal, replacing the $\ell_2$ cross-period term $\sqrt{\sum_t (2\hatalphanorm{t})^2}$ in $\tau_{\mathrm{split}}$ with the $\ell_1$ path range $2\sum_t \hatalphanorm{t}$ preserves the exact $1-\delta$ guarantee.)
 \end{proof}
 
-\subsection{Proof of \Cref{prop:lecam} (Fixed-Horizon $\Omega(n^{-1/2})$ Le Cam Minimax Lower Bound)}
+\subsection{Proof of \Cref{cor:end_to_end} (End-to-End Degree-Decoupled Excess Risk via Bernstein--Parseval)}
+\label{app:proof_cor1}
+
+\begin{proof}[Proof of \Cref{cor:end_to_end}]
+Let $m := 2\lfloor \dcert/8 \rfloor \ge 2$ be the even Bernstein degree in \Cref{thm:approx}, and recall $\tilde{\alpha}_t(x) = \sum_{i=0}^m \hat{\alpha}_t^*(i/m)\, b_{m,i}(u)$ where $u = \frac{1+x}{2}$ and $\hat{\alpha}_t^*(u) = \alpha_t^*(2u-1)$.
+Note that adding the constant repair $e_t$ shifts only $\tilde{\alpha}_{t,0}$ and leaves both $\tilde{\alpha}'_t$ and $\tilde{\alpha}_{t,1:r}$ unchanged.
+
+\paragraph{Step 1: Exact derivative SOS bound.}
+Using $\frac{du}{dx} = \frac{1}{2}$ and the Bernstein derivative identity $\frac{d}{du} \sum_{i=0}^m c_i b_{m,i}(u) = m \sum_{i=0}^{m-1} (c_{i+1} - c_i) b_{m-1,i}(u)$, we obtain
+\[
+\tilde{\alpha}'_t(x) = \sum_{i=0}^{m-1} d_{t,i}\, b_{m-1,i}(u), \qquad
+d_{t,i} := \frac{m}{2}\left[\hat{\alpha}_t^*\!\left(\frac{i+1}{m}\right) - \hat{\alpha}_t^*\!\left(\frac{i}{m}\right)\right].
+\]
+Because $\alpha_t^*$ is $L_{\alpha,t}$-Lipschitz on $[-1,1]$, $\hat{\alpha}_t^*$ is $2L_{\alpha,t}$-Lipschitz on $[0,1]$, so $|d_{t,i}| \le \frac{m}{2} \cdot \frac{2L_{\alpha,t}}{m} = L_{\alpha,t}$ for every $i = 0,\dots,m-1$.
+Since $m$ is even, $2\lceil (m-1)/2 \rceil = m \le \dcert$. By \Cref{lem:dominance}(ii) (Unit-Factor Bernstein Dominance applied in $d=1$ to $\pm \tilde{\alpha}'_t$), we obtain both $\|\tilde{\alpha}'_t\|_\infty \le L_{\alpha,t}$ and $L_{\alpha,t} \pm \tilde{\alpha}'_t \in \PutCone{m}([-1,1]) \subseteq \PutCone{\dcert}([-1,1])$.
+Hence $(\tilde{\alpha} + e, \tilde{h}, \tilde{\Uval}, L_\alpha)$ is feasible for $\Dcal_r^{\mathrm{Lip}}$.
+
+\paragraph{Step 2: Degree-independent Chebyshev $\ell_1$ bound via Parseval.}
+Expand $\tilde{\alpha}_t(x) = \sum_{k=0}^m \tilde{\alpha}_{t,k} T_k(x)$ (with $\tilde{\alpha}_{t,k} = 0$ for $k > m$) and define $g_t(\theta) := \tilde{\alpha}_t(\cos\theta) = \sum_{k=0}^m \tilde{\alpha}_{t,k} \cos(k\theta)$.
+Differentiating gives $g'_t(\theta) = -\tilde{\alpha}'_t(\cos\theta)\sin\theta = -\sum_{k=1}^m k\,\tilde{\alpha}_{t,k}\sin(k\theta)$.
+By orthogonality of $\{\sin(k\theta)\}_{k=1}^m$ on $[0,\pi]$ ($\frac{2}{\pi}\int_0^\pi \sin(j\theta)\sin(k\theta)\,d\theta = \delta_{jk}$), Parseval's identity yields
+\[
+\sum_{k=1}^m k^2 \tilde{\alpha}_{t,k}^2
+= \frac{2}{\pi}\int_0^\pi \bigl(g'_t(\theta)\bigr)^2 d\theta
+= \frac{2}{\pi}\int_0^\pi \bigl(\tilde{\alpha}'_t(\cos\theta)\bigr)^2 \sin^2\theta\,d\theta
+\le \|\tilde{\alpha}'_t\|_\infty^2 \cdot \frac{2}{\pi}\int_0^\pi \sin^2\theta\,d\theta
+= \|\tilde{\alpha}'_t\|_\infty^2 \le L_{\alpha,t}^2.
+\]
+Applying Cauchy--Schwarz gives
+\[
+\|\tilde{\alpha}_{t,1:r}\|_1
+= \sum_{k=1}^m \frac{1}{k}\bigl(k|\tilde{\alpha}_{t,k}|\bigr)
+\le \left(\sum_{k=1}^m \frac{1}{k^2}\right)^{1/2} \left(\sum_{k=1}^m k^2 \tilde{\alpha}_{t,k}^2\right)^{1/2}
+< \frac{\pi}{\sqrt{6}}\, L_{\alpha,t},
+\]
+proving \eqref{eq:bp_bound}.
+
+\paragraph{Step 3: Plugging into \Cref{thm:stats}.}
+Substituting the feasible comparator $(\tilde{\alpha} + e, \tilde{h}, \tilde{\Uval}) \in \Dcal_r$ (and $(\tilde{\alpha} + e, \tilde{h}, \tilde{\Uval}, L_\alpha) \in \Dcal_r^{\mathrm{Lip}}$) into \Cref{thm:stats}(a) and (b), using the objective approximation bound $\sum_{t=1}^T \int (\tilde{\alpha}_t + e_t)\,d\mu_t - \Vstar(\mu) \le \zeta + \mathrm{Approx}_r(\mu)$ from \Cref{thm:approx}, and letting $\zeta \downarrow 0$ completes the proof.
+\end{proof}
+
+\subsection{Proof of \Cref{prop:lecam} (Minimax $\Omega((nT)^{-1/2})$ Le Cam Lower Bound)}
 \label{app:proof_prop3}
 
 \begin{proof}[Proof of \Cref{prop:lecam}]
-Fix horizon $T \ge 2$, sample size $n \ge 1$ per date, and strike $K = 0$ with payoff $c(x) = |S_T| = |\frac{1}{T}\sum_{t=1}^T x_t|$.
+Fix horizon $T \ge 2$, sample size $n \ge 1$ per date, and payoff $c(x) = |S_T| = |\frac{1}{T}\sum_{t=1}^T x_t|$.
 
 \paragraph{Step 1: Sign-preserving two-component martingale family.}
-Define two symmetric atomic initial laws on $[-1, 1]$:
-\[
-\nu_A := \frac{1}{2}\delta_{-1/4} + \frac{1}{2}\delta_{+1/4}, \qquad
-\nu_B := \frac{1}{2}\delta_{-3/4} + \frac{1}{2}\delta_{+3/4}.
-\]
-For any mixture parameter $p \in (0, 1)$, let $X_1^{(p)}$ be generated by first drawing a component label $C \sim \mathrm{Bernoulli}(p)$ and then drawing $X_1^{(p)} \sim \nu_A$ if $C = 1$ and $X_1^{(p)} \sim \nu_B$ if $C = 0$.
-Let $\xi_1,\dots,\xi_{T-1} \stackrel{\text{i.i.d.}}{\sim} \operatorname{Unif}\{-\eta, +\eta\}$ be independent of $(C, X_1^{(p)})$ with step size
-\[
-\eta := \frac{1}{8(T - 1)} > 0,
-\]
-and define the random-walk martingale $X_t^{(p)} := X_1^{(p)} + W_t$, where $W_t := \sum_{u=1}^{t-1}\xi_u$ ($W_1 := 0$), with marginal sequence $\mu^{(p)} = (\mu_1^{(p)},\dots,\mu_T^{(p)})$, $\mu_t^{(p)} := \Law(X_t^{(p)})$.
+Define $\nu_A := \frac{1}{2}\delta_{-1/4} + \frac{1}{2}\delta_{+1/4}$ and $\nu_B := \frac{1}{2}\delta_{-3/4} + \frac{1}{2}\delta_{+3/4}$.
+For $p \in (0, 1)$, draw $C \sim \mathrm{Bernoulli}(p)$ and $X_1^{(p)} \sim \nu_A$ if $C=1$ or $\nu_B$ if $C=0$.
+Let $\xi_1,\dots,\xi_{T-1} \stackrel{\text{i.i.d.}}{\sim} \operatorname{Unif}\{-\gamma, +\gamma\}$ be independent of $(C, X_1^{(p)})$ with step $\gamma := \frac{1}{8(T - 1)} > 0$, and define $X_t^{(p)} := X_1^{(p)} + W_t$ ($W_t := \sum_{u=1}^{t-1}\xi_u$, $W_1 := 0$) with marginals $\mu_t^{(p)} := \Law(X_t^{(p)})$.
+Since $|W_t| \le \frac{1}{8}$, every path of $\pi^{(p)} := \Law(X_1^{(p)},\dots,X_T^{(p)})$ stays in $[-7/8, 7/8] \subset [-1,1]$ and preserves $\operatorname{sgn}(X_t^{(p)}) = \operatorname{sgn}(X_1^{(p)})$ for all $t$; moreover, $\mu_1^{(p)} \cx \cdots \cx \mu_T^{(p)}$ with strictly increasing second moments.
+For every $t$, $\E_{\mu_t^{(p)}}[|X_t|] = \E_{\pi^{(p)}}[\operatorname{sgn}(X_1^{(p)})(X_1^{(p)} + W_t)] = \frac{p}{4} + \frac{3(1-p)}{4} = \frac{3}{4} - \frac{p}{2}$.
+For any $\pi \in \Mcal(\mu^{(p)})$, the triangle inequality gives $\E_\pi[|S_T|] \le \frac{1}{T}\sum_{t=1}^T \E_{\mu_t^{(p)}}[|X_t|] = \frac{3}{4} - \frac{p}{2}$, while $\pi^{(p)}$ attains equality because all coordinates along a path share the same sign.
+Hence $\Vstar(\mu^{(p)}) = \frac{3}{4} - \frac{p}{2}$ \emph{exactly} (note that this family is attained by the static Jensen certificate $|S_T| \le \frac{1}{T}\sum_t |X_t|$).
 
-We verify three structural properties:
-\begin{enumerate}
-    \item \emph{Compact support and strict sign preservation:} Since $|W_t| \le (t-1)\eta \le \frac{1}{8}$ for all $t \in \{1,\dots,T\}$:
-    \begin{itemize}
-        \item On $\{X_1^{(p)} = \pm 1/4\}$, we have $X_t^{(p)} \in [\pm 1/4 - 1/8,\; \pm 1/4 + 1/8] \subset [\pm 1/8,\; \pm 3/8]$.
-        \item On $\{X_1^{(p)} = \pm 3/4\}$, we have $X_t^{(p)} \in [\pm 3/4 - 1/8,\; \pm 3/4 + 1/8] \subset [\pm 5/8,\; \pm 7/8]$.
-    \end{itemize}
-    Thus $\supp(\mu_t^{(p)}) \subseteq [-7/8, 7/8] \subset [-1,1]$, and along every trajectory of the diffusion $\pi^{(p)} := \Law(X_1^{(p)},\dots,X_T^{(p)})$, $\operatorname{sgn}(X_t^{(p)}) = \operatorname{sgn}(X_1^{(p)})$ is constant across all $t = 1,\dots,T$.
-    \item \emph{Strict convex order:} Since $X_{t+1}^{(p)} = X_t^{(p)} + \xi_t$ with $\E[\xi_t \mid X_t^{(p)}] = 0$ and $\Var(\xi_t) = \eta^2 > 0$, we have $\mu_1^{(p)} \cx \cdots \cx \mu_T^{(p)}$ strictly.
-    \item \emph{Exact primal MMOT value:} First, because $\operatorname{sgn}(X_t^{(p)}) = \operatorname{sgn}(X_1^{(p)})$ almost surely under $\pi^{(p)}$ and $\E[\operatorname{sgn}(X_1^{(p)}) W_t] = 0$, every date $t$ satisfies
-    \[
-    \E_{\mu_t^{(p)}}[|X_t|]
-    = \E_{\pi^{(p)}}\bigl[\operatorname{sgn}(X_1^{(p)})(X_1^{(p)} + W_t)\bigr]
-    = \E_{\mu_1^{(p)}}[|X_1|]
-    = \frac{p}{4} + \frac{3(1-p)}{4} = \frac{3}{4} - \frac{p}{2}.
-    \]
-    For \emph{any} admissible martingale coupling $\pi \in \Mcal(\mu^{(p)})$, the triangle inequality gives the upper bound
-    \[
-    \E_\pi[|S_T|] = \E_\pi\!\left[\left|\frac{1}{T}\sum_{t=1}^T X_t\right|\right]
-    \le \frac{1}{T}\sum_{t=1}^T \E_{\mu_t^{(p)}}[|X_t|] = \frac{3}{4} - \frac{p}{2}.
-    \]
-    Conversely, for the feasible diffusion $\pi^{(p)} \in \Mcal(\mu^{(p)})$, every path has constant sign so $|S_T| = \frac{1}{T}\sum_{t=1}^T |X_t|$ almost surely, attaining equality:
-    \[
-    \E_{\pi^{(p)}}[|S_T|] = \frac{1}{T}\sum_{t=1}^T \E_{\mu_t^{(p)}}[|X_t|] = \frac{3}{4} - \frac{p}{2}.
-    \]
-    Hence $\Vstar(\mu^{(p)}) = \frac{3}{4} - \frac{p}{2}$ \emph{exactly}.
-\end{enumerate}
-
-\paragraph{Step 2: Two-point Le Cam testing inequality.}
-Choose $p_+ := \frac{1}{2} + \frac{c}{\sqrt{nT}}$ and $p_- := \frac{1}{2} - \frac{c}{\sqrt{nT}}$ with $c := \frac{\sqrt{3}}{16}$.
-Since $n \ge 1$ and $T \ge 2$, we have $\frac{c}{\sqrt{nT}} \le \frac{\sqrt{3}}{16\sqrt{2}} < \frac{1}{4}$, so $p_-, p_+ \in \left[\frac{1}{4}, \frac{3}{4}\right]$.
-The value separation is
+\paragraph{Step 2: Two-point Le Cam testing and positive-part certified excess.}
+Choose $p_+ := \frac{1}{2} + \frac{c}{\sqrt{nT}}$ and $p_- := \frac{1}{2} - \frac{c}{\sqrt{nT}}$ with $c := \frac{\sqrt{3}}{16}$ (so $p_-, p_+ \in [1/4, 3/4]$ for all $n \ge 1, T \ge 2$).
+Then
 \[
-\bigl|\Vstar(\mu^{(p_+)}) - \Vstar(\mu^{(p_-)})\bigr|
-= \frac{1}{2}(p_+ - p_-) = \frac{c}{\sqrt{nT}}.
+\Delta_V := \Vstar(\mu^{(p_-)}) - \Vstar(\mu^{(p_+)}) = \frac{1}{2}(p_+ - p_-) = \frac{c}{\sqrt{nT}} > 0.
 \]
-Let $P_p := \bigotimes_{t=1}^T (\mu_t^{(p)})^{\otimes n}$ denote the joint distribution of the independent marginal sample $\{X_t^{(i)}\}_{1 \le t \le T,\, 1 \le i \le n}$.
-For each date $t$, observing $X_t^{(i)} \sim \mu_t^{(p)}$ is generated by passing an independent label $C_t^{(i)} \sim \mathrm{Bernoulli}(p)$ through a fixed Markov transition kernel $K_t$ independent of $p$ (specifically, if $C_t^{(i)} = 1$, output $\nu_A * \Law(W_t)$; if $C_t^{(i)} = 0$, output $\nu_B * \Law(W_t)$).
-Therefore $P_p$ is a pushforward of $\mathrm{Bernoulli}(p)^{\otimes (nT)}$ through the product kernel $\bigotimes_{t=1}^T K_t^{\otimes n}$.
-By the data-processing inequality and tensorization of KL divergence,
+Let $P_p := \bigotimes_{t=1}^T (\mu_t^{(p)})^{\otimes n}$. Because each observation $X_t^{(i)} \sim \mu_t^{(p)}$ is generated by passing an independent label $C_t^{(i)} \sim \mathrm{Bernoulli}(p)$ through a fixed $p$-independent Markov kernel, data processing and KL tensorization yield
 \[
-\KL(P_{p_+} \| P_{p_-}) \le n T \cdot \KL\bigl(\mathrm{Bern}(p_+) \| \mathrm{Bern}(p_-)\bigr).
+\KL(P_{p_+} \| P_{p_-}) \le nT \cdot \KL\bigl(\mathrm{Bern}(p_+) \| \mathrm{Bern}(p_-)\bigr)
+\le nT \cdot \frac{(p_+ - p_-)^2}{p_-(1-p_-)}
+\le \frac{64 c^2}{3} = \frac{1}{4},
 \]
-Using $\log u \le u - 1$ for $u > 0$, we bound the Bernoulli KL divergence cleanly:
-\begin{align*}
-\KL\bigl(\mathrm{Bern}(p_+) \| \mathrm{Bern}(p_-)\bigr)
-&= p_+ \log\frac{p_+}{p_-} + (1 - p_+)\log\frac{1 - p_+}{1 - p_-} \\
-&\le p_+\left(\frac{p_+}{p_-} - 1\right) + (1 - p_+)\left(\frac{1 - p_+}{1 - p_-} - 1\right)
-= \frac{(p_+ - p_-)^2}{p_-(1 - p_-)}.
-\end{align*}
-Since $p_- \in [1/4, 3/4]$ implies $p_-(1-p_-) \ge 3/16$ and $(p_+ - p_-)^2 = \frac{4c^2}{nT}$, we obtain
+where we used $\log u \le u - 1$ and $p_-(1-p_-) \ge 3/16$.
+By Pinsker's inequality, $\TV(P_{p_+}, P_{p_-}) \le \sqrt{\frac{1}{2}\KL(P_{p_+} \| P_{p_-})} \le \frac{1}{2\sqrt{2}}$.
+Le Cam's two-point lemma \cite{tsybakov2009introduction} immediately yields, for any estimator $\Vhat$,
 \[
-\KL(P_{p_+} \| P_{p_-}) \le nT \cdot \frac{4c^2 / (nT)}{3/16} = \frac{64 c^2}{3} = \frac{1}{4}.
-\]
-By Pinsker's inequality,
-\[
-\TV(P_{p_+}, P_{p_-}) \le \sqrt{\frac{1}{2}\KL(P_{p_+} \| P_{p_-})} \le \frac{1}{2\sqrt{2}}.
-\]
-Finally, by Le Cam's two-point lemma \cite{tsybakov2009introduction}, for \emph{any} estimator $\Vhat$ mapping the independent marginal sample to $\R$,
-\begin{align*}
 \sup_{\mu \in \Mcal_{\mathrm{cx}}([-1,1]^T)} \E_{\mu}\!\left[\bigl|\Vhat - \Vstar(\mu)\bigr|\right]
-&\ge \frac{1}{2}\bigl|\Vstar(\mu^{(p_+)}) - \Vstar(\mu^{(p_-)})\bigr|\bigl(1 - \TV(P_{p_+}, P_{p_-})\bigr) \\
-&\ge \frac{\sqrt{3}}{32\sqrt{nT}}\left(1 - \frac{1}{2\sqrt{2}}\right)
+\ge \frac{\Delta_V}{2}\bigl(1 - \TV(P_{p_+}, P_{p_-})\bigr)
+\ge \frac{\sqrt{3}}{32\sqrt{nT}}\left(1 - \frac{1}{2\sqrt{2}}\right)
+= \Omega\!\left(\frac{1}{\sqrt{nT}}\right).
+\]
+Furthermore, for any $(1-\delta)$-valid certified upper bound $U$ (satisfying $\P_{P_p}(U \ge \Vstar(\mu^{(p)})) \ge 1-\delta$ for all $p$) with $\delta < 1 - \frac{1}{2\sqrt{2}}$, let $A := \{U \ge \Vstar(\mu^{(p_-)})\}$. On $A$, we have $(U - \Vstar(\mu^{(p_+)}))_+ \ge \Delta_V$, whence
+\begin{align*}
+\sup_{\mu \in \Mcal_{\mathrm{cx}}([-1,1]^T)} \E_{\mu}\!\left[(U - \Vstar(\mu))_+\right]
+&\ge \E_{P_{p_+}}\!\left[(U - \Vstar(\mu^{(p_+)}))_+\right]
+\ge \Delta_V \cdot \P_{P_{p_+}}(A) \\
+&\ge \Delta_V \bigl(\P_{P_{p_-}}(A) - \TV(P_{p_+}, P_{p_-})\bigr)
+\ge \frac{c}{\sqrt{nT}}\!\left(1 - \delta - \frac{1}{2\sqrt{2}}\right)
 = \Omega\!\left(\frac{1}{\sqrt{nT}}\right).
 \end{align*}
-For any fixed horizon $T \ge 2$, this establishes the matching $\Omega(n^{-1/2})$ minimax statistical lower bound (and by Markov's inequality, any $(1-\delta)$-valid certified upper bound with $\delta < \frac{1}{4}$ likewise incurs expected excess $\Omega(n^{-1/2})$).
+This establishes the $\Omega((nT)^{-1/2})$ lower bound for both estimation error and positive-part certified excess.
 \end{proof}

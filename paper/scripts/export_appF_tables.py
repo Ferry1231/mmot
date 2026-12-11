@@ -1,17 +1,27 @@
-"""Read-only generator for Appendix F LaTeX tables strictly from results/ CSVs."""
+"""Read-only generator for Appendix F LaTeX tables strictly from results/ and results/revision/ CSVs."""
 
 import os
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
 
+from fractions import Fraction
 from pathlib import Path
 import pandas as pd
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
 RESULTS = REPO / "results"
+REV = RESULTS / "revision"
 OUT_TEX = REPO / "paper/appendix/appF_experiments.tex"
+
+
+def parse_frac(v):
+    if pd.isna(v):
+        return np.nan
+    s = str(v).strip()
+    return float(Fraction(s)) if "/" in s else float(s)
 
 
 def fmt(x, prec=6):
@@ -34,63 +44,86 @@ def fmt_sci(x):
 
 def build_appF():
     lines = []
-    lines.append(r"\section{Complete Experimental Tables and Diagnostics}")
+    lines.append(r"\section{Complete Experimental Tables, Solver Environment, and Diagnostics}")
     lines.append(r"\label{app:experiments}")
     lines.append("")
     lines.append(
-        r"All numerical tables in this appendix are exported verbatim from the sealed experimental archives under \texttt{results/} without modification."
+        r"All tables in this appendix are exported programmatically and verbatim from read-only CSV and JSON archives under \texttt{results/} and \texttt{results/revision/}. "
+        r"All SDPs were solved in CPU double precision (\texttt{float64}) with single-threaded BLAS using Clarabel~\cite{goulart2024clarabel} (commercial MOSEK was not installed in the compute environment), and all Chain-Bernstein LPs were solved with HiGHS IPM (Clarabel LP fallback). "
+        r"All verification uses strict fail-closed exact rational arithmetic (\Cref{prop:chain_duality}(ii)). "
+        r"\Cref{tab:appF_namemap} maps the method names used in the main text to their software identifiers."
     )
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # F.1 Experiment 1: Continuous References, Family A/B Rates, Tie-Break
-    # ------------------------------------------------------------------
-    lines.append(r"\subsection{Experiment 1: Exact-Moment Rates, Family B Information Gaps, and Tie-Break Ablation}")
-    lines.append(r"\label{app:exp1}")
-    lines.append("")
-
-    # Table F.1: Continuous references & fitted exponents
-    ref = pd.read_csv(RESULTS / "exp1/references.csv")
-    ref_a = ref[ref.family == "A"].sort_values(["T", "K"])
-    sl = pd.read_csv(RESULTS / "exp1/slopes.csv")
-    sl_a = sl[sl.family == "A"]
-
+    # Table F.0: Paper Name <-> Code Identifier Map
     lines.append(r"\begin{table}[ht]")
     lines.append(r"\centering")
-    lines.append(r"\caption{Experiment 1 Family A continuous reference brackets and fitted log-log convergence exponents $\eta$ across all six degrees $r \in \{2,4,6,8,10,12\}$ (propagating continuous reference uncertainty into $[\eta_{\mathrm{lo}}, \eta_{\mathrm{hi}}]$).}")
-    lines.append(r"\label{tab:appF_exp1_ref}")
-    lines.append(r"\begin{small}")
-    lines.append(r"\begin{tabular}{cccccccc}")
+    lines.append(r"\caption{Mapping between paper method names and code identifiers in \texttt{mmot\_sos/} and \texttt{results/}.}")
+    lines.append(r"\label{tab:appF_namemap}")
+    lines.append(r"\begin{footnotesize}")
+    lines.append(r"\begin{tabular}{ll|ll}")
     lines.append(r"\toprule")
-    lines.append(r"$T$ & $K$ & Reference & Cont.\ lower & Cont.\ upper & Schm.\ $\eta$ $[\eta_{\mathrm{lo}}, \eta_{\mathrm{hi}}]$ & Put.\ $\eta$ $[\eta_{\mathrm{lo}}, \eta_{\mathrm{hi}}]$ & $D_2/D_4$ (Schm.) \\")
+    lines.append(r"Paper name & Code identifier & Paper name & Code identifier \\")
     lines.append(r"\midrule")
-
-    r1 = pd.read_csv(RESULTS / "exp1/rates.csv")
-    for _, row in ref_a.iterrows():
-        T, K = int(row["T"]), float(row["K"])
-        s_s = sl_a[(sl_a["T"] == T) & (sl_a.K == K) & (sl_a.cone == "schmudgen")].iloc[0]
-        s_p = sl_a[(sl_a["T"] == T) & (sl_a.K == K) & (sl_a.cone == "putinar")].iloc[0]
-        sub = r1[(r1.family == "A") & (r1["T"] == T) & (r1.K == K) & (r1.cone == "schmudgen")].set_index("r")
-        d2 = sub.loc[2, "raw_value"] - sub.loc[4, "raw_value"]
-        d4 = sub.loc[4, "raw_value"] - sub.loc[8, "raw_value"]
-        ratio = d2 / d4
-        lines.append(
-            f"{T} & {K:g} & {row.value:.6f} & {row.lower:.6f} & {row.upper:.6f} & "
-            f"{s_s.eta:.4f} [{s_s.eta_lower:.4f}, {s_s.eta_upper:.4f}] & "
-            f"{s_p.eta:.4f} [{s_p.eta_lower:.4f}, {s_p.eta_upper:.4f}] & {ratio:.4g} \\\\"
-        )
+    lines.append(r"\MCheb & \texttt{cheb\_l1\_robust} & \MBernLP & \texttt{chain\_bernstein\_lp\_l1} \\")
+    lines.append(r"\MLip & \texttt{lipschitz\_w1} & \MStaticSOS & \texttt{static\_only\_sos\_l1} \\")
+    lines.append(r"\MSplit & \texttt{sample\_split} & \MUniSOS & \texttt{moment\_static\_sos\_l1} \\")
+    lines.append(r"\MCommonMean & \texttt{common\_mean\_plugin} & \MProjPlug\ / Cert. & \texttt{convex\_order\_proj\_plugin} / \texttt{\_cert} \\")
     lines.append(r"\bottomrule")
     lines.append(r"\end{tabular}")
-    lines.append(r"\end{small}")
+    lines.append(r"\end{footnotesize}")
     lines.append(r"\end{table}")
     lines.append("")
 
-    # Table F.2: Family B K=0 exact moment-matched pairs
+    # ------------------------------------------------------------------
+    # F.1 E0 & E1: Family A Audit, Hard Dynamic Benchmarks, Family B, Tie-Break
+    # ------------------------------------------------------------------
+    lines.append(r"\subsection{Family A Static-Bound Audit (E0), Hard Dynamic Benchmarks (E1), and Tie-Break Ablations}")
+    lines.append(r"\label{app:exp_e0}")
+    lines.append(r"\label{app:exp_e1}")
+    lines.append("")
+    lines.append(
+        r"\paragraph{Family A static-bound provenance (E0).} "
+        r"Exact rational Jensen evaluation matches all six archived continuous upper reference brackets on Family A ($T \in \{2,3,4\}$, $\strike \in \{0, 0.15\}$) within $3.52\times 10^{-17}$, and all $3{,}640$ univariate static SOS solves pass strict verification. "
+        r"At $n=5{,}000, r=8$ ($30$ paired seeds, Chebyshev-$\ell_1$), Sample-Jensen attains $0.111236$ ($T=3$) and $0.111322$ ($T=4$), compared with $0.152580$ / $0.154822$ for Univariate Static SOS and $0.151496$ / $0.153517$ for archived Chain-SOS. "
+        r"Family A is therefore a controlled statistical and degree-decoupling benchmark rather than a dynamic-separation benchmark."
+    )
+    lines.append("")
+
+    # E1 exact hard dynamic sweep summary table (Schmüdgen lambda=0 vs lambda=1e-5)
+    e1 = pd.read_csv(REV / "e1_hard_exact_sweep.csv")
+    e1["ref_u"] = e1["ref_upper"].apply(parse_frac)
+    sub_e1 = e1[(e1.method == "Chain SOS") & (e1.cone == "schmudgen") & (e1.tie_break == 0.0)].sort_values(["family", "T", "r"])
     lines.append(r"\begin{table}[ht]")
     lines.append(r"\centering")
-    lines.append(r"\caption{Experiment 1 Family B ($K=0$) moment-matched pairs $(\mu^{+(r)}, \mu^{-(r)})$. Both members share identical degree-$r$ marginal moments and hence identical Chain-SOS certificates; the residual above $\max \Vstar$ is tiny relative to the $\Omega(r^{-1})$ information gap.}")
+    lines.append(r"\caption{Hard dynamic benchmark exact-moment sweep (E1: H1, H2a, H2b; Schm\"udgen cone, $\lambda=0$). Source: \texttt{results/revision/e1\_hard\_exact\_sweep.csv}.}")
+    lines.append(r"\label{tab:appF_e1_hard}")
+    lines.append(r"\begin{scriptsize}")
+    lines.append(r"\setlength{\tabcolsep}{4pt}")
+    lines.append(r"\begin{tabular}{cccrrrrrrl}")
+    lines.append(r"\toprule")
+    lines.append(r"Family & $T$ & $r$ & Exact $\Vstar$ & $\Vcert$ & Excess & Static $\ell_1$ & Repair & Solve (s) & Status \\")
+    lines.append(r"\midrule")
+    for _, row in sub_e1.iterrows():
+        st = r"\texttt{opt}" if row["status"] == "optimal" else r"\texttt{opt\_inacc}"
+        lines.append(
+            f"{row['family']} & {int(row['T'])} & {int(row['r'])} & {row['ref_u']:.6f} & "
+            f"{row['cert_value']:.6f} & {fmt_sci(row['cert_value'] - row['ref_u'])} & "
+            f"{row['static_l1_norm']:.2f} & {fmt_sci(row['repair'])} & {row['solve_seconds']:.3f} & {st} \\\\"
+        )
+    lines.append(r"\bottomrule")
+    lines.append(r"\end{tabular}")
+    lines.append(r"\end{scriptsize}")
+    lines.append(r"\end{table}")
+    lines.append("")
+
+    # Family B K=0 exact moment-matched pairs (all T=2,3,4)
+    r1 = pd.read_csv(RESULTS / "exp1/rates.csv")
+    lines.append(r"\begin{table}[ht]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{Family B ($\strike=0$) exact moment-matched pairs $(\mu^{+(r)}, \mu^{-(r)})$ across $T \in \{2,3,4\}$. Both members share identical degree-$r$ moments and identical Chain-SOS certificates. Source: \texttt{results/exp1/rates.csv}.}")
     lines.append(r"\label{tab:appF_exp1_famB}")
-    lines.append(r"\begin{small}")
+    lines.append(r"\begin{scriptsize}")
     lines.append(r"\begin{tabular}{ccrrrrrrr}")
     lines.append(r"\toprule")
     lines.append(r"$T$ & $r$ & $\max \Vstar$ & $\min \Vstar$ & Info.\ gap & Putinar $\Vcert$ & Put.\ res. & Schm\"udgen $\Vcert$ & Schm.\ res. \\")
@@ -108,22 +141,22 @@ def build_appF():
         )
     lines.append(r"\bottomrule")
     lines.append(r"\end{tabular}")
-    lines.append(r"\end{small}")
+    lines.append(r"\end{scriptsize}")
     lines.append(r"\end{table}")
     lines.append("")
 
-    # Table F.3: All 60 tie-break ablation rows
+    # Tie-break ablation summary (both Family A archived and E1 hard families)
     tb = pd.read_csv(RESULTS / "exp1/tiebreak_ablation.csv").sort_values(["T", "K", "r", "lambda"])
     lines.append(r"\begin{table}[ht]")
     lines.append(r"\centering")
-    lines.append(r"\caption{Complete 60-row support-exterior tie-break ablation ($T \in \{2,3\}$, $K \in \{0,0.15\}$, $r \in \{4,6,8,10,12\}$, Schm\"udgen cone). Prices are certified on true unpenalized moments; $\lambda$ enters training only.}")
+    lines.append(r"\caption{Support-exterior tie-break ablation on Family A ($T\in\{2,3\}, \strike\in\{0,0.15\}, r\in\{4,\dots,12\}$, Schm\"udgen; $60$ fits). Source: \texttt{results/exp1/tiebreak\_ablation.csv}. On E1 hard families ($\lambda=10^{-5}$ vs.\ $0$, $62$ pairs), max static $\ell_1$ similarly drops ($8{,}545.8 \to 37.1$ on H1, $13{,}607.1 \to 77.9$ on H2a, $20{,}849.4 \to 146.0$ on H2b), improving strict optimality on H1 ($7/26 \to 19/26$) while increasing max repair on H2a ($7.81\times 10^{-4} \to 2.31\times 10^{-3}$).}")
     lines.append(r"\label{tab:appF_tiebreak_all}")
     lines.append(r"\begin{scriptsize}")
-    lines.append(r"\setlength{\tabcolsep}{4pt}")
+    lines.append(r"\setlength{\tabcolsep}{3.8pt}")
     lines.append(r"\begin{tabular}{ccc|rrr|rrr|rrr}")
     lines.append(r"\toprule")
     lines.append(r" & & & \multicolumn{3}{c|}{$\lambda = 0$} & \multicolumn{3}{c|}{$\lambda = 10^{-5}$} & \multicolumn{3}{c}{$\lambda = 10^{-4}$} \\")
-    lines.append(r"$T$ & $K$ & $r$ & $\Vcert$ & $\ell_1$ & Repair & $\Vcert$ & $\ell_1$ & Repair & $\Vcert$ & $\ell_1$ & Repair \\")
+    lines.append(r"$T$ & $\strike$ & $r$ & $\Vcert$ & $\ell_1$ & Repair & $\Vcert$ & $\ell_1$ & Repair & $\Vcert$ & $\ell_1$ & Repair \\")
     lines.append(r"\midrule")
     for (T, K, r), g in tb.groupby(["T", "K", "r"]):
         row_cells = [f"{int(T)}", f"{K:g}", f"{int(r)}"]
@@ -135,167 +168,263 @@ def build_appF():
             row_cells.append(fmt_sci(sub.repair))
         lines.append(" & ".join(row_cells) + r" \\")
     lines.append(r"\bottomrule")
-    lines.append(r"\multicolumn{12}{l}{\footnotesize $^\dagger$Solver returned \texttt{optimal\_inaccurate}; certificate remains 100\% mathematically valid after independent post-hoc repair.}")
+    lines.append(r"\multicolumn{12}{l}{\footnotesize $^\dagger$Solver exited inaccurately; certificate remains deterministically valid after fail-closed repair.}")
     lines.append(r"\end{tabular}")
     lines.append(r"\end{scriptsize}")
     lines.append(r"\end{table}")
     lines.append("")
 
     # ------------------------------------------------------------------
-    # F.2 Experiment 2: Complete 4,800-Run Statistical Diagnostics
+    # F.2 E2: Chain-Bernstein LP vs Chain-SOS (96 non-degenerate pairs)
     # ------------------------------------------------------------------
     lines.append(r"\clearpage")
-    lines.append(r"\subsection{Experiment 2: Complete 4,800-Run Statistical Summary, $T=4$ Curves, and Compute Profile}")
-    lines.append(r"\label{app:exp2}")
+    lines.append(r"\subsection{Chain-Bernstein LP versus Chain-SOS Cone Ablation (E2)}")
+    lines.append(r"\label{app:exp_e2}")
+    lines.append("")
+    e2 = pd.read_csv(REV / "e2_bernstein_lp.csv")
+    e2["ref_u"] = e2["ref_upper"].apply(parse_frac)
+    e2["rel_gap_pct"] = 100.0 * (e2["cert_value"] - e2["matched_sos_value"]) / e2["ref_u"]
+
+    lines.append(r"\begin{table}[ht]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{Matched comparison of Chain-Bernstein LP against Chain-SOS across all $96$ non-degenerate pairs (H1, H2a, H2b, Family A; exact and $n=5{,}000$, seed $0$). At $r\in\{4,6\}$, the theorem-matched base degree $m = 2\lfloor \dcert/8\rfloor = 0$ is degenerate and excluded. Source: \texttt{results/revision/e2\_bernstein\_lp.csv}.}")
+    lines.append(r"\label{tab:appF_e2}")
+    lines.append(r"\begin{footnotesize}")
+    lines.append(r"\setlength{\tabcolsep}{4pt}")
+    lines.append(r"\begin{tabular}{llrrrrrr}")
+    lines.append(r"\toprule")
+    lines.append(r"Regime & Convention & Pairs & Win/tie/loss & Med.\ $(\mathrm{LP}{-}\mathrm{SOS})/U$ & LP (s) & SOS (s) & LP ver.\ (s) \\")
+    lines.append(r"\midrule")
+    for (n_val, conv, lbl_n, lbl_c) in [
+        (0, "same", "Exact", "Same-degree"),
+        (0, "theorem", "Exact", "Theorem-matched"),
+        (5000, "same", "$n=5{,}000$", "Same-degree"),
+        (5000, "theorem", "$n=5{,}000$", "Theorem-matched"),
+    ]:
+        g = e2[(e2.n == n_val) & (e2.convention == conv) & (e2.cert_value.notna()) & (e2.matched_sos_value.notna())]
+        if conv == "theorem":
+            g = g[g.theorem_applicable == True]
+        wins = int((g.matched_sos_value < g.cert_value - 1e-12).sum())
+        ties = int((np.abs(g.matched_sos_value - g.cert_value) <= 1e-12).sum())
+        losses = int((g.matched_sos_value > g.cert_value + 1e-12).sum())
+        lines.append(
+            f"{lbl_n} & {lbl_c} & {len(g)} & {wins}/{ties}/{losses} & "
+            f"+{g.rel_gap_pct.median():.2f}\\% & {g.solve_seconds.median():.3f} & "
+            f"{g.matched_sos_solve_seconds.median():.3f} & {g.verify_seconds.median():.3f} \\\\"
+        )
+    lines.append(r"\bottomrule")
+    lines.append(r"\end{tabular}")
+    lines.append(r"\end{footnotesize}")
+    lines.append(r"\end{table}")
+    lines.append("")
+
+    # ------------------------------------------------------------------
+    # F.3 E3A & Archived Exp 2: Statistical Certification & T=4 Curves
+    # ------------------------------------------------------------------
+    lines.append(r"\subsection{Finite-Sample Statistical Certification (E3A), $T=4$ Decoupling, and Per-Run Timings}")
+    lines.append(r"\label{app:exp_e3a}")
     lines.append("")
     lines.append(
-        r"\Cref{fig:exp2_T4} displays the four-period ($T=4$) degree-decoupling curves complementing \Cref{fig:exp2_stats}. "
-        r"Across all $4{,}800$ paired runs ($1{,}200$ per mode), \empunreg\ was analytically unbounded in $1{,}200/1{,}200$ runs ($0\%$ coverage), whereas all three robust estimators achieved $30/30$ ($100\%$) coverage of the continuous upper reference in every one of the $40$ $(T,n,r)$ groups (exact two-sided $95\%$ binomial lower endpoint $0.8843$). "
-        r"Clarabel returned \texttt{optimal} on $820/1{,}200$ (\cheblone), $1{,}016/1{,}200$ (\lipwone), and $774/1{,}200$ (\sampsplit) runs, with the remainder \texttt{optimal\_inaccurate} concentrated at $r=4$ ($654/720$) and small-$n$ $r=12$ ($266/720$), while $r=6$ ($720/720$) and $r=8$ ($719/720$) were virtually 100\% strict \texttt{optimal}. "
-        r"Maximum post-hoc local cash repair across all $3{,}600$ finite runs was $3.515\times 10^{-3}$. "
-        r"Total cumulative wall time was $13.44$\,h across all $2{,}880$ runs at $r \le 10$ ($0.03$\,h at $r=4$, $0.10$\,h at $r=6$, $0.79$\,h at $r=8$, $12.52$\,h at $r=10$) versus $182.89$\,h for the $720$ runs at $r=12$, while post-hoc verification at $r=12$ required only $0.35$\,s median ($0.36$\,s mean, $1.02$\,s max)."
+        r"\Cref{fig:app_stats_T4} provides the four-period ($T=4$) companion to \Cref{fig:stats_decoupling}. "
+        r"\Cref{tab:appF_e3a_cov} summarizes overall coverage across all $11{,}360$ E3A runs ($\delta=0.05$) and median certified values at $n=20{,}000, r=8$, while \Cref{tab:appF_exp2_timings} reports per-run solve and verification timings across degrees $r=4\text{--}12$ from the $4{,}800$-run Family A degree sweep."
     )
     lines.append("")
     lines.append(r"\begin{figure}[ht]")
     lines.append(r"\centering")
-    lines.append(r"\includegraphics[width=0.96\linewidth]{figures/fig2_stats_decoupling_T4.pdf}")
-    lines.append(r"\caption{Experiment 2 four-period ($T=4$, $K=0$, $\delta=0.05$, $30$ seeds) mean certified excess (left, log scale, 90\% Student CI) and nonconstant static $\ell_1$ norm (right) across degrees $r \in \{4,6,8,10,12\}$. All curves decrease monotonically in $r$ while static $\ell_1$ norms stay tightly bounded in $[0.517, 0.823]$.}")
-    lines.append(r"\label{fig:exp2_T4}")
+    lines.append(r"\includegraphics[width=0.96\linewidth]{figures/fig_app_stats_T4.pdf}")
+    lines.append(r"\caption{Four-period ($T=4$, $\delta=0.05$) companion to \Cref{fig:stats_decoupling}: (a) $n^{-1/2}$ scaling on continuous $C^3$ H1-cont ($r=8$, $20$ seeds); (b--c) degree decoupling and bounded static $\ell_1$ norm across $r=4\text{--}12$ on Family A ($30$ seeds).}")
+    lines.append(r"\label{fig:app_stats_T4}")
     lines.append(r"\end{figure}")
     lines.append("")
 
-    # Table F.4: Grouped summary table for T=3,4 at n=200, 1000, 5000, 20000 and r=4, 8, 12
-    sum2 = pd.read_csv(RESULTS / "exp2/summary.csv")
-    sub2 = sum2[(sum2["mode"] != "empirical_unreg") & (sum2["r"].isin([4, 8, 12]))].sort_values(
-        ["T", "n", "r", "mode"]
-    )
+    es = pd.read_csv(REV / "e3_stats_summary.csv")
+    method_disp = {
+        "sample_split": r"\MSplit",
+        "cheb_l1_robust": r"\MCheb",
+        "lipschitz_w1": r"\MLip",
+        "chain_bernstein_lp_l1": r"\MBernLP",
+        "sample_jensen": r"\MSampJensen",
+        "moment_static_sos_l1": r"\MUniSOS",
+        "static_only_sos_l1": r"\MStaticSOS",
+        "convex_order_proj_cert": r"\MProjCert",
+        "convex_order_proj_plugin": r"\MProjPlug\ (uncert.)",
+        "common_mean_plugin": r"\MCommonMean\ (uncert.)",
+    }
     lines.append(r"\begin{table}[ht]")
     lines.append(r"\centering")
-    lines.append(r"\caption{Experiment 2 grouped summary across $T \in \{3,4\}$, $n \in \{200, 1000, 5000, 20000\}$, and $r \in \{4, 8, 12\}$ ($30$ seeds per row; coverage vs.\ continuous upper reference is $1.00$ for every row shown, with exact 95\% binomial lower bound $0.884$). Source: \texttt{results/exp2/summary.csv}.}")
-    lines.append(r"\label{tab:appF_exp2_summary}")
+    lines.append(r"\caption{Upgraded E3A statistical summary ($11{,}360$ total rows, $\delta=0.05$). Overall coverage pools all $(T, r, n)$ cells; median certified values are shown at $n=20{,}000, r=8$ ($T=3$). Exact two-sided $95\%$ Clopper--Pearson lower endpoints are $0.884$ ($30/30$ cells) and $0.832$ ($20/20$ cells). Source: \texttt{results/revision/e3\_stats\_summary.csv}.}")
+    lines.append(r"\label{tab:appF_e3a_cov}")
     lines.append(r"\begin{scriptsize}")
     lines.append(r"\setlength{\tabcolsep}{4pt}")
-    lines.append(r"\begin{tabular}{ccclrrrrrr}")
+    lines.append(r"\begin{tabular}{lrrrrrr}")
     lines.append(r"\toprule")
-    lines.append(r"$T$ & $n$ & $r$ & Mode & Mean exc. & Median & 90\% CI lo & 90\% CI hi & Mean $\ell_1$ & Mean $\|\alpha'\|_\infty$ \\")
+    lines.append(r"Method & Total covered & Avail. & H1-cont ($T{=}3$) & H1 ($T{=}3$) & H2a ($T{=}3$) & Fam.\ A ($T{=}3$) \\")
     lines.append(r"\midrule")
-    mode_tex = {
-        "cheb_l1_robust": r"\cheblone",
-        "lipschitz_w1": r"\lipwone",
-        "sample_split": r"\sampsplit",
-    }
-    for _, row in sub2.iterrows():
-        lines.append(
-            f"{int(row['T'])} & {int(row['n']):,} & {int(row['r'])} & {mode_tex[row['mode']]} & "
-            f"{row['mean']:.5f} & {row['median']:.5f} & {row['ci90_lo']:.5f} & {row['ci90_hi']:.5f} & "
-            f"{row['l1']:.4f} & {row['derivative_norm']:.3f} \\\\"
-        )
+    for m_key, m_lbl in method_disp.items():
+        gm = es[es.method == m_key]
+        cov_s = f"{int(gm.covered.sum())}/{int(gm.seeds.sum())}"
+        av_s = f"{int(gm.available.sum())}/{int(gm.seeds.sum())}"
+        vals = []
+        for fam in ["H1-cont", "H1", "H2a", "A"]:
+            hit = gm[(gm.family == fam) & (gm["T"] == 3) & (gm.r == 8) & (gm.n == 20000)]
+            if hit.empty:
+                vals.append("---")
+            else:
+                v = float(hit.iloc[0].median_value)
+                vals.append(f"{v:.1f}" if v >= 10 else f"{v:.4f}")
+        lines.append(f"{m_lbl} & {cov_s} & {av_s} & " + " & ".join(vals) + r" \\")
     lines.append(r"\bottomrule")
     lines.append(r"\end{tabular}")
     lines.append(r"\end{scriptsize}")
     lines.append(r"\end{table}")
     lines.append("")
 
+    # Per-run timings from archived exp2/stats.csv
+    st2 = pd.read_csv(RESULTS / "exp2/stats.csv")
+    st2_f = st2[st2["mode"] != "empirical_unreg"]
+    lines.append(r"\begin{table}[ht]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{Per-run single-solve and verification wall-clock timings across polynomial degrees $r \in \{4,6,8,10,12\}$ from the $4{,}800$-run Family A statistical sweep ($720$ finite robust runs per degree). Source: \texttt{results/exp2/stats.csv}.}")
+    lines.append(r"\label{tab:appF_exp2_timings}")
+    lines.append(r"\begin{footnotesize}")
+    lines.append(r"\begin{tabular}{crrrrr}")
+    lines.append(r"\toprule")
+    lines.append(r"Degree $r$ & Runs & Med.\ solve (s) & Mean solve (s) & Med.\ verify (s) & Mean verify (s) \\")
+    lines.append(r"\midrule")
+    for r_val, g in st2_f.groupby("r"):
+        t_col = "solve_seconds" if "solve_seconds" in g else "wall_seconds"
+        v_col = "verify_seconds" if "verify_seconds" in g else None
+        v_med = f"{g[v_col].median():.3f}" if v_col else "---"
+        v_mean = f"{g[v_col].mean():.3f}" if v_col else "---"
+        lines.append(
+            f"{int(r_val)} & {len(g)} & {g[t_col].median():.3f} & {g[t_col].mean():.3f} & {v_med} & {v_mean} \\\\"
+        )
+    lines.append(r"\bottomrule")
+    lines.append(r"\end{tabular}")
+    lines.append(r"\end{footnotesize}")
+    lines.append(r"\end{table}")
+    lines.append("")
+
     # ------------------------------------------------------------------
-    # F.3 Experiment 3: Neural Certification Breakdown & Full PoC Details
+    # F.4 E3B: Full PoC Pareto Summary (T=3 and T=4)
     # ------------------------------------------------------------------
     lines.append(r"\clearpage")
-    lines.append(r"\subsection{Experiment 3: Full Price-of-Certification Breakdown and Neural Certification Diagnostics}")
-    lines.append(r"\label{app:exp3}")
+    lines.append(r"\subsection{Price-of-Certification Pareto Summary Across $T \in \{3, 4\}$ (E3B)}")
+    lines.append(r"\label{app:exp_e3b}")
     lines.append("")
-    p3 = pd.read_csv(RESULTS / "exp3/poc_table.csv")
-    nm = p3[p3.method == "Neural MOT"].sort_values(["T", "n"])
-    lines.append(
-        r"\Cref{tab:appF_neural_cert} details the dyadic interval-arithmetic covering ($33^T$ grid points) and spectral-norm Lipschitz certification (\texttt{certifier.certify\_neural}) applied to the ReLU Neural MOT baseline in Experiment 3. "
-        r"Moving from $T=3$ to $T=4$ multiplies the covering grid size by $33\times$ ($35{,}937 \to 1{,}185{,}921$) and increases the global spectral-norm Lipschitz bound by more than $3.2\times$ ($29.09 \to 94.48$ exact; $28.38 \to 97.97$ finite-sample), inflating the covering repair from $1.065$ to $3.243$ (exact) and $1.037$ to $3.357$ (finite-sample) and verification runtime from $0.39$\,s to $12.07$\,s ($3.05$\,s to $15.27$\,s finite-sample)."
-    )
-    lines.append("")
+    raw = pd.read_csv(REV / "e3_poc_pareto_raw.csv")
+    raw["tot_s"] = raw["solve_seconds"].fillna(0.0) + raw["verify_seconds"].fillna(0.0)
     lines.append(r"\begin{table}[ht]")
     lines.append(r"\centering")
-    lines.append(r"\caption{Complete 24-row Price of Certification comparison in Experiment 3 (Family A, $K=0$, $T \in \{3,4\}$, exact marginals and $n=5{,}000$, seed $2027$, $\delta=0.05$). Source: \texttt{results/exp3/poc\_table.csv}.}")
-    lines.append(r"\label{tab:appF_poc_full}")
+    lines.append(r"\caption{E3B 10-seed Pareto summary at $n=5{,}000$, $r \in \{0, 8\}$ across H1-cont, H2a, and Family A ($T \in \{3,4\}$, $\delta=0.05$). Tuned Neural MOT uses penalty $1{,}000$ and $2{,}000$ steps. Source: \texttt{results/revision/e3\_poc\_pareto\_raw.csv}.}")
+    lines.append(r"\label{tab:appF_e3b}")
     lines.append(r"\begin{scriptsize}")
-    lines.append(r"\setlength{\tabcolsep}{4pt}")
-    lines.append(r"\begin{tabular}{cclrrrrrrrr}")
+    lines.append(r"\setlength{\tabcolsep}{3.5pt}")
+    lines.append(r"\begin{tabular}{cclrrrrr}")
     lines.append(r"\toprule")
-    lines.append(r"$T$ & $n$ & Method & $\Vraw$ & PGD viol. & $\Vcert$ & $\PoC$ & Repair & Stat.\ marg. & Solve (s) & Verify (s) \\")
+    lines.append(r"Family & $T$ & Method & Med.\ uncapped & Med.\ capped & Med.\ PGD viol. & Med.\ solve (s) & Med.\ verify (s) \\")
     lines.append(r"\midrule")
-    for _, row in p3.sort_values(["T", "n", "method", "r"]).iterrows():
-        lines.append(
-            f"{int(row['T'])} & {int(row['n']):,} & {row['Method']} & {row['raw_value']:.6f} & "
-            f"{fmt_sci(row['pgd_violation'])} & {fmt(row['cert_value'], 6)} & {fmt(row['poc'], 6)} & "
-            f"{fmt_sci(row['repair'])} & {fmt_sci(row['statistical_margin'])} & {row['Solve_s']:.2f} & {row['Verify_s']:.2f} \\\\"
-        )
+    e3b_methods = [
+        ("sample_split", "Sample-Split SOS"),
+        ("cheb_l1_robust", r"Chebyshev-$\ell_1$ SOS"),
+        ("lipschitz_w1", r"DKW-$W_1$ SOS"),
+        ("chain_bernstein_lp_l1", "Chain-Bernstein LP"),
+        ("sample_jensen", "Sample-Jensen"),
+        ("static_only_sos_l1", "Static-Only SOS"),
+        ("neural_mot", "Tuned Neural MOT"),
+        ("grid_lp", "Grid LP (uncert.)"),
+        ("structured_entropic", "Entropic (uncert.)"),
+    ]
+    for fam in ["H1-cont", "H2a", "A"]:
+        for T_val in [3, 4]:
+            sub = raw[(raw.family == fam) & (raw["T"] == T_val) & (raw.n == 5000) & (raw.r.isin([0, 8]))]
+            for m_key, m_lbl in e3b_methods:
+                gm = sub[sub.method == m_key]
+                if gm.empty:
+                    continue
+                unc = fmt(gm.cert_value.median(), 5) if gm.cert_value.notna().any() else "---"
+                cap = fmt(gm.capped_cert_value.median(), 5) if gm.capped_cert_value.notna().any() else "---"
+                pgd = fmt_sci(gm.observed_max_pgd_violation.median()) if gm.observed_max_pgd_violation.notna().any() else "0"
+                sol = f"{gm.solve_seconds.median():.3f}" if gm.solve_seconds.notna().any() else "---"
+                ver = f"{gm.verify_seconds.median():.3f}" if gm.verify_seconds.notna().any() else "---"
+                lines.append(f"{fam} & {T_val} & {m_lbl} & {unc} & {cap} & {pgd} & {sol} & {ver} \\\\")
+            if not (fam == "A" and T_val == 4):
+                lines.append(r"\midrule")
     lines.append(r"\bottomrule")
     lines.append(r"\end{tabular}")
     lines.append(r"\end{scriptsize}")
     lines.append(r"\end{table}")
     lines.append("")
-    lines.append(r"\begin{table}[ht]")
-    lines.append(r"\centering")
-    lines.append(r"\caption{Neural MOT full-box dyadic + spectral-norm certification breakdown in Experiment 3. Source: \texttt{results/exp3/poc\_table.csv}.}")
-    lines.append(r"\label{tab:appF_neural_cert}")
-    lines.append(r"\begin{small}")
-    lines.append(r"\begin{tabular}{ccrrrrrrr}")
-    lines.append(r"\toprule")
-    lines.append(r"$T$ & $n$ & Grid pts ($33^T$) & Grid max viol. & Spectral Lip. & Grid repair & Stat.\ margin & $\Vcert$ & Verify (s) \\")
-    lines.append(r"\midrule")
-    for _, row in nm.iterrows():
-        lines.append(
-            f"{int(row['T'])} & {int(row['n']):,} & {int(row['grid_points']):,} & {row['grid_max_upper']:.5f} & "
-            f"{row['lipschitz_bound']:.2f} & {row['grid_repair']:.5f} & {row['statistical_margin']:.5f} & "
-            f"{row['cert_value']:.5f} & {row['Verify_s']:.2f} \\\\"
-        )
-    lines.append(r"\bottomrule")
-    lines.append(r"\end{tabular}")
-    lines.append(r"\end{small}")
-    lines.append(r"\end{table}")
-    lines.append("")
 
     # ------------------------------------------------------------------
-    # F.4 Experiment 4: Complete Horizon Scaling Table & Dense Exit Logs
+    # F.5 E4: Horizon Scaling Through T=32 & Equal-Accuracy Probe
     # ------------------------------------------------------------------
-    lines.append(r"\subsection{Experiment 4: Complete Horizon Scaling Table ($T = 2\text{--}16$) and Dense Exit Logs}")
-    lines.append(r"\label{app:exp4}")
+    lines.append(r"\clearpage")
+    lines.append(r"\subsection{Extended Horizon Scaling Through $T=32$ and Equal-Accuracy Probe (E4)}")
+    lines.append(r"\label{app:exp_scaling}")
     lines.append("")
-    s4 = pd.read_csv(RESULTS / "exp4/scaling.csv").sort_values(["r", "T", "method"])
-    lines.append(
-        r"\Cref{tab:appF_scaling} reports all $56$ cells of Experiment 4 ($T \in \{2,3,4,6,8,12,16\}$, $r \in \{4,6\}$, four methods). "
-        r"Dense SOS operates inside an isolated child process capped at a $120$\,s wall-clock deadline and an $8$\,GiB virtual-address limit (\texttt{RLIMIT\_AS}), with stderr captured under \texttt{results/exp4/dense\_logs/}. "
-        r"At $r=4$, Dense SOS exits with \texttt{timeout\_120s} at $T=12$ ($10{,}688$ Gram entries, max PSD $91$) and \texttt{memory\_limit} at $T=16$ ($28{,}698$ Gram entries, max PSD $153$). "
-        r"At $r=6$, Dense SOS exits at every $T \ge 6$: \texttt{timeout\_120s} at $T=6, 16$ and \texttt{memory\_limit} at $T=8, 12$ (reaching $1{,}354{,}762$ Gram entries and a $969\times 969$ PSD block at $T=16$). "
-        r"Every Chain-SOS cell achieved verified temporal Schur bandwidth $1$ and passed independent post-hoc verification."
-    )
-    lines.append("")
-    lines.append(r"\begin{table}[ht]")
-    lines.append(r"\centering")
-    lines.append(r"\caption{Complete Experiment 4 scaling table across $T \in \{2,3,4,6,8,12,16\}$ and $r \in \{4,6\}$ (Family A, $K=0$, $\lambda = 10^{-4}$ tie-break). Source: \texttt{results/exp4/scaling.csv}.}")
-    lines.append(r"\label{tab:appF_scaling}")
-    lines.append(r"\begin{scriptsize}")
-    lines.append(r"\setlength{\tabcolsep}{3.5pt}")
-    lines.append(r"\begin{tabular}{ccllrrrrrrr}")
-    lines.append(r"\toprule")
-    lines.append(r"$r$ & $T$ & Method & Status & Vars & Max PSD & Gram floats & Wall (s) & Iter (s) & Verify (s) & Repair \\")
-    lines.append(r"\midrule")
-    stat_map = {
+    e4 = pd.read_csv(REV / "e4_scaling_extended.csv").sort_values(["r", "T", "method"])
+    m4_map = {
+        "putinar": "Chain-SOS (Put.)",
+        "schmudgen": r"Chain-SOS (Schm.)",
+        "chain_bernstein": "Chain-Bernstein LP",
+        "dense": "Dense SOS",
+        "structured_entropic": "Entropic (3-pt)",
+    }
+    s4_map = {
         "optimal": r"\texttt{optimal}",
         "optimal_inaccurate": r"\texttt{opt\_inacc}",
         "converged": r"\texttt{converged}",
         "timeout_120s": r"\texttt{timeout\_120s}",
         "memory_limit": r"\texttt{memory\_limit}",
     }
-    meth_map = {
-        "Chain SOS (Putinar)": "Chain SOS (Put.)",
-        "Chain SOS (Schmudgen)": r"Chain SOS (Schm.)",
-        "Dense SOS": "Dense SOS",
-        "Structured entropic": "Entropic",
-    }
-    for _, row in s4.iterrows():
+    lines.append(r"\begin{table}[ht]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{Complete E4 extended horizon scaling table on Family S ($T \in \{2,4,8,16,32\}$, $r \in \{4,6\}$; Entropic shown at $r=0$). Source: \texttt{results/revision/e4\_scaling\_extended.csv}.}")
+    lines.append(r"\label{tab:appF_e4}")
+    lines.append(r"\begin{scriptsize}")
+    lines.append(r"\setlength{\tabcolsep}{3.0pt}")
+    lines.append(r"\begin{tabular}{ccllrrrrrrr}")
+    lines.append(r"\toprule")
+    lines.append(r"$r$ & $T$ & Method & Status & Max PSD & Gram floats & Total (s) & Verify (s) & RSS (MB) & JSON (KB) & Max bits \\")
+    lines.append(r"\midrule")
+    for _, row in e4.iterrows():
+        psd = f"{int(row['max_psd']):,}" if pd.notna(row["max_psd"]) and row["max_psd"] > 0 else "---"
+        gfl = f"{int(row['gram_floats']):,}" if pd.notna(row["gram_floats"]) and row["gram_floats"] > 0 else "---"
+        ver = f"{row['verify_seconds']:.3f}" if pd.notna(row["verify_seconds"]) else "---"
+        rss = f"{row['peak_rss_mb']:.0f}" if pd.notna(row["peak_rss_mb"]) else "---"
+        jsb = f"{row['witness_json_bytes']/1024.0:.1f}" if pd.notna(row["witness_json_bytes"]) and row["witness_json_bytes"] > 0 else "---"
+        bits = f"{int(row['max_rational_bitlen'])}" if pd.notna(row["max_rational_bitlen"]) and row["max_rational_bitlen"] > 0 else "---"
         lines.append(
-            f"{int(row['r'])} & {int(row['T'])} & {meth_map[row['method']]} & {stat_map.get(row['status'], row['status'])} & "
-            f"{int(row['variables']):,} & {int(row['max_psd']):,} & {int(row['gram_floats']):,} & "
-            f"{row['wall_seconds']:.3f} & {fmt(row['iteration_seconds'], 3)} & "
-            f"{fmt(row['verify_seconds'], 3)} & {fmt_sci(row['repair'])} \\\\"
+            f"{int(row['r'])} & {int(row['T'])} & {m4_map.get(row['method'], row['method'])} & "
+            f"{s4_map.get(row['status'], row['status'])} & {psd} & {gfl} & "
+            f"{row['total_seconds']:.3f} & {ver} & {rss} & {jsb} & {bits} \\\\"
+        )
+    lines.append(r"\bottomrule")
+    lines.append(r"\end{tabular}")
+    lines.append(r"\end{scriptsize}")
+    lines.append(r"\end{table}")
+    lines.append("")
+
+    # Equal-accuracy probe table
+    eq = pd.read_csv(REV / "e4_equal_accuracy.csv")
+    lines.append(r"\begin{table}[ht]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{E4 equal-accuracy probe ($r \le 10$): smallest degree $r^*$ and cumulative wall time required to certify relative excess $\le 10\%$ or $\le 5\%$ on H1 ($T \in \{2,4,8\}$) and Family S ($T \in \{4,8\}$). Source: \texttt{results/revision/e4\_equal\_accuracy.csv}.}")
+    lines.append(r"\label{tab:appF_equal_acc}")
+    lines.append(r"\begin{scriptsize}")
+    lines.append(r"\begin{tabular}{cclclrrr}")
+    lines.append(r"\toprule")
+    lines.append(r"Family & $T$ & Method & Target & Status & Hit degree $r^*$ & Hit time (s) & Cumul.\ time (s) \\")
+    lines.append(r"\midrule")
+    for _, row in eq.iterrows():
+        rstar = f"{int(row['r_star'])}" if pd.notna(row["r_star"]) else "---"
+        ht = f"{row['hit_cell_seconds']:.3f}" if pd.notna(row["hit_cell_seconds"]) else "---"
+        ct = f"{row['cumulative_seconds']:.3f}" if pd.notna(row["cumulative_seconds"]) else "---"
+        st_lbl = "Hit" if row["status"] == "hit" else "No hit ($r{\\le}10$)"
+        lines.append(
+            f"{row['family']} & {int(row['T'])} & {m4_map.get(row['method'], row['method'])} & "
+            f"$\\le {int(round(100*row['epsilon_rel']))}\\%$ & {st_lbl} & {rstar} & {ht} & {ct} \\\\"
         )
     lines.append(r"\bottomrule")
     lines.append(r"\end{tabular}")

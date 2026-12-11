@@ -1,5 +1,5 @@
-% Canonical Mathematical Macros for Certifiable Path-Dependent MMOT
-% Enforces 100% notation consistency across main text, appendices, tables, and figures.
+% Canonical Mathematical Macros for Chain-Sparse SOS Martingale Transport
+% Enforces 100% notation consistency and symbol disambiguation across main text, appendices, tables, and figures.
 
 % Sets and Spaces
 \newcommand{\R}{\mathbb{R}}
@@ -34,7 +34,10 @@
 \newcommand{\Cheb}{T}
 \newcommand{\Bern}{B}
 
-% MMOT Values & Certificates
+% Disambiguated Core Symbols
+% Primal value V^*(\mu); continuation potentials U_t(x_t, s_t); strike \kappa; confidence \delta.
+\newcommand{\Uval}{U}
+\newcommand{\strike}{\kappa}
 \newcommand{\Vstar}{V^*}
 \newcommand{\Vcert}{V^{\mathrm{cert}}}
 \newcommand{\Vhat}{\widehat{V}}
@@ -53,11 +56,24 @@
 \newcommand{\hatalphanorm}[1]{\lVert \hat{\alpha}_{#1,1:r} \rVert_1}
 \newcommand{\derivnorm}[1]{\lVert \alpha'_{#1} \rVert_\infty}
 
-% Estimator names (consistent typography)
-\newcommand{\empunreg}{\texttt{empirical\_unreg}}
-\newcommand{\cheblone}{\texttt{cheb\_l1\_robust}}
-\newcommand{\lipwone}{\texttt{lipschitz\_w1}}
-\newcommand{\sampsplit}{\texttt{sample\_split}}
+% Clean paper-level method names (no snake_case code identifiers in prose)
+\newcommand{\MCheb}{Chebyshev-$\ell_1$ Chain-SOS}
+\newcommand{\MLip}{DKW-$W_1$ Chain-SOS}
+\newcommand{\MSplit}{Sample-Split Chain-SOS}
+\newcommand{\MEmpUnreg}{Unregularized Empirical Chain-SOS}
+\newcommand{\MBernLP}{Chain-Bernstein LP}
+\newcommand{\MStaticSOS}{Static-Only Chain-SOS}
+\newcommand{\MUniSOS}{Univariate Static SOS}
+\newcommand{\MSampJensen}{Sample-Jensen}
+\newcommand{\MCommonMean}{Common-Mean Plug-in}
+\newcommand{\MProjPlug}{Projected Plug-in}
+\newcommand{\MProjCert}{Projected Certified}
+
+% Backward-compatible short aliases mapped cleanly to paper names
+\newcommand{\empunreg}{Unregularized Empirical}
+\newcommand{\cheblone}{Chebyshev-$\ell_1$}
+\newcommand{\lipwone}{DKW-$W_1$}
+\newcommand{\sampsplit}{Sample-Split}
 
 % Misc math
 \newcommand{\pospart}[1]{\left(#1\right)_+}

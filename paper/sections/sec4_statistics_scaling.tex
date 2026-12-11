@@ -4,79 +4,91 @@
 Under \emph{independent marginal sampling}, at each date $t \in \{1,\dots,T\}$ we observe $n$ i.i.d.\ draws $\{X_t^{(i)}\}_{i=1}^n \sim \mu_t$ on $[-1,1]$, independent across dates (as in option cross-sections across maturities), with confidence $\delta \in (0, 1)$, empirical marginals $\hat{\mu}_t$, and Chebyshev moments $\hat{m}_{t,k} := \frac{1}{n}\sum_{i=1}^n T_k(X_t^{(i)})$.
 
 \subsection{Empirical Dual Unboundedness}
-Plugging empirical moments into the unregularized Chain-SOS dual (\empunreg) fails almost surely because sampling noise breaks mean equality across dates.
-
 \begin{proposition}[Empirical Dual Unboundedness]
 \label{prop:unbounded}
 Whenever consecutive empirical means differ ($\hat{m}_{t_0, 1} \ne \hat{m}_{t_0+1, 1}$, probability $1$ for continuous marginals), the unregularized empirical Chain-SOS dual has $\inf = -\infty$.
-For $t_0 = 1$ and any $(\alpha, h, V) \in \Dcal_r$, the perturbation
-\begin{align*}
-\alpha_1 &\leftarrow \alpha_1 + c x_1, & \alpha_2 &\leftarrow \alpha_2 - c x_2, \\
-V_2 &\leftarrow V_2 + c x_2, & h_1 &\leftarrow h_1 + c
-\end{align*}
-($c \in \R$) leaves every local residual unchanged while shifting the empirical objective by $c(\hat{m}_{1,1} - \hat{m}_{2,1})$.
+For $t_0 = 1$ and any $(\alpha, h, \Uval) \in \Dcal_r$, shifting $\alpha_1 \leftarrow \alpha_1 {+} c x_1$, $\alpha_2 \leftarrow \alpha_2 {-} c x_2$, $\Uval_2 \leftarrow \Uval_2 {+} c x_2$, and $h_1 \leftarrow h_1 {+} c$ ($c \in \R$) leaves all local residuals unchanged while shifting the empirical objective by $c(\hat{m}_{1,1} - \hat{m}_{2,1})$.
 \end{proposition}
 
-\subsection{Degree-Decoupled Finite-Sample Certified Risk}
+Fixing $\alpha_{t,1} = 0$ ($t < T$) is lossless \emph{only} under equal population means; under unequal sample means this ray is genuine martingale arbitrage, and equalizing first moments alone does not repair higher-order convex-order violations (\Cref{sec:exp_stats}).
+
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig2_stats_decoupling.pdf}
-\caption{\textbf{Experiment 2 (Statistical learning and degree decoupling, $T=3$, $K=0$, $\delta=0.05$, $30$ seeds; $T=4$ in \Cref{fig:exp2_T4}).} \emph{Left:} Mean certified excess (log scale, 90\% Student CI) decreases monotonically across $r$ and obeys \sampsplit\ $<$ \cheblone\ $<$ \lipwone\ in $40/40$ cells. \emph{Right:} Mean static $\ell_1$ norm stays tightly bounded in $[0.51, 0.83]$ across $r=4\text{--}12$, validating \Cref{thm:stats}.}
-\label{fig:exp2_stats}
+\includegraphics[width=\textwidth]{figures/fig3_stats_decoupling.pdf}
+\caption{\textbf{Finite-sample $n^{-1/2}$ scaling and degree decoupling ($T=3$, $\delta=0.05$; $T=4$ in \Cref{fig:app_stats_T4}).} (a) On continuous $C^3$ H1-cont ($r=8$, $20$ seeds), dynamic Chain-SOS tracks $n^{-1/2}$ below Bernstein LP, Sample-Jensen, and Static-Only SOS, while Projected Certified explodes ($381$--$2{,}016$) and plug-ins undercover ($55\%$--$60\%$). (b--c) On Family A ($30$ seeds), mean excess decreases across $r=4$--$12$ ($24/24$ curves) while static $\ell_1$ norms stay bounded ($\ell_1(12)/\ell_1(4) \in [0.75, 1.10]$).}
+\label{fig:stats_decoupling}
 \end{figure*}
-We analyze three certified estimators built on \texttt{ChainSDP} and our exact post-hoc verifier (\Cref{app:proof_thm3}):
-(1) \cheblone\ minimizes $\sum_t \int \alpha_t\,d\hat{\mu}_t + \eps_{n,\delta}^{\mathrm{cheb}}\sum_t \alphanorm{t}$ over $\Dcal_r$, with $\alphanorm{t} := \sum_{k=1}^r |\alpha_{t,k}|$ ($\alpha_{t,0}$ unpenalized) and $\eps_{n,\delta}^{\mathrm{cheb}} := \sqrt{2\log(2Tr/\delta)/n}$;
-(2) \lipwone\ enforces SOS derivative bounds $L_t \pm \alpha'_t \in \Sigma_{\dcert}([-1,1])$ ($\Dcal_r^{\mathrm{Lip}}$) and minimizes $\sum_t \int \alpha_t\,d\hat{\mu}_t + \eps_{n,\delta}^{\mathrm{W1}}\sum_t L_t$ with DKW--$W_1$ radius $\eps_{n,\delta}^{\mathrm{W1}} := \sqrt{2\log(2T/\delta)/n}$;
-(3) \sampsplit\ partitions each date into disjoint halves ($\ntrain = \lfloor n/2 \rfloor$, $\neval = n - \ntrain$), fits \cheblone\ on the training half with radius $\eps_{\ntrain,\delta}^{\mathrm{cheb}}$ (no convex-order projection), repairs pathwise to $(\hat{\alpha}, \hat{h}, \hat{V})$, prices on held-out $\hat{\mu}^{\mathrm{eval}}$, and adds the cross-period independent Hoeffding slack
-\[
-\tau_{\mathrm{split}} := \sqrt{\frac{\log(1/\delta)}{2\neval} \sum_{t=1}^T \bigl(2\hatalphanorm{t}\bigr)^2}.
-\]
 
-\begin{theorem}[Degree-Decoupled Finite-Sample Excess Risk]
+\subsection{Degree-Decoupled Finite-Sample Certified Risk}
+We analyze three certified estimators paired with our strict verifier (\Cref{app:proof_thm3}):
+(1) \textbf{\MCheb} minimizes $\sum_t \int \alpha_t\,d\hat{\mu}_t + \eps_{n,\delta}^{\mathrm{cheb}}\sum_t \alphanorm{t}$ over $\Dcal_r$, with $\alphanorm{t} := \sum_{k=1}^r |\alpha_{t,k}|$ ($\alpha_{t,0}$ unpenalized) and $\eps_{n,\delta}^{\mathrm{cheb}} := \sqrt{2\log(2Tr/\delta)/n}$;
+(2) \textbf{\MLip} enforces $L_t \pm \alpha'_t \in \PutCone{\dcert}([-1,1])$ ($\Dcal_r^{\mathrm{Lip}}$) and minimizes $\sum_t \int \alpha_t\,d\hat{\mu}_t + \eps_{n,\delta}^{\mathrm{W1}}\sum_t L_t$ with $\eps_{n,\delta}^{\mathrm{W1}} := \sqrt{2\log(2T/\delta)/n}$;
+(3) \textbf{\MSplit} splits each date into halves ($\ntrain = \lfloor n/2 \rfloor$, $\neval = n - \ntrain$), fits \MCheb\ on $\mathcal{S}_{\mathrm{train}}$ with $\eps_{\ntrain,\delta}^{\mathrm{cheb}}$ (no convex-order projection), repairs to $(\hat{\alpha}, \hat{h}, \hat{\Uval})$, prices on $\hat{\mu}^{\mathrm{eval}}$, and adds $\tau_{\mathrm{split}} := \sqrt{\frac{\log(1/\delta)}{2\neval} \sum_{t=1}^T (2\hatalphanorm{t})^2}$.
+
+\begin{theorem}[Degree-Decoupled Finite-Sample Certified Risk]
 \label{thm:stats}
-Under independent marginal sampling with confidence $\delta \in (0, 1)$, let $\eta_{\mathrm{sol}} \ge 0$ be the SDP suboptimality gap ($\eta_{\mathrm{sol}} = 0$ at exact optimality).
-\begin{enumerate}
-    \item[(a)] \emph{\cheblone:} With probability $\ge 1 - \delta$, the SDP is bounded below on $\Dcal_r$ and its certified price satisfies
-    \begin{multline*}
-    \Vstar(\mu) \le \Vhat_{r,n}^{\mathrm{cert}} \le \Drep + \eta_{\mathrm{sol}} \\
-    + \inf_{\Dcal_r}\!\left\{\sum_{t=1}^T \int \alpha_t\,d\mu_t + 2\eps_{n,\delta}^{\mathrm{cheb}}\sum_{t=1}^T \alphanorm{t}\right\}.
-    \end{multline*}
-    \item[(b)] \emph{\lipwone:} With probability $\ge 1 - \delta$, its certified price (with cash and derivative-bound repairs $\Drep^{\mathrm{tot}}$) satisfies
-    \begin{multline*}
-    \Vstar(\mu) \le \Vhat_{r,n}^{\mathrm{W1,cert}} \le \Drep^{\mathrm{tot}} + \eta_{\mathrm{sol}} \\
-    + \inf_{\Dcal_r^{\mathrm{Lip}}}\!\left\{\sum_{t=1}^T \int \alpha_t\,d\mu_t + 2\eps_{n,\delta}^{\mathrm{W1}}\sum_{t=1}^T L_t\right\}.
-    \end{multline*}
-    \item[(c)] \emph{\sampsplit:} With probability $\ge 1 - \delta$, $\Vstar(\mu) \le \Vhat_{r,n}^{\mathrm{split,cert}} = \sum_{t=1}^T \int \hat{\alpha}_t\,d\hat{\mu}_t^{\mathrm{eval}} + \tau_{\mathrm{split}}$ (up to outward rounding). With probability $\ge 1 - 2\delta$, $\Vhat_{r,n}^{\mathrm{split,cert}}$ exceeds the population value of $\hat{\alpha}$ by at most $2\tau_{\mathrm{split}}$, removing the $\sqrt{\log(2Tr/\delta)}$ union bound and aggregating across dates in $\ell_2$ instead of $\ell_1$.
-\end{enumerate}
+Under independent marginal sampling with confidence $\delta \in (0, 1)$, let $\eta_{\mathrm{sol}} \ge 0$ be the uncertified SDP suboptimality gap.
+(a) \emph{\MCheb:} With probability $\ge 1 - \delta$, the SDP is bounded below on $\Dcal_r$ (controlling \Cref{prop:unbounded}'s recession direction) and satisfies
+\begin{multline}
+\label{eq:cheb_risk}
+\Vstar(\mu) \le \Vhat_{r,n}^{\mathrm{cheb,cert}} \le \Drep + \eta_{\mathrm{sol}} \\
++ \inf_{\Dcal_r}\!\left\{\sum_{t=1}^T \int \alpha_t\,d\mu_t + 2\eps_{n,\delta}^{\mathrm{cheb}}\sum_{t=1}^T \alphanorm{t}\right\}.
+\end{multline}
+(b) \emph{\MLip:} With probability $\ge 1 - \delta$, its certified price (including derivative repairs $\Drep^{\mathrm{tot}}$) satisfies
+\begin{multline}
+\label{eq:w1_risk}
+\Vstar(\mu) \le \Vhat_{r,n}^{\mathrm{W1,cert}} \le \Drep^{\mathrm{tot}} + \eta_{\mathrm{sol}} \\
++ \inf_{\Dcal_r^{\mathrm{Lip}}}\!\left\{\sum_{t=1}^T \int \alpha_t\,d\mu_t + 2\eps_{n,\delta}^{\mathrm{W1}}\sum_{t=1}^T L_t\right\}.
+\end{multline}
+(c) \emph{\MSplit:} With probability $\ge 1 - \delta$, $\Vstar(\mu) \le \Vhat_{r,n}^{\mathrm{split,cert}} = \sum_{t=1}^T \int \hat{\alpha}_t\,d\hat{\mu}_t^{\mathrm{eval}} + \tau_{\mathrm{split}}$ (up to outward rounding). Given $\mathcal{S}_{\mathrm{train}}$, $\Vhat_{r,n}^{\mathrm{split,cert}} - \sum_t \int \hat{\alpha}_t\,d\mu_t \le 2\tau_{\mathrm{split}}$ with probability $\ge 1-\delta$, dropping the $\sqrt{\log(2Tr/\delta)}$ union bound and aggregating dates in $\ell_2$; intersecting with training concentration yields an end-to-end comparator bound with probability $\ge 1 - 2\delta$.
 \end{theorem}
 
-The proof (\Cref{app:proof_thm3}) combines Hoeffding concentration over $Tr$ bounded Chebyshev moments ($|T_k| \le 1$) for (a), Massart's DKW bound with Kantorovich--Rubinstein duality for (b), and conditional one-sided Hoeffding over $T\neval$ independent held-out draws for (c) (for jointly sampled trajectories, replace $\ell_2$ by the $\ell_1$ path range $2\sum_t \hatalphanorm{t}$).
-Crucially, \Cref{thm:stats}(a) exhibits \emph{degree decoupling}: the penalty scales only as $\sqrt{\log(2Tr/\delta)}\sum_t \alphanorm{t}$ despite $O(r^6)$ Gram growth, while playing a triple role---statistical concentration, coercivity killing \Cref{prop:unbounded}'s recession ray, and suppression of support-exterior blow-up (\Cref{tab:tiebreak}).
+For jointly sampled trajectories, replacing the $\ell_2$ cross-period sum in $\tau_{\mathrm{split}}$ with the $\ell_1$ range $2\sum_t \hatalphanorm{t}$ preserves the $1-\delta$ guarantee.
+Pairing \Cref{thm:approx}'s Bernstein comparator with Parseval's identity on $\tilde{\alpha}_t(\cos\theta)$ closes the end-to-end rate (\Cref{app:proof_cor1}):
 
-\begin{proposition}[Fixed-Horizon $\Omega(n^{-1/2})$ Le Cam Lower Bound]
+\begin{corollary}[End-to-End Rate via Bernstein--Parseval]
+\label{cor:end_to_end}
+Under \Cref{thm:approx} ($r \ge 8$, Schm\"udgen) with each $\alpha_t^*$ $L_{\alpha,t}$-Lipschitz and $\bar{L}_\alpha := \sum_{t=1}^T L_{\alpha,t}$, the Bernstein comparator $(\tilde{\alpha}+e, \tilde{h}, \tilde{\Uval}) \in \Dcal_r$ satisfies
+\begin{equation}
+\label{eq:bp_bound}
+L_{\alpha,t} \pm \tilde{\alpha}'_t \in \PutCone{\dcert}([-1,1]), \quad
+\|\tilde{\alpha}_{t,1:r}\|_1 < \frac{\pi}{\sqrt{6}}\, L_{\alpha,t}.
+\end{equation}
+Hence, on the $(1-\delta)$ events of \Cref{thm:stats},
+\begin{align*}
+\Vhat_{r,n}^{\mathrm{cheb,cert}} {-} \Vstar(\mu) &\le \mathrm{Approx}_r(\mu) + \tfrac{2\pi}{\sqrt{6}}\bar{L}_\alpha\eps_{n,\delta}^{\mathrm{cheb}} \\
+&\quad + \Drep + \eta_{\mathrm{sol}}, \\
+\Vhat_{r,n}^{\mathrm{W1,cert}} {-} \Vstar(\mu) &\le \mathrm{Approx}_r(\mu) + 2\bar{L}_\alpha\eps_{n,\delta}^{\mathrm{W1}} \\
+&\quad + \Drep^{\mathrm{tot}} + \eta_{\mathrm{sol}},
+\end{align*}
+with $\mathrm{Approx}_r(\mu) = O(T/r)$ ($C^{1,1}$) or $O(T/\sqrt{r})$ (Lipschitz duals).
+\end{corollary}
+
+Thus statistical error grows only as $\sqrt{\log(2Tr/\delta)/n}$ (or is $r$-free for \MLip), decoupling from $\Theta(r^6)$ Gram blocks.
+A sign-preserving two-component family proves $(nT)^{-1/2}$ is unimprovable (\Cref{app:proof_prop3}):
+
+\begin{proposition}[$\Omega((nT)^{-1/2})$ Le Cam Lower Bound]
 \label{prop:lecam}
-For any fixed $T \ge 2$, $n \ge 1$, and $c(x) = |S_T|$, there exists a strictly convex-ordered two-component martingale family on $[-1,1]^T$ such that any estimator $\Vhat$ from independent marginal samples satisfies
-\[
-\sup_{\mu \in \Mcal_{\mathrm{cx}}([-1,1]^T)} \E_\mu\bigl[|\Vhat - \Vstar(\mu)|\bigr]
-\ge \frac{\sqrt{3}}{32\sqrt{nT}}\!\left(1 - \frac{1}{2\sqrt{2}}\right).
-\]
+For any $T \ge 2$, $n \ge 1$, and $c(x) = |S_T|$, there exists a convex-ordered martingale family on $[-1,1]^T$ (attained by static Jensen) such that any estimator $\Vhat$ and any $(1-\delta)$-valid upper bound $U$ ($\delta < 1 - \frac{1}{2\sqrt{2}}$) satisfy
+$\sup_{\mu} \E_\mu[|\Vhat - \Vstar(\mu)|] \ge \frac{\sqrt{3}}{32\sqrt{nT}}(1 - \frac{1}{2\sqrt{2}})$ and
+$\sup_{\mu} \E_\mu[(U - \Vstar(\mu))_+] \ge \frac{\sqrt{3}}{16\sqrt{nT}}(1 - \delta - \frac{1}{2\sqrt{2}})$.
 \end{proposition}
 
-Mixing symmetric laws on $\{\pm 1/4\}, \{\pm 3/4\}$ with weights $p_\pm = \frac{1}{2} \pm \frac{c}{\sqrt{nT}}$ and sign-preserving Rademacher steps $\pm\frac{1}{8(T-1)}$ gives exact value $\Vstar(\mu^{(p)}) = \frac{3}{4} - \frac{p}{2}$ and bounded KL divergence via data processing (\Cref{app:proof_prop3}), matching \Cref{thm:stats}'s $O(n^{-1/2})$ rate.
+\subsection{Fixed-Degree Linear-in-Horizon Complexity}
 
-\subsection{Linear-in-Horizon Complexity and Correlative Sparsity}
-
-\begin{theorem}[Linear-in-Horizon SDP Size \& Bandwidth-1 Sparsity]
+\begin{theorem}[Fixed-Degree Linear Storage \& Bandwidth-1 Sparsity]
 \label{thm:scaling}
-Let $T \ge 2$, $r \ge 2$, $\dcert = 2\ell := 2\lceil r/2 \rceil$, $K \in (-1, 1)$, $N(d, m) := \binom{d+m}{d}$ ($0$ for $m < 0$), $k^* := \min(K_{\max}, d, \ell)$, and
-\[
-G_d(\ell, K_{\max}) := \sum_{k=0}^{k^*} \binom{d}{k}\frac{N(d,\ell-k)\bigl(N(d,\ell-k)+1\bigr)}{2},
-\]
-with $K_{\max} = 1$ (Putinar) or $d$ (Schm\"udgen). Then:
-(i) \emph{Exact linear storage:} Chain-SOS has $G_{\mathrm{chain}}(T, r) = 3\,G_2(\ell, K_{\max}) + (T-2)\,G_3(\ell, K_{\max}) = \Theta(T r^6)$ Gram entries and $\Theta(T r^2)$ polynomial coefficients, vs.\ $G_{\mathrm{dense}}(T, r) = \Omega(\binom{T+\ell}{T}^2)$ for dense SOS;
-(ii) \emph{Constant max PSD size:} For all $T \ge 3$, $q_{\max}^{\mathrm{chain}}(T, r) = \binom{\ell+3}{3} = \Theta(r^3)$ ($10$ at $r=4$, $20$ at $r=6$), vs.\ $\binom{T+\ell}{T}$ for dense SOS;
-(iii) \emph{Bandwidth-1 sparsity:} Eliminating local Gram matrices and $(\alpha_t, h_t)$ yields a temporal bandwidth-$1$ Schur complement over $(V_2,\dots,V_T)$ (treewidth $O(r^2)$), enabling $O(T\cdot\mathrm{poly}(r))$ structured Newton steps and $O(T\cdot\mathrm{poly}(r))$ post-hoc rational verification.
+Let $T \ge 2$, $r \ge 2$, $\dcert = 2\ell := 2\lceil r/2 \rceil$, $M$ terminal branches, $N(d, m) := \tbinom{d+m}{d}$ ($0$ if $m < 0$), $k^* := \min(K_{\max}, d, \ell)$, and $G_d(\ell, K_{\max}) := \sum_{k=0}^{k^*} \tbinom{d}{k}\frac{N(d,\ell-k)(N(d,\ell-k)+1)}{2}$ with $K_{\max} = 1$ (Putinar) or $d$ (Schm\"udgen). Then:
+(i) \emph{Exact linear storage:} Chain-SOS has $G_{\mathrm{chain}}(T, r) = (1+M)\,G_2(\ell, K_{\max}) + (T-2)\,G_3(\ell, K_{\max}) = \Theta(r^4 + (T-2)r^6)$ Gram entries and $\Theta(Tr^2)$ polynomial coefficients, vs.\ $G_{\mathrm{dense}}(T, r) = \Omega(\tbinom{T+\ell}{T}^2) = \Omega(T^{2\ell})$ for dense SOS;
+(ii) \emph{Constant max PSD size:} For $T \ge 3$, $q_{\max}^{\mathrm{chain}}(T, r) = \tbinom{\ell+3}{3} = \Theta(r^3)$ ($10$ at $r=4$, $20$ at $r=6$), vs.\ $\tbinom{T+\ell}{T}$ for dense SOS;
+(iii) \emph{Bandwidth-1 sparsity \& verification:} Eliminating block-local Gram matrices and $(\alpha_t, h_t)$ yields a bandwidth-$1$ Schur complement over $(\Uval_2,\dots,\Uval_T)$ with treewidth $O(r^2)$, supporting $O(T\cdot\mathrm{poly}(r))$ structured Newton steps and $O(T\cdot\mathrm{poly}(r))$ rational verification arithmetic with non-compounding bit-lengths.
 \end{theorem}
 
-The exact counting proof (\Cref{app:proof_thm4}) matches every Experiment 4 integer ($99 + 85(T-2)$, $291 + 375(T-2)$ Putinar; $102 + 88(T-2)$, $309 + 406(T-2)$ Schm\"udgen).
-Our empirical timings use Clarabel \cite{goulart2024clarabel}, a generic sparse conic solver without a custom tridiagonal schedule, yet still scale nearly linearly through $T=16$.
+Exact counts match Experiment~4 through $T=32$ (\Cref{app:proof_thm4}); we distinguish \Cref{thm:scaling}'s \emph{fixed-degree} $O(T)$ storage from generic Clarabel runtime and \emph{fixed-accuracy} scaling (\Cref{sec:exp_scaling}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_poc_pareto.pdf}
+\caption{\textbf{Price of Certification Pareto and pre-repair PGD violations ($T=3, n=5{,}000, r=8$, $10$ seeds).} (a--b) Median capped certified excess (with 10-seed IQR and bracket) vs.\ wall time on H1-cont and H2a: Chain-SOS dominates in $\approx 2.2$--$2.4$\,s while tuned Neural MOT hits trivial caps ($1.0$/$0.25$; uncapped $1.83$--$1.85$). (c) Pre-repair max PGD violations: Grid LP ($0.29$--$4.29$), Entropic ($0.38$--$88.9$), and Neural MOT ($0.038$--$0.078$) violate dominance; Chain-SOS and Bernstein LP record exact $0.0$.}
+\label{fig:poc_pareto}
+\end{figure*}

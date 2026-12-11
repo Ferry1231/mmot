@@ -1,10 +1,10 @@
-\section{Notation, Chain-Sparse Duality, and Soundness of Post-Hoc Certification}
+\section{Notation, Lossless Chain Localization, and Post-Hoc Verification}
 \label{app:duality}
 
 \subsection{Complete Notation Summary}
 \label{app:notation}
 
-For reference across the main text and all appendices, \Cref{tab:notation} summarizes our canonical notation.
+For reference across the main text and all appendices, \Cref{tab:notation} summarizes our disambiguated canonical notation. In particular, continuation potentials are denoted $\Uval_t(x_t, s_t)$ (reserving $\Vstar(\mu)$ and $\Vcert$ exclusively for primal and certified values), strikes are denoted $\strike$ (reserving $K_{\max}$ for SOS generator depth), confidence is denoted $\delta$ (reserving $e_t$ for local Bernstein control-point shifts), and near-optimality tolerance is denoted $\zeta$.
 
 \begin{table}[ht]
 \centering
@@ -20,142 +20,196 @@ $x = (x_1,\dots,x_T) \in \Xcal$ & Trajectory coordinates \\
 $s_t := \frac{1}{t}\sum_{u=1}^t x_u \in [-1,1]$ & Markovian running average ($s_1 = x_1$, $s_{t+1} = \frac{t}{t+1}s_t + \frac{1}{t+1}x_{t+1}$) \\
 $\mu = (\mu_1,\dots,\mu_T) \in \Pcal([-1,1])^T$ & Marginals in convex order ($\mu_1 \cx \cdots \cx \mu_T$) \\
 $\Mcal(\mu)$ & Set of discrete-time martingale couplings with marginals $\mu_1,\dots,\mu_T$ \\
-$c(x) = |s_T - K|$ & Benchmark Asian straddle payoff ($K \in \{0, 0.15\}$); equals $2(s_T-K)_+ - (s_T-K)$ \\
+$c(x) = \phi(x_T, s_T)$ & Piecewise-linear Markovian payoff: straddle $|s_T - \strike|$, butterfly $(\frac{1}{4}-|s_T|)_+$, capped straddle $\min(\frac{1}{4},|s_T|)$ \\
 $\Vstar(\mu) := \sup_{\pi \in \Mcal(\mu)} \E_\pi[c(X_1,\dots,X_T)]$ & Primal path-dependent MMOT value \\
 $r \ge 2$, $\dcert := 2\lceil r/2 \rceil = 2\ell$ & Polynomial relaxation degree and even SOS certificate truncation degree \\
 $T_k(u)$, $U_k(u)$, $b_{m,k}(v)$ & Chebyshev polynomials (1st/2nd kind on $[-1,1]$) and Bernstein basis on $[0,1]$ \\
 $\alpha_t(x_t) = \sum_{k=0}^r \alpha_{t,k} T_k(x_t)$ & Static univariate polynomial potential at date $t \in \{1,\dots,T\}$ \\
 $\alphanorm{t} := \sum_{k=1}^r |\alpha_{t,k}|$ & Nonconstant static Chebyshev $\ell_1$ norm (constant $\alpha_{t,0}$ unpenalized) \\
-$V_t(x_t, s_t)$, $h_t(x_t, s_t)$ & Continuation value ($\deg \le r$, $t\ge 2$; $V_1 \equiv 0$) and dynamic hedge ($\deg \le r-1$, $t<T$) \\
+$\Uval_t(x_t, s_t)$, $h_t(x_t, s_t)$ & Continuation potential ($\deg \le r$, $t\ge 2$; $\Uval_1 \equiv 0$) and dynamic hedge ($\deg \le r-1$, $t<T$) \\
 $\PutCone{\dcert}(\Bcal)$, $\SchmCone{\dcert}(\Bcal)$ & Degree-$\dcert$ Putinar and Schm\"udgen SOS cones on local box $\Bcal$ \\
 $n$, $\delta \in (0,1)$, $\hat{m}_{t,k}$ & Independent samples per date, confidence level ($\delta=0.05$), empirical Chebyshev moments \\
-$\Drep$, $\Vcert$, $\PoC := \Vcert - \Vstar(\mu)$ & Post-hoc local cash repair, certified upper bound, and Price of Certification \\
+$e_t$, $\zeta$, $\Drep$, $\Vcert$ & Local control-point shift, near-optimality tolerance, total cash repair, certified upper bound \\
 \bottomrule
 \end{tabular}
 \end{small}
 \end{table}
 
-\subsection{Proof of \Cref{prop:chain_duality} (Chain-Sparse Martingale Duality and Soundness of Post-Hoc Repair)}
+\subsection{Proof of \Cref{prop:chain_localization} (Lossless Markovian Chain Localization and Strong Duality)}
+\label{app:proof_localization}
+
+\begin{proof}[Proof of \Cref{prop:chain_localization}]
+Because $\mu_1 \cx \cdots \cx \mu_T$ on the compact interval $[-1,1]$, Strassen's theorem \cite{strassen1965existence} guarantees that $\Mcal(\mu)$ is nonempty. We proceed in two steps: first reducing the primal problem to an augmented chain of local occupation measures, and then applying Fenchel--Rockafellar duality on the product Banach space of continuous functions on compact boxes.
+
+\paragraph{Step 1: Equivalence with local Markovian occupation measures.}
+Let $\Bcal_1^{\mathrm{f}} := [-1,1]^2$, $\Bcal_t^{\mathrm{f}} := [-1,1]^3$ ($2 \le t \le T-1$), and $\Bcal_T^{\mathrm{f}} := [-1,1]^2$.
+Define the set $\mathcal{F}_{\mathrm{occ}}(\mu)$ of tuples of nonnegative Borel measures $\nu = (\nu_1,\dots,\nu_T) \in \prod_{t=1}^T \mathcal{M}_+(\Bcal_t^{\mathrm{f}})$ satisfying:
+\begin{enumerate}
+    \item \emph{Marginal consistency:} $\int f(x_t)\,d\nu_t = \int f(x_t)\,d\mu_t$ for all $f \in C([-1,1])$ and $t \in \{1,\dots,T\}$ (which in particular forces each $\nu_t$ to be a probability measure);
+    \item \emph{Markovian state-flow continuity:} for all $g \in C([-1,1]^2)$,
+    \begin{align*}
+    \int g\!\left(x_2, \tfrac{x_1+x_2}{2}\right) d\nu_1 &= \int g(x_2, s_2)\,d\nu_2, \\
+    \int g\!\left(x_{t+1}, \tfrac{t s_t + x_{t+1}}{t+1}\right) d\nu_t &= \int g(x_{t+1}, s_{t+1})\,d\nu_{t+1}
+    \qquad (2 \le t \le T-1);
+    \end{align*}
+    \item \emph{Local martingale condition:} $\int h_1(x_1)(x_2-x_1)\,d\nu_1 = 0$ for all $h_1 \in C([-1,1])$, and $\int h_t(x_t, s_t)(x_{t+1}-x_t)\,d\nu_t = 0$ for all $h_t \in C([-1,1]^2)$ and $2 \le t \le T-1$.
+\end{enumerate}
+For any $\pi \in \Mcal(\mu)$, setting $\nu_1 := \Law_\pi(X_1, X_2)$, $\nu_t := \Law_\pi(X_t, S_t, X_{t+1})$ ($2 \le t \le T-1$), and $\nu_T := \Law_\pi(X_T, S_T)$ immediately produces an element $\nu \in \mathcal{F}_{\mathrm{occ}}(\mu)$ with $\int \phi\,d\nu_T = \E_\pi[\phi(X_T, S_T)]$, because $S_t$ is $\sigma(X_1,\dots,X_t)$-measurable.
+
+Conversely, let $\nu = (\nu_1,\dots,\nu_T) \in \mathcal{F}_{\mathrm{occ}}(\mu)$.
+For $2 \le t \le T$, let $\rho_t \in \Pcal([-1,1]^2)$ denote the $(x_t, s_t)$-marginal of $\nu_t$ (with $\rho_1 := \mu_1$).
+By disintegration of probability measures on compact Polish spaces, there exist Borel Markov kernels $K_1(x_1; dx_2)$ and $K_t(x_t, s_t; dx_{t+1})$ ($2 \le t \le T-1$) such that $\nu_1(dx_1, dx_2) = \mu_1(dx_1) K_1(x_1; dx_2)$ and $\nu_t(dx_t, ds_t, dx_{t+1}) = \rho_t(dx_t, ds_t) K_t(x_t, s_t; dx_{t+1})$.
+Define a probability measure $\pi$ on $[-1,1]^T$ sequentially via $X_1 \sim \mu_1$, $X_2 \mid X_1 \sim K_1(X_1; \cdot)$, and $X_{t+1} \mid (X_1,\dots,X_t) \sim K_t(X_t, S_t; \cdot)$ for $2 \le t \le T-1$ (where $S_t = \frac{1}{t}\sum_{u=1}^t X_u$).
+By induction on $t$: $\Law_\pi(X_1, X_2) = \nu_1$, and if $\Law_\pi(X_t, S_t, X_{t+1}) = \nu_t$, then the flow-continuity constraint identifies $\Law_\pi(X_{t+1}, S_{t+1}) = \Law_\pi(X_{t+1}, \frac{t S_t + X_{t+1}}{t+1}) = \rho_{t+1}$, so composing with $K_{t+1}$ gives $\Law_\pi(X_{t+1}, S_{t+1}, X_{t+2}) = \nu_{t+1}$ (and at maturity $\Law_\pi(X_T, S_T) = \rho_T = \nu_T$).
+Consequently, $\Law_\pi(X_t) = \mu_t$ for all $t$ and $\E_\pi[\phi(X_T, S_T)] = \int \phi\,d\nu_T$.
+Furthermore, let $m_t(x_t, s_t) := \int (x_{t+1} - x_t)\, K_t(x_t, s_t; dx_{t+1})$ ($|m_t| \le 2$).
+Because $C([-1,1]^2)$ is dense in $L^1(\rho_t)$, the local martingale constraint $\int h_t m_t\,d\rho_t = 0$ for all $h_t \in C([-1,1]^2)$ implies $m_t = 0$ $\rho_t$-a.e.\ (and analogously $\int (x_2 - x_1) K_1(x_1; dx_2) = 0$ $\mu_1$-a.e.).
+By the Markov construction of $\pi$, $\E_\pi[X_{t+1} - X_t \mid X_1,\dots,X_t] = m_t(X_t, S_t) = 0$ $\pi$-a.s., so $\pi \in \Mcal(\mu)$.
+Hence
+\begin{equation}
+\label{eq:loc_occ_eq}
+\Vstar(\mu) = \sup_{\pi \in \Mcal(\mu)} \E_\pi[\phi(X_T, S_T)] = \sup_{\nu \in \mathcal{F}_{\mathrm{occ}}(\mu)} \int \phi\,d\nu_T.
+\end{equation}
+
+\paragraph{Step 2: Fenchel--Rockafellar strong duality.}
+Consider the Banach space $E := \prod_{t=1}^T C(\Bcal_t^{\mathrm{f}})$ equipped with the supremum norm $\|w\|_\infty := \max_t \|w_t\|_\infty$.
+By the Riesz--Markov--Kakutani representation theorem, its topological dual is $E^* = \prod_{t=1}^T \mathcal{M}_{\mathrm{rad}}(\Bcal_t^{\mathrm{f}})$ (tuples of finite signed Radon measures) with pairing $\langle \nu, w \rangle := \sum_{t=1}^T \int w_t\,d\nu_t$.
+Let $\mathcal{C} := \bigl(\prod_{t=1}^T C([-1,1])\bigr) \times C([-1,1]) \times \bigl(\prod_{t=2}^{T-1} C([-1,1]^2)\bigr) \times \bigl(\prod_{t=2}^T C([-1,1]^2)\bigr)$, and define the linear operator $\mathcal{L} : \mathcal{C} \to E$ mapping $(\alpha, h, \Uval)$ to the left-hand sides of \eqref{eq:chain_R1}--\eqref{eq:chain_RT} without $-\phi$:
+\begin{align*}
+(\mathcal{L}(\alpha, h, \Uval))_1(x_1, x_2) &:= \alpha_1(x_1) + h_1(x_1)(x_2 - x_1) - \Uval_2\!\left(x_2, \tfrac{x_1+x_2}{2}\right), \\
+(\mathcal{L}(\alpha, h, \Uval))_t(x_t, s_t, x_{t+1}) &:= \alpha_t(x_t) + \Uval_t(x_t, s_t) + h_t(x_t, s_t)(x_{t+1} - x_t) - \Uval_{t+1}\!\left(x_{t+1}, \tfrac{t s_t + x_{t+1}}{t+1}\right), \\
+(\mathcal{L}(\alpha, h, \Uval))_T(x_T, s_T) &:= \alpha_T(x_T) + \Uval_T(x_T, s_T).
+\end{align*}
+Set $\Phi := (0,\dots,0, \phi) \in E$, and define two convex functionals $\Theta, \Xi : E \to (-\infty, +\infty]$ by
+\[
+\Theta(w) := \begin{cases} 0, & \text{if } w \ge \Phi \text{ pointwise on } \prod_t \Bcal_t^{\mathrm{f}}, \\ +\infty, & \text{otherwise,} \end{cases}
+\qquad
+\Xi(w) := \inf\left\{\sum_{t=1}^T \int \alpha_t\,d\mu_t : (\alpha, h, \Uval) \in \mathcal{C},\; \mathcal{L}(\alpha, h, \Uval) = w\right\}.
+\]
+Fix any $\bar{\nu} \in \mathcal{F}_{\mathrm{occ}}(\mu)$ (nonempty by Step 1). For any $(\alpha, h, \Uval) \in \mathcal{C}$ with $\mathcal{L}(\alpha, h, \Uval) = w$, integrating $\mathcal{L}(\alpha, h, \Uval)$ against $\bar{\nu}$ yields $\sum_{t=1}^T \int \alpha_t\,d\mu_t = \langle \bar{\nu}, w \rangle > -\infty$, so $\Xi$ is proper and convex on $E$.
+Moreover, consider the constant tuple $w_0 := (1,\dots,1, 1 + \|\phi\|_\infty) = \mathcal{L}\bigl((1,\dots,1, 1+\|\phi\|_\infty), 0, 0\bigr) \in \mathrm{dom}(\Xi) \cap \mathrm{dom}(\Theta)$.
+Every $w \in E$ with $\|w - w_0\|_\infty < 1$ satisfies $w \ge \Phi$ pointwise, so $\Theta \equiv 0$ on an open ball around $w_0$ and $\Theta$ is continuous at $w_0$.
+
+We compute the Fenchel conjugates on $E^*$:
+\begin{itemize}
+    \item $\Theta^*(-\nu) = \sup_{w \ge \Phi} \langle -\nu, w \rangle$ equals $-\int \phi\,d\nu_T$ if $\nu_t \ge 0$ for all $t$, and $+\infty$ otherwise.
+    \item $\Xi^*(\nu) = \sup_{(\alpha, h, \Uval) \in \mathcal{C}} \bigl\{\langle \nu, \mathcal{L}(\alpha, h, \Uval) \rangle - \sum_{t=1}^T \int \alpha_t\,d\mu_t\bigr\}$ equals $0$ if and only if $\langle \nu, \mathcal{L}(\alpha, h, \Uval) \rangle = \sum_{t=1}^T \int \alpha_t\,d\mu_t$ for all $(\alpha, h, \Uval) \in \mathcal{C}$ (and $+\infty$ otherwise). Varying $\alpha_t$, $\Uval_t$, and $h_t$ independently shows that $\nu \ge 0$ satisfies $\Xi^*(\nu) = 0$ if and only if $\nu \in \mathcal{F}_{\mathrm{occ}}(\mu)$.
+\end{itemize}
+By the Fenchel--Rockafellar duality theorem \cite{rockafellar1967duality,villani2009optimal}, the continuity of $\Theta$ at $w_0 \in \mathrm{dom}(\Xi)$ ensures strong duality and dual attainment:
+\[
+\inf_{(\alpha, h, \Uval) \in \mathcal{C}_{\mathrm{feas}}} \sum_{t=1}^T \int \alpha_t\,d\mu_t
+= \inf_{w \in E} \bigl\{\Theta(w) + \Xi(w)\bigr\}
+= \max_{\nu \in E^*} \bigl\{-\Theta^*(-\nu) - \Xi^*(\nu)\bigr\}
+= \max_{\nu \in \mathcal{F}_{\mathrm{occ}}(\mu)} \int \phi\,d\nu_T.
+\]
+Combining this identity with Step 1 (\eqref{eq:loc_occ_eq}) establishes zero localization gap and strong duality.
+\end{proof}
+
+\subsection{Proof of \Cref{prop:chain_duality} (Multi-Branch Chain-Sparse Duality and Strict Post-Hoc Verification)}
 \label{app:proof_prop1}
 
 \begin{proof}[Proof of \Cref{prop:chain_duality}]
-We prove both parts sequentially.
+We prove both parts for general piecewise-linear Markovian terminal payoffs $c(x) = \phi(s_T)$ whose domain $[-1,1]$ is partitioned into $M$ closed sub-intervals $I_1,\dots,I_M$ ($\bigcup_{m=1}^M I_m = [-1,1]$) with exact affine branch expressions $\phi_m(s_T) = a_m s_T + b_m$ ($a_m, b_m \in \Q$) on $I_m = [u_m, v_m]$.
+Specifically:
+\begin{itemize}
+    \item \emph{Asian straddle} $|s_T - \strike|$ ($M=2$): $I_1 = [-1,\strike]$ with $\phi_1(s_T) = \strike - s_T$; $I_2 = [\strike, 1]$ with $\phi_2(s_T) = s_T - \strike$.
+    \item \emph{Asian butterfly} $(\frac{1}{4} - |s_T|)_+$ ($M=4$, payoff cap $\frac{1}{4}$): $I_1 = [-1, -\frac{1}{4}]$ ($\phi_1 \equiv 0$), $I_2 = [-\frac{1}{4}, 0]$ ($\phi_2 = \frac{1}{4} + s_T$), $I_3 = [0, \frac{1}{4}]$ ($\phi_3 = \frac{1}{4} - s_T$), $I_4 = [\frac{1}{4}, 1]$ ($\phi_4 \equiv 0$).
+    \item \emph{Capped Asian straddle} $\min(\frac{1}{4}, |s_T|)$ ($M=4$, payoff cap $\frac{1}{4}$): $I_1 = [-1, -\frac{1}{4}]$ ($\phi_1 \equiv \frac{1}{4}$), $I_2 = [-\frac{1}{4}, 0]$ ($\phi_2 = -s_T$), $I_3 = [0, \frac{1}{4}]$ ($\phi_3 = s_T$), $I_4 = [\frac{1}{4}, 1]$ ($\phi_4 \equiv \frac{1}{4}$).
+\end{itemize}
 
-\paragraph{Part (i): Chain-sparse weak duality.}
-Let $(\alpha, h, V)$ be any polynomial tuple satisfying the local nonnegativity inequalities:
+\paragraph{Part (i): Multi-branch chain-sparse weak duality.}
+Let $(\alpha, h, \Uval)$ be any polynomial tuple satisfying the local nonnegativity inequalities:
 \begin{align}
-R_1(x_1, x_2) &:= \alpha_1(x_1) + h_1(x_1)(x_2 - x_1) - V_2\!\left(x_2, \tfrac{x_1+x_2}{2}\right) \ge 0
+R_1(x_1, x_2) &:= \alpha_1(x_1) + h_1(x_1)(x_2 - x_1) - \Uval_2\!\left(x_2, \tfrac{x_1+x_2}{2}\right) \ge 0
 && \forall (x_1, x_2) \in \Bcal_1 := [-1,1]^2, \label{eq:appA_R1}\\
-R_t(x_t, s_t, x_{t+1}) &:= \alpha_t(x_t) + V_t(x_t, s_t) + h_t(x_t, s_t)(x_{t+1} - x_t) \nonumber\\
-&\quad - V_{t+1}\!\left(x_{t+1}, \tfrac{t s_t + x_{t+1}}{t+1}\right) \ge 0
+R_t(x_t, s_t, x_{t+1}) &:= \alpha_t(x_t) + \Uval_t(x_t, s_t) + h_t(x_t, s_t)(x_{t+1} - x_t) \nonumber\\
+&\quad - \Uval_{t+1}\!\left(x_{t+1}, \tfrac{t s_t + x_{t+1}}{t+1}\right) \ge 0
 && \forall (x_t, s_t, x_{t+1}) \in \Bcal_t := [-1,1]^3, \label{eq:appA_Rt}\\
-R_{T,+}(x_T, s_T) &:= \alpha_T(x_T) + V_T(x_T, s_T) - (s_T - K) \ge 0
-&& \forall (x_T, s_T) \in \Bcal_{T,+} := [-1,1]\times[K, 1], \label{eq:appA_RTp}\\
-R_{T,-}(x_T, s_T) &:= \alpha_T(x_T) + V_T(x_T, s_T) - (K - s_T) \ge 0
-&& \forall (x_T, s_T) \in \Bcal_{T,-} := [-1,1]\times[-1, K], \label{eq:appA_RTm}
+R_{T,m}(x_T, s_T) &:= \alpha_T(x_T) + \Uval_T(x_T, s_T) - \phi_m(s_T) \ge 0
+&& \forall (x_T, s_T) \in \Bcal_{T,m} := [-1,1]\times I_m, \label{eq:appA_RTm}
 \end{align}
-where \eqref{eq:appA_Rt} holds for every interior date $t \in \{2,\dots,T-1\}$.
-Fix an arbitrary trajectory $x = (x_1,\dots,x_T) \in [-1,1]^T$, and recursively define its running averages $s_1 := x_1$ and $s_{t+1} := \frac{t s_t + x_{t+1}}{t+1} = \frac{1}{t+1}\sum_{u=1}^{t+1} x_u \in [-1,1]$.
-Because $x_t, s_t, x_{t+1} \in [-1,1]$, every evaluation point $(x_1, x_2) \in \Bcal_1$ and $(x_t, s_t, x_{t+1}) \in \Bcal_t$ lies inside the corresponding certified local box.
-At maturity $t=T$, either $s_T \in [K, 1]$ (in which case $(x_T, s_T) \in \Bcal_{T,+}$ and $|s_T - K| = s_T - K$) or $s_T \in [-1, K]$ (in which case $(x_T, s_T) \in \Bcal_{T,-}$ and $|s_T - K| = K - s_T$).
-Let $\sigma(s_T) \in \{+, -\}$ select the active branch; then
+for all $t \in \{2,\dots,T-1\}$ and all terminal branches $m \in \{1,\dots,M\}$.
+Fix an arbitrary trajectory $x = (x_1,\dots,x_T) \in [-1,1]^T$, and recursively set $s_1 := x_1$ and $s_{t+1} := \frac{t s_t + x_{t+1}}{t+1} = \frac{1}{t+1}\sum_{u=1}^{t+1} x_u \in [-1,1]$.
+Every local point $(x_1, x_2) \in \Bcal_1$ and $(x_t, s_t, x_{t+1}) \in \Bcal_t$ lies inside its certified box, and at maturity $s_T \in I_{m(s_T)}$ for at least one active branch index $m(s_T) \in \{1,\dots,M\}$ with $\phi_{m(s_T)}(s_T) = \phi(s_T)$.
+Summing the active local residuals telescopes every continuation potential $\Uval_2,\dots,\Uval_T$ identically to zero:
 \begin{equation}
 \label{eq:appA_telescope}
-R_1(x_1, x_2) + \sum_{t=2}^{T-1} R_t(x_t, s_t, x_{t+1}) + R_{T,\sigma(s_T)}(x_T, s_T)
-= \sum_{t=1}^T \alpha_t(x_t) + \sum_{t=1}^{T-1} h_t(x_t, s_t)(x_{t+1} - x_t) - |s_T - K|,
+R_1(x_1, x_2) + \sum_{t=2}^{T-1} R_t(x_t, s_t, x_{t+1}) + R_{T,m(s_T)}(x_T, s_T)
+= \sum_{t=1}^T \alpha_t(x_t) + \sum_{t=1}^{T-1} h_t(x_t, s_t)(x_{t+1} - x_t) - \phi(s_T) \ge 0.
 \end{equation}
-because every interior continuation potential $V_t(x_t, s_t)$ ($t=2,\dots,T$) appears once with sign $-1$ at date $t-1$ and once with sign $+1$ at date $t$, telescoping identically to zero (here $h_1(x_1, s_1) \equiv h_1(x_1)$ since $s_1 = x_1$).
-Since each term on the left-hand side of \eqref{eq:appA_telescope} is nonnegative, the global pathwise super-hedging inequality holds pointwise on the entire continuous cube:
-\begin{equation}
-\label{eq:appA_global_sh}
-\sum_{t=1}^T \alpha_t(x_t) + \sum_{t=1}^{T-1} h_t(x_t, s_t)(x_{t+1} - x_t) \ge |s_T - K| \qquad \forall x \in [-1,1]^T.
-\end{equation}
-Now let $\pi \in \Mcal(\mu)$ be any martingale coupling with univariate marginals $\mu_1,\dots,\mu_T$.
-Since $\alpha_t$ and $h_t$ are polynomials on compact sets, they are bounded and Borel measurable.
-Because $S_t = \frac{1}{t}\sum_{u=1}^t X_u$ is measurable with respect to $\Fcal_t := \sigma(X_1,\dots,X_t)$ and $\E_\pi[X_{t+1} - X_t \mid \Fcal_t] = 0$ $\pi$-almost surely, the tower property gives
-\[
-\E_\pi\!\left[h_t(X_t, S_t)(X_{t+1} - X_t)\right] = \E_\pi\!\left[h_t(X_t, S_t)\,\E_\pi[X_{t+1} - X_t \mid \Fcal_t]\right] = 0
-\qquad \forall t \in \{1,\dots,T-1\}.
-\]
-Taking expectations of \eqref{eq:appA_global_sh} under $\pi$ and using $\Law_\pi(X_t) = \mu_t$ yields
-\[
-\sum_{t=1}^T \int_{-1}^1 \alpha_t(x_t)\,d\mu_t(x_t) \ge \E_\pi[|S_T - K|].
-\]
-Taking the supremum over $\pi \in \Mcal(\mu)$ establishes $\sum_{t=1}^T \int \alpha_t\,d\mu_t \ge \Vstar(\mu)$.
-(The same argument extends immediately to any Markovian payoff $c(x_T, s_T)$ partitioned into polynomial pieces on semi-algebraic subdomains covering $\Bcal_T$.)
+Now let $\pi \in \Mcal(\mu)$ be any martingale coupling. Because $\alpha_t$ and $h_t$ are polynomials on compact sets, they are bounded and Borel measurable; since $S_t$ is $\Fcal_t := \sigma(X_1,\dots,X_t)$-measurable and $\E_\pi[X_{t+1} - X_t \mid \Fcal_t] = 0$ $\pi$-a.s., the tower property yields $\E_\pi[h_t(X_t, S_t)(X_{t+1} - X_t)] = 0$.
+Taking expectations of \eqref{eq:appA_telescope} under $\pi$ and taking the supremum over $\pi \in \Mcal(\mu)$ gives $\sum_{t=1}^T \int_{-1}^1 \alpha_t(x_t)\,d\mu_t(x_t) \ge \Vstar(\mu)$.
 
-\paragraph{Part (ii): Soundness of independent post-hoc verification and local cash repair.}
-Let $(w, \{Q_{b,J}\})$ be any finite binary floating-point candidate returned by an SDP solver (regardless of termination status, including \texttt{optimal\_inaccurate}), where $w$ stacks all polynomial coefficients of $(\alpha, h, V)$ and $Q_{b,J} = Q_{b,J}^\top \in \R^{q_{b,J}\times q_{b,J}}$ is the Gram matrix for block $b \in \mathcal{B}$ and generator subset $J \subseteq \{1,\dots,d_b\}$.
-Because every IEEE-754 binary64 float is an exact dyadic rational $m \cdot 2^{-e} \in \Q$, the verifier interprets $w$ and every $Q_{b,J}$ without any rounding error as exact rational arrays.
+\paragraph{Part (ii): Soundness of strict fail-closed post-hoc verification and local cash repair.}
+Let $(w, \{Q_{b,J}\})$ be any finite binary floating-point candidate returned by an SDP solver (regardless of termination status, including inaccurate iterates), where $w$ stacks the coefficients of $(\alpha, h, \Uval)$ and $Q_{b,J} = Q_{b,J}^\top \in \R^{q_{b,J}\times q_{b,J}}$ is the Gram matrix for block $b$ and generator subset $J \subseteq \{1,\dots,d_b\}$.
+Because every finite IEEE-754 binary64 number is an exact dyadic rational $m \cdot 2^{-e} \in \Q$, the strict verifier casts $w$, every $Q_{b,J}$, the branch endpoints $u_m, v_m$, the payoff coefficients $a_m, b_m$, and all evaluation moments (exact rational moments or exact dyadic empirical moments $\hat{m}_{t,k} = \frac{1}{n}\sum_{i=1}^n T_k(X_t^{(i)}) \in \Q$) into exact rational arithmetic without rounding error.
+Any non-finite input, singular factorization, or arithmetic failure causes the verifier to abort fail-closed (\texttt{verification\_failed}, with no unverified fallback).
 
-\emph{Step 1: Exact lower bound on Gram eigenvalues via dyadic Cholesky and Gershgorin.}
-For each symmetric Gram matrix $Q := Q_{b,J} \in \Q^{q\times q}$ ($q := q_{b,J}$), the verifier proposes a numerical shift $\tau \ge 0$ and computes a floating-point lower-triangular factor $L$ of $Q + \tau I$, then converts $L$ to an exact dyadic rational matrix $L \in \Q^{q\times q}$ and forms the exact rational residual $D := Q - L L^\top \in \Q^{q\times q}$.
-Let
+\emph{Step 1: Exact rational Gram lower bound via dyadic Cholesky and Gershgorin.}
+For each symmetric $Q := Q_{b,J} \in \Q^{q\times q}$ ($q := q_{b,J}$), the verifier forms a numerical shift $\tau \ge 0$ and floating-point lower-triangular factor $L$ of $Q + \tau I$, casts $L$ to an exact dyadic rational matrix $L \in \Q^{q\times q}$, and computes the exact rational discrepancy $D := Q - L L^\top \in \Q^{q\times q}$.
+Setting
 \[
-\tau_{\mathrm{Gersh}} := \max_{1 \le i \le q} \left( \sum_{j=1}^q |D_{ij}| - |D_{ii}| - D_{ii} \right)
-= \max_{1 \le i \le q} \left( -D_{ii} + \sum_{j \ne i} |D_{ij}| \right) \in \Q,
+\tau_{\mathrm{Gersh}} := \max_{1 \le i \le q} \left( -D_{ii} + \sum_{j \ne i} |D_{ij}| \right) \in \Q,
+\qquad
+\tau_{b,J} := \max(0, \tau_{\mathrm{Gersh}}) \in \Q_{\ge 0}
 \]
-and set $\tau_{b,J} := \max(\tau, \tau_{\mathrm{Gersh}}) \in \Q_{\ge 0}$.
-By Gershgorin's circle theorem applied to the symmetric matrix $D$, every eigenvalue $\lambda$ of $D$ satisfies
-\[
-\lambda \ge \min_{1 \le i \le q} \left( D_{ii} - \sum_{j \ne i} |D_{ij}| \right) = -\tau_{\mathrm{Gersh}} \ge -\tau_{b,J}.
-\]
-Therefore $D + \tau_{b,J} I \succeq 0$. Since $L L^\top \succeq 0$ identically over $\R$, we obtain the exact rational certificate
+(or $\max(\tau, \tau_{\mathrm{Gersh}}) \ge \tau_{\mathrm{Gersh}}$), Gershgorin's circle theorem implies every eigenvalue of $D$ is at least $-\tau_{\mathrm{Gersh}} \ge -\tau_{b,J}$, so $D + \tau_{b,J} I \succeq 0$. Since $L L^\top \succeq 0$ identically over $\R$, we obtain the exact rational PSD certificate
 \begin{equation}
 \label{eq:appA_psd_shift}
 Q_{b,J} + \tau_{b,J} I = L L^\top + (D + \tau_{b,J} I) \succeq 0.
 \end{equation}
 
-\emph{Step 2: Exact local polynomial residual and basis energy bound.}
-In block $b$ on box $\Bcal_b \subseteq [-1,1]^{d_b}$, let $g_{b,J}(z) := \prod_{j \in J} g_{b,j}(z)$ be the product of quadratic box generators, with exact rational box maximum
-\[
-M_{b,J} := \max_{z \in \Bcal_b} g_{b,J}(z) = \prod_{j \in J} M_{b,j},
-\]
-where $M_{b,j} = 1$ for $1-z_j^2$ on $[-1,1]$, $M_{b,2}^+ = (1-K)^2/4$ for $(s_T-K)(1-s_T)$ on $[K,1]$, and $M_{b,2}^- = (K+1)^2/4$ for $(s_T+1)(K-s_T)$ on $[-1,K]$.
-Clearly $0 \le g_{b,J}(z) \le M_{b,J}$ for all $z \in \Bcal_b$.
-Let $m_{b,J}(z) \in \R^{q_{b,J}}$ be the vector of $d_b$-variate tensor Chebyshev polynomials $T_\beta(z) = \prod_{j=1}^{d_b} T_{\beta_j}(z_j)$ of total degree $\le \dcert/2 - |J|$.
-Because $|T_k(u)| \le 1$ for all $u \in [-1,1]$ and all $k \ge 0$, every entry satisfies $|T_\beta(z)| \le 1$, so $\|m_{b,J}(z)\|_2^2 \le q_{b,J}$ on $\Bcal_b$.
-Combining this with \eqref{eq:appA_psd_shift} yields, for every $z \in \Bcal_b$,
+\emph{Step 2: Exact Chebyshev residual and basis energy bound.}
+On block box $\Bcal_b \subseteq [-1,1]^{d_b}$, let $g_{b,J}(z) := \prod_{j \in J} g_{b,j}(z)$ be the product of quadratic box generators ($1 - z_j^2$ on $[-1,1]$ with maximum $M_{b,j} = 1$, or $(s_T - u_m)(v_m - s_T)$ on terminal branch $I_m = [u_m, v_m]$ with exact rational maximum $M_{b,2}^{(m)} = (v_m - u_m)^2/4 \in \Q$).
+Then $0 \le g_{b,J}(z) \le M_{b,J} := \prod_{j \in J} M_{b,j}$ everywhere on $\Bcal_b$.
+Every entry of the $d_b$-variate tensor Chebyshev basis vector $m_{b,J}(z) \in \R^{q_{b,J}}$ satisfies $|T_\beta(z)| \le 1$ on $[-1,1]^{d_b}$, so $\|m_{b,J}(z)\|_2^2 \le q_{b,J}$.
+Combining this with \eqref{eq:appA_psd_shift} gives, for all $z \in \Bcal_b$,
 \begin{equation}
 \label{eq:appA_gram_lower}
-g_{b,J}(z)\, m_{b,J}(z)^\top Q_{b,J} m_{b,J}(z)
-= g_{b,J}(z)\, m_{b,J}(z)^\top (Q_{b,J} + \tau_{b,J} I) m_{b,J}(z) - \tau_{b,J} g_{b,J}(z)\|m_{b,J}(z)\|_2^2
-\ge - M_{b,J} q_{b,J} \tau_{b,J}.
+g_{b,J}(z)\, m_{b,J}(z)^\top Q_{b,J} m_{b,J}(z) \ge - M_{b,J} q_{b,J} \tau_{b,J}.
 \end{equation}
-Next, using exact rational Chebyshev multiplication maps (\texttt{CoeffMap.exact}), the verifier computes the exact Chebyshev coefficient vector $\mathrm{res}_b \in \Q^{N_b}$ of the polynomial discrepancy
+Using exact rational Chebyshev multiplication tables, the verifier computes the exact coefficient vector $\mathrm{res}_b \in \Q^{N_b}$ of $\mathrm{res}_b(z) := R_b(z) - \sum_J g_{b,J}(z)\, m_{b,J}(z)^\top Q_{b,J} m_{b,J}(z) = \sum_\gamma \mathrm{res}_{b,\gamma} T_\gamma(z)$.
+Since $|T_\gamma(z)| \le 1$, we have $|\mathrm{res}_b(z)| \le \|\mathrm{res}_b\|_1 := \sum_\gamma |\mathrm{res}_{b,\gamma}| \in \Q_{\ge 0}$ on $\Bcal_b$.
+Therefore, setting
 \[
-\mathrm{res}_b(z) := R_b(z) - \sum_J g_{b,J}(z)\, m_{b,J}(z)^\top Q_{b,J} m_{b,J}(z)
-= \sum_\gamma \mathrm{res}_{b,\gamma} T_\gamma(z).
+\Delta_b := \|\mathrm{res}_b\|_1 + \sum_J M_{b,J} q_{b,J} \tau_{b,J} \in \Q_{\ge 0}
 \]
-Again since $|T_\gamma(z)| \le 1$ on $\Bcal_b \subseteq [-1,1]^{d_b}$,
-\begin{equation}
-\label{eq:appA_res_lower}
-|\mathrm{res}_b(z)| \le \sum_\gamma |\mathrm{res}_{b,\gamma}| =: \|\mathrm{res}_b\|_1 \in \Q_{\ge 0}
-\qquad \forall z \in \Bcal_b.
-\end{equation}
-Summing \eqref{eq:appA_gram_lower} over $J$ and combining with \eqref{eq:appA_res_lower} proves that for
-\[
-\Delta_b := \|\mathrm{res}_b\|_1 + \sum_J M_{b,J} q_{b,J} \tau_{b,J} \in \Q_{\ge 0},
-\]
-we have $R_b(z) + \Delta_b \ge 0$ for every $z \in \Bcal_b$.
+guarantees $R_b(z) + \Delta_b \ge 0$ for every $z \in \Bcal_b$.
 
-\emph{Step 3: Shared terminal cash repair and outward rounding.}
-For each non-terminal date $t \in \{1,\dots,T-1\}$, replacing the constant term $\alpha_{t,0}$ by $\tilde{\alpha}_{t,0} := \mathrm{up}(\alpha_{t,0} + \Delta_t)$ (rounded toward $+\infty$ in IEEE-754) shifts $R_t$ upward by $\tilde{\alpha}_{t,0} - \alpha_{t,0} \ge \Delta_t$, ensuring $\tilde{R}_t \ge 0$ on $\Bcal_t$.
-At maturity $t=T$, setting $\Delta_T := \max(\Delta_{T,+}, \Delta_{T,-})$ and $\tilde{\alpha}_{T,0} := \mathrm{up}(\alpha_{T,0} + \Delta_T)$ shifts \emph{both} terminal split blocks upward by at least $\Delta_T$, guaranteeing $\tilde{R}_{T,+} \ge 0$ on $\Bcal_{T,+}$ and $\tilde{R}_{T,-} \ge 0$ on $\Bcal_{T,-}$ simultaneously with a single shared cash repair.
-The total local cash repair is $\Drep := \sum_{t=1}^{T-1} \Delta_t + \Delta_T \ge 0$.
-By Part (i), the repaired tuple $(\tilde{\alpha}, h, V)$ is globally feasible on $[-1,1]^T$, so
-\[
-\Vstar(\mu) \le \sum_{t=1}^T \int_{-1}^1 \tilde{\alpha}_t(x_t)\,d\mu_t(x_t) \le \Vcert,
-\]
-where $\Vcert$ is computed in exact rational arithmetic (with 55-digit decimal upward rounding \texttt{ROUND\_CEILING} for the saved decimal output).
-In \lipwone\ mode, the identical block-margin verification applies to each univariate derivative block $L_t \pm \alpha'_t(x_t) \ge 0$ on $[-1,1]$, adding $\Delta_{L,t} := \max(\Delta_{L,t,+}, \Delta_{L,t,-})$ to $L_t$ so that $\tilde{L}_t \ge \|\tilde{\alpha}'_t\|_\infty$ holds rigorously everywhere on $[-1,1]$.
+\emph{Step 3: Shared multi-branch cash repair, actual upward-rounded shift, and outward statistical rounding.}
+For each non-terminal date $t \in \{1,\dots,T-1\}$, replacing $\alpha_{t,0}$ by $\tilde{\alpha}_{t,0} := \mathrm{fl}_\uparrow(\alpha_{t,0} + \Delta_t)$ (IEEE-754 rounding toward $+\infty$) yields an exact rational actual cash increment $\Delta_t^{\mathrm{act}} := \tilde{\alpha}_{t,0} - \alpha_{t,0} \ge \Delta_t$, ensuring $\tilde{R}_t \ge 0$ everywhere on $\Bcal_t$.
+At maturity $t = T$, setting the shared terminal margin $\Delta_T := \max_{1 \le m \le M} \Delta_{T,m}$ and $\tilde{\alpha}_{T,0} := \mathrm{fl}_\uparrow(\alpha_{T,0} + \Delta_T)$ yields $\Delta_T^{\mathrm{act}} := \tilde{\alpha}_{T,0} - \alpha_{T,0} \ge \Delta_T \ge \Delta_{T,m}$ simultaneously for all $M$ branches, guaranteeing $\tilde{R}_{T,m} \ge 0$ on every $\Bcal_{T,m}$.
+The total exact actual cash repair is $\Drep := \sum_{t=1}^T \Delta_t^{\mathrm{act}} \in \Q_{\ge 0}$.
+By Part (i), $(\tilde{\alpha}, h, \Uval)$ is deterministically pathwise feasible on $[-1,1]^T$.
+Evaluating $\sum_{t=1}^T \int \tilde{\alpha}_t\,d\mu_t$ in exact rational arithmetic (and, for finite-sample modes, adding outward-rounded 55-digit \texttt{ROUND\_CEILING} statistical radii computed via exact rational $1/\delta$ and outward-incremented logarithm/square-root operations) produces a certified upper bound $\Vcert$ satisfying $\Vstar(\mu) \le \Vcert$ deterministically under exact moments and with probability at least $1-\delta$ under finite-sample modes.
+In \lipwone\ mode, the same block verification is applied to $L_t \pm \alpha'_t(x_t) \ge 0$ on $[-1,1]$, adding $\Delta_{L,t} := \max(\Delta_{L,t,+}, \Delta_{L,t,-})$ to $L_t$ so $\tilde{L}_t \ge \|\tilde{\alpha}'_t\|_\infty$ holds globally.
+
+\emph{Remark on solver suboptimality.}
+Because the verifier certifies the \emph{returned} iterate $(\tilde{\alpha}, h, \Uval)$ directly without invoking the solver's dual feasibility or optimality claims, the validity inequality $\Vstar(\mu) \le \Vcert$ is completely independent of solver termination status or interior-point suboptimality $\eta_{\mathrm{sol}}$. In contrast, upper bounds on \emph{excess risk} relative to the exact conic infimum (as in \Cref{thm:stats}) retain the uncertified optimization residual $\eta_{\mathrm{sol}} \ge 0$ whenever the solver terminates inaccurately.
 \end{proof}
 
-\subsection{Independent Witness Verification Protocol}
+\subsection{Standalone Zero-Solver Witness Replay Protocol}
 \label{app:witness_protocol}
 
-As an end-to-end replay check independent of the SDP solver, we archive a representative three-period certificate (\texttt{results/exp1/witness\_verification.json}; Family B$^+$, $T=3$, $r=4$, $K=0.15$, Schm\"udgen cone, rational moments).
-Clarabel converges in $15$ iterations ($0.0182$\,s solver time, $249$ variables, $190$ Gram entries, max PSD size $10$, primal residual $6.91\times 10^{-11}$, dual residual $4.22\times 10^{-11}$).
-Independent exact rational replay computes block margins:
-initial block $6.357\times 10^{-10}$ (residual $\ell_1$ $1.343\times 10^{-13}$), interior block $1.273\times 10^{-9}$ (residual $\ell_1$ $4.760\times 10^{-13}$), terminal plus block $1.053\times 10^{-10}$ (residual $\ell_1$ $1.362\times 10^{-13}$), and terminal minus block $1.177\times 10^{-10}$ (residual $\ell_1$ $1.793\times 10^{-13}$), for a total cash repair $\Drep = 2.027 \times 10^{-9}$ and certified 55-digit decimal price \texttt{0.330344554155524...}.
-Subsequent adversarial auditing ($100{,}000$ uniform random points plus $200$ multi-start PGD trajectories per local block and globally on $[-1,1]^3$, seed $2027$) records exact $0.0$ local and $0.0$ global violation.
+To verify soundness completely independently of the SDP solver and of third-party numerical libraries, we export self-contained rational JSON certificates and replay them with a standalone standard-library-only script invoked under \texttt{python3 -S} (disabling site-packages and invoking no optimizer).
+Across four revision witnesses spanning exact-moment and finite-sample regimes as well as discrete, continuous $C^3$, and non-convex butterfly payoffs, standalone \texttt{python3 -S} replay reproduces every 55-digit certified decimal objective character-for-character, and independent multi-start PGD plus random-point adversarial auditing records exact $0.0$ local and $0.0$ global path violation on all four files (\Cref{tab:witness_replays}).
+In addition, the earlier archived Family~B$^+$ witness (\texttt{results/exp1/witness\_verification.json}, $T=3$, $r=4$, $\strike=0.15$) likewise replays with repair $\Drep = 2.027\times 10^{-9}$ and $0.0$ adversarial violation.
+
+\begin{table}[ht]
+\centering
+\caption{Standalone zero-solver witness replays verified under \texttt{python3 -S} (standard library only, exact 55-digit match with full audit). Source: \texttt{results/revision/r3\_stdlib\_replay.jsonl} and \texttt{r3\_witness\_replay.jsonl}.}
+\label{tab:witness_replays}
+\begin{footnotesize}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcc}
+\toprule
+Witness file & Regime & Certified obj.\ (prefix) & Local / Global PGD \\
+\midrule
+\texttt{witness\_h1\_exact.json} & H1 ($T=3$, exact) & \texttt{0.327258601380...} & $0.0$ / $0.0$ \\
+\texttt{witness\_h1\_sample.json} & H1 ($T=3$, sample) & \texttt{0.364284517043...} & $0.0$ / $0.0$ \\
+\texttt{witness\_h1\_cont\_sample.json} & H1-cont ($T=3$, sample) & \texttt{0.364806041234...} & $0.0$ / $0.0$ \\
+\texttt{witness\_h2a\_exact.json} & H2a ($T=3$, exact) & \texttt{0.026920323601...} & $0.0$ / $0.0$ \\
+\bottomrule
+\end{tabular}
+\end{footnotesize}
+\end{table}

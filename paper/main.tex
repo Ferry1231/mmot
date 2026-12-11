@@ -34,12 +34,12 @@
 \theoremstyle{remark}
 \newtheorem{remark}{Remark}
 
-\icmltitlerunning{Certifiable Path-Dependent Martingale Optimal Transport via Chain-Sparse SOS}
+\icmltitlerunning{Certified Martingale Transport via Chain-SOS}
 
 \begin{document}
 
 \twocolumn[
-  \icmltitle{Certifiable Path-Dependent Martingale Optimal Transport via Chain-Sparse Sum-of-Squares: Approximation, Statistical Decoupling, and Horizon Scaling}
+  \icmltitle{Chain-Sparse Sum-of-Squares Certificates for Data-Driven Martingale Transport}
 
   \icmlsetsymbol{equal}{*}
 
@@ -58,11 +58,12 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Computing rigorously certified super-hedging upper bounds for multi-period path-dependent Martingale Optimal Transport (MMOT) remains challenging: grid and neural solvers suffer severe off-grid path violations or exponential covering blow-up, while dense Sum-of-Squares (SOS) hierarchies explode combinatorially in the horizon $T$.
-We propose a certify-first chain-sparse SOS framework that decouples Markovian path-dependent dual constraints into $T+1$ local Putinar/Schm\"udgen blocks of dimension at most $3$ linked only across adjacent dates, paired with an exact rational dyadic-Cholesky/Gershgorin verifier ensuring global validity on $[-1,1]^T$ regardless of SDP solver tolerances.
-Using a factor-$1$ zero-loss Bernstein SOS dominance identity, we prove $O(T r^{-1})$ certified convergence for $C^{1,1}$ duals, a rigorous $O(T r^{-1/2})$ rate for general Lipschitz payoffs, and a matching $\Omega(r^{-1})$ lower bound for all degree-$r$ moment methods.
-Under independent marginal sampling, we prove unregularized empirical duals are almost surely unbounded below, and establish $(1-\delta)$-valid certified excess-risk bounds for Chebyshev $\ell_1$, Lipschitz--$W_1$, and sample-split estimators whose statistical slack decouples from the $O(r^6)$ Gram size (scaling only as $\sqrt{\log(2Tr/\delta)}$ times static $\ell_1$ norm), matched by an $\Omega(n^{-1/2})$ Le Cam lower bound.
-We prove exact linear-in-horizon $O(T r^6)$ storage with constant max PSD size and temporal bandwidth $1$; across $4{,}800$ statistical runs and horizons up to $T=16$, Chain-SOS achieves $100\%$ certified coverage, $24$--$323\times$ tighter Price of Certification than certified Neural MOT, and solves $T=16, r=6$ in under $5.1$\,s ($<0.08$\,s verify) where Dense SOS fails from $T=6$.
+We study globally certified super-hedging upper bounds for multi-period path-dependent Martingale Optimal Transport (MMOT) from exact marginal moments or finite independent marginal samples.
+Existing grid, entropic, and neural solvers suffer off-grid continuous-box violations or exponential covering blow-up when certified globally, while dense pathwise Sum-of-Squares (SOS) hierarchies grow combinatorially in horizon $T$.
+We prove lossless Markovian chain localization on compact boxes, decoupling $T$-period dual inequalities into local Putinar or Schm\"udgen blocks of dimension at most three linked only across adjacent dates, paired with a fail-closed exact rational dyadic-Cholesky and Gershgorin verifier guaranteeing deterministic pathwise validity on $[-1,1]^T$ independently of solver status.
+Using unit-factor Bernstein dominance, we prove $O(T/r)$ convergence for $C^{1,1}$ chain duals, $O(T/\sqrt{r})$ for Lipschitz-regular near-optimal chain duals, and an exact-moment $\Omega(r^{-1})$ information barrier.
+Under independent marginal sampling, we prove unregularized empirical duals are almost surely unbounded below, establish $(1-\delta)$-valid degree-decoupled excess-risk bounds via a Bernstein--Parseval complexity bound, and prove an $\Omega((nT)^{-1/2})$ Le Cam lower bound.
+Fixed-degree Gram storage scales as $\Theta(r^4 + (T-2)r^6)$ with constant max PSD size $\tbinom{\lceil r/2\rceil+3}{3}$, scaling to $T=32$ in $14.3$\,s ($0.13$\,s verify) while strictly outperforming static, LP, and tuned neural baselines across hard dynamic and continuous $C^3$ benchmarks.
 \end{abstract}
 
 \input{sections/sec1_intro}
@@ -73,13 +74,13 @@ We prove exact linear-in-horizon $O(T r^6)$ storage with constant max PSD size a
 \input{sections/sec6_conclusion}
 
 \section*{Impact Statement}
-This paper advances the mathematical theory and certified computation of Martingale Optimal Transport via sparse Sum-of-Squares optimization.
-Its primary applications lie in model-free risk bounding and quantitative finance, where mathematically sound upper bounds help prevent silent under-estimation of tail hedging exposure.
+This paper advances the mathematical theory and rigorously verified computation of path-dependent Martingale Optimal Transport via sparse Sum-of-Squares optimization.
+Its primary applications lie in model-free risk bounding and quantitative finance, where mathematically sound super-hedging upper bounds help prevent silent underestimation of tail hedging exposure due to discretization or optimization artifacts.
 We foresee no direct negative societal impacts beyond standard considerations for quantitative optimization tools.
 
 \section*{AI Disclosure Statement}
-AI coding and writing assistants were used during the preparation of this manuscript for LaTeX drafting and formatting, figure-generation scripting, and line-by-line auditing of algebraic derivations, numerical table transcription against sealed CSV archives, and citation consistency.
-All mathematical claims, proof steps, experimental designs, and verified numerical results were independently checked and remain the sole responsibility of the authors.
+AI coding and writing assistants were used during manuscript preparation for LaTeX drafting and formatting, plotting and table-export scripting, and systematic auditing of algebraic steps, numerical transcription against experimental archives, and bibliographic metadata.
+All mathematical theorems, proof arguments, experimental protocols, and verified numerical results were independently checked and remain the sole responsibility of the authors.
 
 \bibliography{refs}
 \bibliographystyle{icml2027}
@@ -87,6 +88,15 @@ All mathematical claims, proof steps, experimental designs, and verified numeric
 \newpage
 \appendix
 \onecolumn
+
+\section*{Proof and Appendix Map}
+The appendices provide complete proofs, diagnostics, and full experimental tables supporting every claim in the main text:
+\textbf{\Cref{app:duality}} summarizes our disambiguated notation (\Cref{tab:notation}), proves Lossless Markovian Chain Localization (\Cref{prop:chain_localization}) and Multi-Branch Weak Duality and Strict Post-Hoc Verification (\Cref{prop:chain_duality}), and documents our four standalone zero-solver witness replays (\Cref{tab:witness_replays}).
+\textbf{\Cref{app:dominance}} proves Signed-Tensor Chebyshev and Unit-Factor Bernstein Dominance (\Cref{lem:dominance}) and reports polynomial operator and moment-separation diagnostics (\Cref{tab:op_diagnostics,tab:op_barrier}, \Cref{fig:app_op_mart,fig:app_op_transfer}).
+\textbf{\Cref{app:approx}} proves Direct Chain-SOS Approximation Rates (\Cref{thm:approx}) and the Exact-Moment $\Omega(r^{-1})$ Information Barrier (\Cref{thm:lower_bound}).
+\textbf{\Cref{app:statistics}} proves Empirical Dual Unboundedness (\Cref{prop:unbounded}), Degree-Decoupled Finite-Sample Certified Risk (\Cref{thm:stats}), the End-to-End Bernstein--Parseval Corollary (\Cref{cor:end_to_end}), and the $\Omega((nT)^{-1/2})$ Le Cam Lower Bound (\Cref{prop:lecam}).
+\textbf{\Cref{app:complexity}} proves Fixed-Degree Linear-in-Horizon Complexity and Exact Gram Counting (\Cref{thm:scaling}).
+\textbf{\Cref{app:experiments}} provides complete experimental tables across all benchmark suites (E0--E4), per-run timing breakdowns, solver environment details, and a mapping between paper method names and code identifiers.
 
 \input{appendix/appA_duality_cert}
 \input{appendix/appB_stage0_dominance}
