@@ -15,8 +15,8 @@ Sum-of-Squares (SOS) hierarchies \cite{lasserre2001global,parrilo2003semidefinit
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig1_schematic.pdf}
-\caption{\textbf{Chain-Sparse SOS architecture and dual-layer certification.} (a) Markovian potentials $\Uval_t(x_t, s_t)$ replace a $T$-variate dense SOS block with bandwidth-$1$ 2D/3D boxes and $M$-branch terminal splitting, keeping max PSD size $\tbinom{\ell+3}{3}$ independent of $T$. (b) Fail-closed exact rational verification separates deterministic continuous-box validity (Layer 1) from outward-rounded $(1-\delta)$ statistical bounds (Layer 2).}
+\includegraphics[width=\textwidth]{figures/fig1_teaser.pdf}
+\caption{\textbf{Chain-Sparse SOS localization and dual-layer certification.} (a) Bandwidth-$1$ potentials $\Uval_t(x_t, s_t)$ localize $T$-variate SOS into $\le 3$-D blocks with $M$-branch splits, max PSD $\tbinom{\ell+3}{3}$, and tridiagonal Schur sparsity. (b) Layer~1 lifts $R_b$ via rational dyadic-Cholesky/Gershgorin repair $+\Delta_b$ on $[-1,1]^T$. (c) Layer~2 adds outward statistical slack decoupled from $\Theta(r^6)$ Gram size.}
 \label{fig:schematic}
 \end{figure*}
 

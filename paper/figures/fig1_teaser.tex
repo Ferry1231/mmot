@@ -1,0 +1,339 @@
+\documentclass[tikz,border=2pt]{standalone}
+
+% Match ICML 2027 manuscript fonts exactly (icml2027.sty uses times + amsmath/amssymb)
+\usepackage{times}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta,
+  positioning,
+  calc,
+  fit,
+  backgrounds,
+  shapes.geometric,
+  decorations.pathreplacing,
+  patterns
+}
+
+% Editorial / Nature-ICML Color Palette
+\definecolor{CanvasBG}{HTML}{F8FAFC}
+\definecolor{CanvasBorder}{HTML}{CBD5E1}
+\definecolor{Navy}{HTML}{1B4F72}
+\definecolor{NavyTint}{HTML}{EAF2F8}
+\definecolor{Coral}{HTML}{C0392B}
+\definecolor{CoralDark}{HTML}{922B21}
+\definecolor{CoralTint}{HTML}{FDEDEC}
+\definecolor{Teal}{HTML}{117A65}
+\definecolor{TealMid}{HTML}{16A085}
+\definecolor{TealTint}{HTML}{E8F8F5}
+\definecolor{Charcoal}{HTML}{1E293B}
+\definecolor{Slate}{HTML}{475569}
+\definecolor{SlateLight}{HTML}{94A3B8}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=0.955cm,
+  >=Stealth,
+  every node/.style={font=\rmfamily, text=Charcoal, inner sep=1pt},
+  panelcard/.style={fill=CanvasBG, draw=CanvasBorder, line width=0.6pt, rounded corners=3pt},
+  vecarrow/.style={-{Stealth[length=4pt,width=3.2pt]}, line width=0.85pt},
+  smallarrow/.style={-{Stealth[length=3.4pt,width=2.6pt]}, line width=0.75pt},
+]
+
+% =========================================================================
+% OUTER PANEL FRAMES & SYNCHRONIZED HEADERS (Exact 17.00 cm x 6.38 cm)
+% Clean hairline gutters (no cramped inter-panel arrows)
+% =========================================================================
+% Panel (a): x in [0.00, 7.54]   (width 7.54 cm)
+% Panel (b): x in [7.74, 12.27]  (width 4.53 cm)
+% Panel (c): x in [12.47, 17.00] (width 4.53 cm)
+\draw[panelcard] (0.00, 0.00) rectangle (7.54, 5.92);
+\draw[panelcard] (7.74, 0.00) rectangle (12.27, 5.92);
+\draw[panelcard] (12.47, 0.00) rectangle (17.00, 5.92);
+
+% Synchronized horizontal header baseline at y = 6.08
+\node[font=\fontsize{8.5}{9.5}\selectfont\bfseries, anchor=base] at (3.77, 6.08)
+  {(a) Dense vs.\ Chain-Sparse Localization};
+\node[font=\fontsize{8.5}{9.5}\selectfont\bfseries, anchor=base] at (10.005, 6.08)
+  {(b) Layer 1: Deterministic Repair};
+\node[font=\fontsize{8.5}{9.5}\selectfont\bfseries, anchor=base] at (14.735, 6.08)
+  {(c) Layer 2: Statistical Certificate};
+
+% =========================================================================
+% PANEL (a): DENSE VS. CHAIN-SPARSE LOCALIZATION
+% =========================================================================
+
+% --- Top Contrast Strip: Dense Pathwise SOS (generous 4 pt bottom padding) ---
+\draw[fill=CoralTint, draw=Coral!55, line width=0.55pt, rounded corners=2.2pt]
+  (0.16, 4.42) rectangle (7.38, 5.76);
+
+% Miniature giant dense coral matrix (0.74 x 0.74 cm)
+\begin{scope}[shift={(0.54, 4.88)}]
+  \fill[Coral!20] (0,0) rectangle (0.74,0.74);
+  \foreach \k in {1,...,7} {
+    \draw[Coral!42, line width=0.22pt] (0, 0.74*\k/8) -- (0.74, 0.74*\k/8);
+    \draw[Coral!42, line width=0.22pt] (0.74*\k/8, 0) -- (0.74*\k/8, 0.74);
+  }
+  \fill[Coral!32, opacity=0.65] (0,0.74) -- (0.12,0.74) -- (0.74,0.12) -- (0.74,0) -- (0.62,0) -- (0,0.62) -- cycle;
+  \draw[Coral, line width=0.7pt] (0,0) rectangle (0.74,0.74);
+  \node[font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=CoralDark, anchor=north] at (0.37, -0.08)
+    {$6{,}545{\times}6{,}545$};
+\end{scope}
+
+% Tiny 5-node dense clique K_5 icon
+\begin{scope}[shift={(2.26, 5.25)}]
+  \foreach \i in {0,...,4} {
+    \coordinate (c\i) at ({90 + 72*\i}:0.31);
+  }
+  \foreach \i in {0,...,3} {
+    \pgfmathtruncatemacro{\jstart}{\i+1}
+    \foreach \j in {\jstart,...,4} {
+      \draw[Coral!75, line width=0.42pt] (c\i) -- (c\j);
+    }
+  }
+  \foreach \i in {0,...,4} {
+    \fill[Coral] (c\i) circle (1.2pt);
+  }
+  \node[font=\fontsize{6.2}{7.0}\selectfont, text=CoralDark, anchor=north] at (0, -0.45)
+    {$K_T$ clique};
+\end{scope}
+
+% Dense SOS 2-line concise text
+\node[anchor=west, align=left, font=\fontsize{7.5}{9.8}\selectfont] at (2.98, 5.10) {%
+  \textbf{\color{CoralDark}Dense Pathwise SOS} {\fontsize{6.9}{8.2}\selectfont\color{Slate}($[-1,1]^T$)}\\
+  {\fontsize{7.0}{8.6}\selectfont $53.5\mathrm{M}$ Gram entries $\cdot$ \textbf{\color{Coral}OOM / Timeout}}%
+};
+
+% --- Lower Area: Chain-Sparse SOS ---
+\node[anchor=west, font=\fontsize{7.1}{8.0}\selectfont\bfseries, text=Navy] at (0.16, 4.14)
+  {Chain-Sparse SOS {\mdseries\color{Slate}(bandwidth-$1$, max PSD $\tbinom{\ell+3}{3}$ indep.\ of $T$)}};
+
+% Node 1: Init (t=1) [0.16, 1.36] (width 1.20 cm)
+\draw[fill=NavyTint, draw=Navy, line width=0.7pt, rounded corners=2.2pt]
+  (0.16, 2.34) rectangle (1.36, 3.86);
+\node[font=\fontsize{6.2}{7.2}\selectfont\bfseries, text=Navy] at (0.76, 3.67) {Init ($t{=}1$)};
+\begin{scope}[shift={(0.58, 2.88)}]
+  \fill[Navy!22] (0,0) rectangle (0.36,0.36);
+  \foreach \k in {1,2} {
+    \draw[Navy!50, line width=0.25pt] (0, 0.36*\k/3) -- (0.36, 0.36*\k/3);
+    \draw[Navy!50, line width=0.25pt] (0.36*\k/3, 0) -- (0.36*\k/3, 0.36);
+  }
+  \draw[Navy, line width=0.65pt] (0,0) rectangle (0.36,0.36);
+\end{scope}
+\node[font=\fontsize{6.5}{7.4}\selectfont, text=Slate] at (0.76, 2.54) {$[-1,1]^2$};
+
+% Node 2: Interior (2 <= t < T) [1.94, 3.74] (width 1.80 cm — generous inner padding!)
+\draw[fill=NavyTint, draw=Navy, line width=0.7pt, rounded corners=2.2pt]
+  (1.94, 2.34) rectangle (3.74, 3.86);
+\node[font=\fontsize{5.85}{7.0}\selectfont\bfseries, text=Navy] at (2.84, 3.67) {Interior ($2{\le}t{<}T$)};
+\begin{scope}[shift={(2.16, 2.85)}]
+  \fill[Navy!24] (0,0) rectangle (0.42,0.42);
+  \foreach \k in {1,2,3} {
+    \draw[Navy!55, line width=0.24pt] (0, 0.42*\k/4) -- (0.42, 0.42*\k/4);
+    \draw[Navy!55, line width=0.24pt] (0.42*\k/4, 0) -- (0.42*\k/4, 0.42);
+  }
+  \draw[Navy, line width=0.65pt] (0,0) rectangle (0.42,0.42);
+\end{scope}
+\node[anchor=west, align=left, font=\fontsize{6.3}{7.4}\selectfont, text=Navy] at (2.66, 3.06)
+  {\textbf{$20{\times}20$}\\max PSD};
+\node[font=\fontsize{6.5}{7.4}\selectfont, text=Slate] at (2.84, 2.54) {$[-1,1]^3$};
+
+% Node 3: Ellipsis (T-2 blocks) [4.36, 5.10] (width 0.74 cm)
+\draw[fill=white, draw=SlateLight, densely dashed, line width=0.65pt, rounded corners=2.2pt]
+  (4.36, 2.46) rectangle (5.10, 3.74);
+\node[font=\fontsize{9.0}{9.0}\selectfont\bfseries, text=Slate] at (4.73, 3.44) {$\cdots$};
+\node[align=center, font=\fontsize{5.9}{6.9}\selectfont, text=Slate] at (4.73, 3.06) {$T{-}2$\\blocks};
+\node[font=\fontsize{6.2}{7.2}\selectfont\bfseries, text=Navy] at (4.73, 2.65) {$\Theta(r^6)$};
+
+% Node 4: Terminal Payoff Split [5.66, 7.38] (width 1.72 cm — generous inner padding!)
+\draw[fill=TealTint, draw=Teal, line width=0.7pt, rounded corners=2.2pt]
+  (5.66, 2.34) rectangle (7.38, 3.86);
+\node[font=\fontsize{5.7}{7.0}\selectfont\bfseries, text=Teal] at (6.52, 3.67) {Term.\ Split $\phi(s_T)$};
+\begin{scope}[shift={(5.84, 2.74)}]
+  \fill[Teal!10] (0.00, 0) rectangle (0.34, 0.68);
+  \fill[Teal!22] (0.34, 0) rectangle (0.68, 0.68);
+  \fill[Teal!14] (0.68, 0) rectangle (1.02, 0.68);
+  \fill[Teal!10] (1.02, 0) rectangle (1.36, 0.68);
+  \draw[Slate, line width=0.5pt] (0,0) -- (1.36,0);
+  \draw[Teal!75, densely dashed, line width=0.45pt] (0.34, 0) -- (0.34, 0.68);
+  \draw[Teal!75, densely dashed, line width=0.45pt] (0.68, 0) -- (0.68, 0.68);
+  \draw[Teal!75, densely dashed, line width=0.45pt] (1.02, 0) -- (1.02, 0.68);
+  \draw[Teal, line width=1.15pt, line join=round]
+    (0.00, 0.04) -- (0.34, 0.04) -- (0.68, 0.60) -- (1.02, 0.04) -- (1.36, 0.04);
+  \foreach \px/\py in {0.34/0.04, 0.68/0.60, 1.02/0.04} {
+    \fill[Teal] (\px, \py) circle (0.95pt);
+  }
+\end{scope}
+\node[font=\fontsize{6.3}{7.2}\selectfont, text=Teal] at (6.52, 2.53) {$I_1,\dots,I_M$};
+
+% Longer curved bandwidth-1 coupling arrows (0.56-0.62 cm gaps + elevated labels, ZERO edge touch!)
+\draw[vecarrow, Navy] (1.38, 3.08) to[bend left=18]
+  node[above, yshift=3.5pt, font=\fontsize{6.6}{7.4}\selectfont\bfseries, text=Navy] {$U_2$} (1.92, 3.08);
+\draw[vecarrow, Navy] (3.76, 3.08) to[bend left=18]
+  node[above, yshift=3.5pt, font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=Navy] {$U_{t+1}$} (4.34, 3.08);
+\draw[vecarrow, Teal] (5.12, 3.08) to[bend left=18]
+  node[above, yshift=3.5pt, font=\fontsize{6.6}{7.4}\selectfont\bfseries, text=Teal] {$U_T$} (5.64, 3.08);
+
+% FULL 4-BLOCK Telescoping Brace spanning Init (t=1) through Term. Split phi(s_T)!
+\draw[decorate, decoration={brace, amplitude=4.5pt, mirror}, Navy!75, line width=0.7pt]
+  (0.22, 2.20) -- (7.32, 2.20);
+\node[font=\fontsize{6.75}{7.8}\selectfont, text=Charcoal] at (3.77, 1.82)
+  {$U_2,\dots,U_T$ cancel across all blocks $\Rightarrow$ global super-hedge on $[-1,1]^T$};
+
+% Bottom row (bottom aligned at y = 0.18 across all 3 panels!)
+% Left: concise telescoping note; Right: BW-1 Schur compact card with generous bottom padding
+\draw[fill=NavyTint!55, draw=Navy!35, line width=0.5pt, rounded corners=2.2pt]
+  (0.16, 0.18) rectangle (4.42, 1.50);
+\node[align=center, font=\fontsize{5.75}{9.0}\selectfont, text=Charcoal] at (2.29, 0.84) {%
+  {\color{Navy}$\sum_t \alpha_t + \sum_t h_t(x_{t+1}{-}x_t) \ge \phi(s_T)$}\\
+  {\color{Slate}Lossless Markovian localization $\cdot$ zero gap}%
+};
+
+\draw[fill=white, draw=CanvasBorder, line width=0.55pt, rounded corners=2.2pt]
+  (4.56, 0.18) rectangle (7.38, 1.50);
+% Tridiagonal Schur icon (0.72 x 0.72 cm) with generous ~4.5 pt bottom padding below "BW-1 Schur"
+\begin{scope}[shift={(4.72, 0.60)}]
+  \fill[CanvasBG] (0,0) rectangle (0.72,0.72);
+  \foreach \i in {0,...,4} {
+    \fill[Navy!80] (\i*0.144, 0.72 - \i*0.144) rectangle ({(\i+1)*0.144}, {0.72 - (\i+1)*0.144});
+  }
+  \foreach \i in {0,...,3} {
+    \fill[Navy!35] ({(\i+1)*0.144}, {0.72 - \i*0.144}) rectangle ({(\i+2)*0.144}, {0.72 - (\i+1)*0.144});
+    \fill[Navy!35] ({\i*0.144}, {0.72 - (\i+1)*0.144}) rectangle ({(\i+1)*0.144}, {0.72 - (\i+2)*0.144});
+  }
+  \draw[Navy!70, line width=0.55pt] (0,0) rectangle (0.72,0.72);
+  \node[font=\fontsize{5.65}{6.4}\selectfont, text=Slate, anchor=north] at (0.36, -0.06) {BW-$1$ Schur};
+\end{scope}
+\node[anchor=west, align=left, font=\fontsize{6.3}{8.4}\selectfont] at (5.58, 0.85) {%
+  \textbf{\color{Navy}$11.5\mathrm{k}$ Gram}\\
+  \textbf{\color{Teal}$11.8$\,s} {\fontsize{5.8}{6.8}\selectfont\color{Slate}(H1-long)}\\
+  {\fontsize{5.9}{6.8}\selectfont\color{Slate}$T{=}32,\,r{=}6$}%
+};
+
+% =========================================================================
+% PANEL (b): LAYER 1 — DETERMINISTIC RESIDUAL LIFTING PLOT
+% =========================================================================
+
+% Analytic curve: y_raw(x) = 3.12 - 0.68 * cos(180 * (x - 10.14) / 1.72) on [8.42, 11.86]
+% Zero line: y = 2.86; Trough: (10.14, 2.44) (0.42 cm below 0, 0.40 cm above plot bottom 2.04)
+% Lifted curve (+Delta_b = +1.06): y_rep(x) = 4.18 - 0.68 * cos(...) (trough = 3.50 > 2.86!)
+
+\fill[TealTint, opacity=0.88] (8.20, 2.86) rectangle (12.08, 5.44);
+\fill[CoralTint, opacity=0.78] (8.20, 2.02) rectangle (12.08, 2.86);
+
+% Axes & zero line
+\draw[smallarrow, Charcoal] (8.20, 1.98) -- (8.20, 5.66);
+\node[font=\fontsize{7.1}{8}\selectfont, anchor=west] at (8.28, 5.60) {$R_b(z)$};
+\node[font=\fontsize{6.5}{7.3}\selectfont\bfseries, text=Teal, anchor=east] at (12.06, 5.60)
+  {certified $\ge 0$};
+\draw[Charcoal, densely dashed, line width=0.75pt] (8.16, 2.86) -- (12.08, 2.86);
+\node[font=\fontsize{6.8}{7.5}\selectfont, text=Charcoal, anchor=east] at (8.14, 2.86) {$0$};
+\node[font=\fontsize{6.9}{7.8}\selectfont, text=Slate, anchor=north] at (10.14, 1.94)
+  {$z \in [-1,1]^{d_b}$};
+
+% Dashed coral curve: raw SDP iterate
+\draw[Coral, dashed, line width=1.15pt, domain=8.42:11.86, samples=80, smooth]
+  plot (\x, {3.12 - 0.68*cos(180*(\x - 10.14)/1.72)});
+
+% Solid navy curve: rigidly lifted strictly above 0
+\draw[Navy, solid, line width=1.25pt, domain=8.42:11.86, samples=80, smooth]
+  plot (\x, {4.18 - 0.68*cos(180*(\x - 10.14)/1.72)});
+
+% Negative dip dot at (10.14, 2.44) + label cleanly BELOW dot in soft-pink space (zero contact!)
+\fill[Coral] (10.14, 2.44) circle (1.65pt);
+\node[font=\fontsize{6.3}{7.0}\selectfont\bfseries, text=Coral, anchor=north] at (10.14, 2.34)
+  {dip $< 0$};
+
+% Single crisp centered upward lifting arrow from exact red dip to exact blue trough!
+\draw[vecarrow, Navy, line width=0.95pt] (10.14, 2.49) -- (10.14, 3.46);
+\node[font=\fontsize{7.2}{8}\selectfont\bfseries, text=Navy, fill=TealTint, inner sep=1.2pt, anchor=west]
+  at (10.24, 3.13) {$+\Delta_b$};
+
+% "SDP iterate" cleanly stacked in wide-open teal pocket on right (6 pt below curve, 4 pt above 0-line!)
+\node[align=right, font=\fontsize{6.0}{6.8}\selectfont, text=CoralDark, anchor=east]
+  at (12.02, 3.22) {SDP\\iterate};
+
+% "Repaired R_b + Delta_b >= 0" cleanly centered above lifted trough
+\node[font=\fontsize{6.9}{7.8}\selectfont\bfseries, text=Navy, anchor=south] at (10.14, 4.94)
+  {Repaired $R_b + \Delta_b \ge 0$};
+
+% Bottom verification badge (bottom aligned at y = 0.18; generous >5 pt left/right inner margins!)
+\draw[fill=NavyTint!80, draw=Navy!45, line width=0.55pt, rounded corners=2.2pt]
+  (7.90, 0.18) rectangle (12.11, 1.50);
+\node[align=center, font=\fontsize{5.45}{8.6}\selectfont, text=Charcoal] at (10.005, 0.84) {%
+  Dyadic Cholesky $\cdot$ Gershgorin ($\tau_{b,J}$) $\cdot$ $\|\mathrm{res}_b\|_1$\\
+  Exact $\mathbb{Q}$ (fail-closed) $\cdot$ \textbf{\color{Teal}$0.0$ viol.}\ {\color{Slate}($0.13$\,s)}%
+};
+
+% =========================================================================
+% PANEL (c): LAYER 2 — STATISTICAL CERTIFICATE ANATOMY
+% =========================================================================
+
+% Top validity badge
+\draw[fill=TealTint, draw=Teal!65, line width=0.6pt, rounded corners=2pt]
+  (12.65, 5.14) rectangle (16.82, 5.72);
+\node[font=\fontsize{7.1}{8.2}\selectfont\bfseries, text=Teal] at (14.735, 5.43)
+  {$\widehat{V}_{r,n}^{\mathrm{cert}} \ge V^*(\mu)$ \mdseries(prob.\ $1{-}\delta$)};
+
+% Vertical value axis terminating cleanly at short horizontal baseline flush with bar bottom (y = 1.24)!
+\draw[Charcoal, line width=0.7pt] (12.60, 1.24) -- (14.48, 1.24);
+\draw[smallarrow, Charcoal] (12.64, 1.24) -- (12.64, 4.96);
+
+% Stacked bar coordinates: x in [13.62, 14.36] (width 0.74 cm)
+% Base (SDP Raw):       y in [1.24, 3.24]  (height 2.00 cm)
+% Tiny sliver (+Delta): y in [3.24, 3.40]  (height 0.16 cm — realistic tiny repair!)
+% Top (+eps_{n,delta}): y in [3.40, 4.78]  (height 1.38 cm)
+
+% 1. Base segment: SDP Raw (Steel Navy)
+\fill[Navy!86] (13.62, 1.24) rectangle (14.36, 3.24);
+\draw[Navy, line width=0.6pt] (13.62, 1.24) rectangle (14.36, 3.24);
+\node[align=center, font=\fontsize{6.6}{7.8}\selectfont\bfseries, text=white] at (13.99, 2.52)
+  {SDP\\Raw};
+
+% 2. Tiny crisp sliver: +Delta_rep (TealMid, ~50% thinner!)
+\fill[TealMid!88] (13.62, 3.24) rectangle (14.36, 3.40);
+\draw[Teal, line width=0.5pt] (13.62, 3.24) rectangle (14.36, 3.40);
+
+% 3. Top segment: +eps_{n,delta} (softened hatch + crisp white pill behind text!)
+\fill[TealTint] (13.62, 3.40) rectangle (14.36, 4.78);
+\fill[pattern=north east lines, pattern color=Teal!18] (13.62, 3.40) rectangle (14.36, 4.78);
+\draw[Teal, line width=0.65pt] (13.62, 3.40) rectangle (14.36, 4.78);
+\node[font=\fontsize{6.7}{7.6}\selectfont\bfseries, text=Teal,
+      fill=white, draw=Teal!35, line width=0.35pt, rounded corners=1.5pt, inner sep=1.7pt]
+  at (13.99, 4.09) {$+\varepsilon_{n,\delta}$};
+
+% Unknown truth horizontal reference line V*(mu)
+\draw[Charcoal, densely dashed, line width=0.8pt] (12.60, 1.82) -- (14.92, 1.82);
+\node[font=\fontsize{7.0}{8}\selectfont\bfseries, text=Charcoal, anchor=west] at (14.98, 1.82)
+  {$V^*(\mu)$};
+
+% Left curly brace spanning full certified height [1.24, 4.78]
+\draw[decorate, decoration={brace, amplitude=3.8pt}, Navy, line width=0.7pt]
+  (13.54, 1.24) -- (13.54, 4.78)
+  node[midway, left=4.0pt, font=\fontsize{6.9}{7.8}\selectfont\bfseries, text=Navy]
+  {$\widehat{V}_{r,n}^{\mathrm{cert}}$};
+
+% Right-side callout for Layer 1 (+Delta_rep) aligned at midpoint y = 3.32
+\draw[TealMid, line width=0.65pt] (14.40, 3.32) -- (14.58, 3.32);
+\node[anchor=west, align=left, font=\fontsize{6.3}{7.6}\selectfont] at (14.62, 3.32) {%
+  \textbf{\color{Teal}$+\Delta_{\mathrm{rep}}$} {\color{Slate}(L1 det.)}%
+};
+
+% Right-side callout bracket for Layer 2 (+eps_{n,delta})
+\draw[decorate, decoration={brace, amplitude=3.4pt}, Teal, line width=0.65pt]
+  (14.42, 4.78) -- (14.42, 3.40);
+\node[anchor=west, align=left, font=\fontsize{6.15}{8.6}\selectfont] at (14.60, 4.09) {%
+  {\color{Teal}L2: 55-digit outward}\\
+  $O\bigl(\sqrt{\log(Tr/\delta)/n}\bigr)$\\
+  \textbf{\color{Teal}indep.\ of $\Theta(r^6)$}%
+};
+
+% Sleek bottom footer pill (EXACT same y = 0.18 bottom baseline as Panel (a) & (b)!)
+\draw[fill=NavyTint, draw=Navy!55, line width=0.6pt, rounded corners=2.2pt]
+  (12.65, 0.18) rectangle (16.82, 0.88);
+\node[font=\fontsize{7.1}{8.2}\selectfont\bfseries, text=Navy] at (14.735, 0.53)
+  {Same-class $\Theta(r^{-1})$ $\cdot$ SOS $\succ$ LP};
+
+\end{tikzpicture}
+\end{document}
