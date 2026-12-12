@@ -1,6 +1,6 @@
 # Claim–Evidence Traceability Matrix (`paper/claim_evidence.md`)
 
-Maps every theoretical and quantitative claim in the upgraded ICML 2027 Theory Track manuscript (`paper/main.pdf`, 41 pages: 8-page main body + Impact/AI/References on pp. 9–10 + Appendices A–F on pp. 11–41) to its exact theorem/proof, table/figure, read-only data archive, and explicit scope qualification.
+Maps every theoretical and quantitative claim in the upgraded ICML 2027 Theory Track manuscript (`paper/main.pdf`, 39 pages: 8-page main body + Impact/AI/References on pp. 9–10 + Appendices A–F on pp. 11–39) to its exact theorem/proof, table/figure, read-only data archive, and explicit scope qualification.
 
 | # | Section / Claim in Paper | Exact Proof / Table / Figure | Raw Data / Code Source | Scope & Explicit Limitations |
 | :-: | :--- | :--- | :--- | :--- |

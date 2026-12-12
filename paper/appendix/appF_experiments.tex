@@ -9,7 +9,7 @@ All tables in this appendix are exported programmatically and verbatim from read
 \label{tab:appF_namemap}
 \begin{footnotesize}
 \setlength{\tabcolsep}{5.5pt}
-\begin{tabular}{@{}ll@{\hspace{10pt}}|@{\hspace{10pt}}ll@{}}
+\begin{tabular}{@{}ll@{\hspace{18pt}}ll@{}}
 \toprule
 Paper name & Code identifier & Paper name & Code identifier \\
 \midrule
@@ -29,7 +29,7 @@ Paper name & Code identifier & Paper name & Code identifier \\
 
 \paragraph{Family A static-bound provenance (E0).} Exact rational Jensen evaluation matches all six archived continuous upper reference brackets on Family A ($T \in \{2,3,4\}$, $\strike \in \{0, 0.15\}$) within $3.52\times 10^{-17}$, and all $3{,}640$ univariate static SOS solves pass strict verification. At $n=5{,}000, r=8$ ($30$ paired seeds, Chebyshev-$\ell_1$), Sample-Jensen attains $0.111236$ ($T=3$) and $0.111322$ ($T=4$), compared with $0.152580$ / $0.154822$ for Univariate Static SOS and $0.151496$ / $0.153517$ for archived Chain-SOS. Family A is therefore a controlled statistical and degree-decoupling benchmark rather than a dynamic-separation benchmark.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Hard dynamic benchmark exact-moment sweep (E1: H1, H2a, H2b; Schm\"udgen cone, $\lambda=0$). Source: \texttt{results/revision/e1\_hard\_exact\_sweep.csv}.}
 \label{tab:appF_e1_hard}
@@ -75,7 +75,7 @@ H2b & 4 & 10 & 0.176444 & 0.180037 & $3.59\times 10^{-3}$ & 4008.85 & $4.56\time
 \end{scriptsize}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Family B ($\strike=0$) exact moment-matched pairs $(\mu^{+(r)}, \mu^{-(r)})$ across $T \in \{2,3,4\}$. Both members share identical degree-$r$ moments and identical Chain-SOS certificates. Source: \texttt{results/exp1/rates.csv}.}
 \label{tab:appF_exp1_famB}
@@ -107,7 +107,7 @@ $T$ & $r$ & $\max \Vstar$ & $\min \Vstar$ & Info.\ gap & Putinar $\Vcert$ & Put.
 \end{scriptsize}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Support-exterior tie-break ablation on Family A ($T\in\{2,3\}, \strike\in\{0,0.15\}, r\in\{4,\dots,12\}$, Schm\"udgen; $60$ fits). Source: \texttt{results/exp1/tiebreak\_ablation.csv}. On E1 hard families ($\lambda=10^{-5}$ vs.\ $0$, $62$ pairs), max static $\ell_1$ similarly drops ($8{,}545.8 \to 37.1$ on H1, $13{,}607.1 \to 77.9$ on H2a, $20{,}849.4 \to 146.0$ on H2b), improving strict optimality on H1 ($7/26 \to 19/26$) while increasing max repair on H2a ($7.81\times 10^{-4} \to 2.31\times 10^{-3}$).}
 \label{tab:appF_tiebreak_all}
@@ -145,10 +145,11 @@ $T$ & $\strike$ & $r$ & $\Vcert$ & $\ell_1$ & Repair & $\Vcert$ & $\ell_1$ & Rep
 \end{scriptsize}
 \end{table}
 
+\FloatBarrier
 \subsection{Chain-Bernstein LP versus Chain-SOS Cone Ablation (E2)}
 \label{app:exp_e2}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Matched comparison of Chain-Bernstein LP against Chain-SOS across all $96$ non-degenerate pairs (H1, H2a, H2b, Family A; exact and $n=5{,}000$, seed $0$). At $r\in\{4,6\}$, the theorem-matched base degree $m = 2\lfloor \dcert/8\rfloor = 0$ is degenerate and excluded. Source: \texttt{results/revision/e2\_bernstein\_lp.csv}.}
 \label{tab:appF_e2}
@@ -167,19 +168,20 @@ $n=5{,}000$ & Theorem-matched & 16 & 16/0/0 & +223.53\% & 0.046 & 9.849 & 0.002 
 \end{footnotesize}
 \end{table}
 
+\FloatBarrier
 \subsection{Finite-Sample Statistical Certification (E3A), $T=4$ Decoupling, and Per-Run Timings}
 \label{app:exp_e3a}
 
 \Cref{fig:app_stats_T4} provides the four-period ($T=4$) companion to \Cref{fig:stats_decoupling}. \Cref{tab:appF_e3a_cov} summarizes overall coverage across all $11{,}360$ E3A runs ($\delta=0.05$) and median certified values at $n=20{,}000, r=8$, while \Cref{tab:appF_exp2_timings} reports per-run solve and verification timings across degrees $r=4\text{--}12$ from the $4{,}800$-run Family A degree sweep.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.90\linewidth]{figures/fig_app_stats_T4.pdf}
 \caption{Four-period ($T=4$, $\delta=0.05$) companion to \Cref{fig:stats_decoupling}: (a) $n^{-1/2}$ scaling on continuous $C^3$ H1-cont ($r=8$, $20$ seeds); (b--c) degree decoupling and bounded static $\ell_1$ norm across $r=4\text{--}12$ on Family A ($30$ seeds).}
 \label{fig:app_stats_T4}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Upgraded E3A statistical summary ($11{,}360$ total rows, $\delta=0.05$). Overall coverage pools all $(T, r, n)$ cells; median certified values are shown at $n=20{,}000, r=8$ ($T=3$). Exact two-sided $95\%$ Clopper--Pearson lower endpoints are $0.884$ ($30/30$ cells) and $0.832$ ($20/20$ cells). Source: \texttt{results/revision/e3\_stats\_summary.csv}.}
 \label{tab:appF_e3a_cov}
@@ -204,7 +206,7 @@ Method & Total covered & Avail. & H1-cont ($T{=}3$) & H1 ($T{=}3$) & H2a ($T{=}3
 \end{scriptsize}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Per-run single-solve and verification wall-clock timings across polynomial degrees $r \in \{4,6,8,10,12\}$ from the $4{,}800$-run Family A statistical sweep ($720$ finite robust runs per degree). Source: \texttt{results/exp2/stats.csv}.}
 \label{tab:appF_exp2_timings}
@@ -229,7 +231,7 @@ Degree $r$ & Runs & Med.\ solve (s) & Mean solve (s) & Med.\ verify (s) & Mean v
 
 \Cref{tab:appF_e3b} reports the complete $10$-seed Price-of-Certification Pareto comparison across H1-cont, H2a, and Family A for both $T=3$ and $T=4$ ($n=5{,}000$, $r=8$ with degree-independent baselines, $\delta=0.05$).
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{E3B 10-seed Pareto summary at $n=5{,}000$, $r = 8$ (with degree-independent baselines) across H1-cont, H2a, and Family A ($T \in \{3,4\}$, $\delta=0.05$). Tuned Neural MOT uses penalty $1{,}000$ and $2{,}000$ steps. Source: \texttt{results/revision/e3\_poc\_pareto\_raw.csv}.}
 \label{tab:appF_e3b}
@@ -305,7 +307,9 @@ A & 4 & Entropic (uncert.) & --- & --- & 225.38 & 0.304 & 0.525 \\
 \subsection{Extended Horizon Scaling Through $T=32$ and Equal-Accuracy Probe (E4)}
 \label{app:exp_scaling}
 
-\begin{table}[H]
+\Cref{tab:appF_e4} reports the complete E4 fixed-degree scaling sweep on Family~S across $T \in \{2,4,8,16,32\}$ and $r \in \{4,6\}$, confirming \Cref{thm:scaling}'s exact affine-linear packed Gram counts, constant max PSD block size, and flat verification bit-lengths ($[177, 199]$ bits). \Cref{tab:appF_equal_acc} documents the E4 equal-accuracy probe ($r \le 10$) on H1 and Family~S, complementing O5's extended \texttt{H1-long} equal-accuracy sweep in \Cref{tab:appF_o5_long}.
+
+\begin{table}[htbp]
 \centering
 \caption{Complete E4 extended horizon scaling table on Family S ($T \in \{2,4,8,16,32\}$, $r \in \{4,6\}$; Entropic is degree-independent, marked ``---''). Source: \texttt{results/revision/e4\_scaling\_extended.csv}.}
 \label{tab:appF_e4}
@@ -365,7 +369,8 @@ $r$ & $T$ & Method & Status & Max PSD & Gram floats & Total (s) & Verify (s) & R
 \end{scriptsize}
 \end{table}
 
-\begin{table}[ht]
+\clearpage
+\begin{table}[htbp]
 \centering
 \caption{E4 equal-accuracy probe ($r \le 10$): smallest degree $r^*$ and cumulative wall time required to certify relative excess $\le 10\%$ or $\le 5\%$ on H1 ($T \in \{2,4,8\}$) and Family S ($T \in \{4,8\}$). Source: \texttt{results/revision/e4\_equal\_accuracy.csv}.}
 \label{tab:appF_equal_acc}
@@ -415,13 +420,12 @@ H1 & 8 & Chain-Bernstein LP & $\le 5\%$ & No hit ($r{\le}10$) & --- & --- & 68.6
 \end{scriptsize}
 \end{table}
 
-\clearpage
 \subsection{SOS vs.\ Elevated Bernstein LP Separation (O2) and Dual Regularity Audit (O3)}
 \label{app:exp_o2_o3}
 
 \Cref{tab:appF_o2} reports fitted certified excess exponents $\eta$ ($\lambda=0$, relative to reference lower bounds) across all $13/16$ screening-passing instances in O2 ($704/704$ rationally verified; $632$ \texttt{optimal}, $72$ \texttt{optimal\_inaccurate}). Among the $9$ polynomial instances, $0/9$ reach $<10^{-7}$ excess at $r\le 6$. \Cref{tab:appF_o3} summarizes the O3 full-box Lobatto derivative audit ($60$ fits at $\lambda=10^{-5}$; S1, $r=10$ shown), confirming non-monotone full-box derivatives due to support-exterior oscillations.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{O2 dynamic separation fitted excess exponents $\eta$ ($\lambda=0$) across $13/16$ passing benchmarks comparing Schm\"udgen and Putinar Chain-SOS against same-degree (\texttt{LP}) and degree-elevated (\texttt{LP+2}, \texttt{LP+4}) Chain-Bernstein LP. Source: \texttt{results/oral\_upgrade/summary\_o2.csv}.}
 \label{tab:appF_o2}
@@ -449,7 +453,7 @@ H2a & 4 & quartic & 362.90\% & 5.798 & 5.334 & 1.9670 & 1.4950 & 1.3550 \\
 \end{scriptsize}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{O3 full-box Lobatto derivative audit on S1 (discrete H1 Huber payoff, $r=10$, $\lambda=10^{-5}$; $60$ fits total across $4$ families). Finite-grid maxima lower-bound continuous suprema; final column reports $129$-point backward concave-envelope second difference. Source: \texttt{results/oral\_upgrade/summary\_o3.csv}.}
 \label{tab:appF_o3}
@@ -469,13 +473,13 @@ $T$ & $\sum\|\alpha'_t\|_\infty$ & $\max\|\alpha''_t\|_\infty$ & $\max\|\nabla\U
 \end{scriptsize}
 \end{table}
 
-\clearpage
+\FloatBarrier
 \subsection{Same-Weights Chain-Neural Comparison (O4), \texttt{H1-long} Scaling, Tight \texttt{H1-cont} Brackets, and Pure Statistical Slopes (O5)}
 \label{app:exp_o4_o5}
 
 \Cref{tab:appF_o4} compares \MChainNeural\ (local 3D covering, $35{,}937$ nodes/block) against \MFullNeural\ using identical trained weights ($720$ comparison rows across H1-cont, H2a, S1; $T\in\{3,4\}$). \Cref{tab:appF_o5_long} reports O5's \texttt{H1-long} equal-accuracy and $T=32$ scaling benchmark ($81$ runs; Clarabel wall-time log-slopes $1.12$--$1.28$ at $r=4$, $1.45$--$2.00$ at $r=6$), while \Cref{tab:appF_o5_cont_slopes} summarizes the tightened continuous $C^3$ \texttt{H1-cont} brackets ($r=12$) and O5 pure statistical log-slopes ($42$ cells, $5{,}000$ paired bootstraps).
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{O4 pooled medians across H1-cont, H2a, and S1 ($T\in\{3,4\}$, $10$ paired seeds, $720$ rows; $n=0$ denotes exact moments). Local PGD is an observed diagnostic lower bound. Source: \texttt{results/oral\_upgrade/summary\_o4.csv}.}
 \label{tab:appF_o4}
@@ -498,7 +502,7 @@ Exact & Chain-SOS (Schm.) & 120 & 0.2296 & $8.13\times 10^{-7}$ & $4.11\times 10
 \end{scriptsize}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{O5 \texttt{H1-long} equal-accuracy scaling ($T \in \{2,4,8,12,16,32\}$, support radius $\le 215/256$, $81$ runs). Hit columns report smallest $r^* \le 10$ achieving $5\%/2\%/1\%$ relative excess (``---'' indicates no hit). Source: \texttt{results/oral\_upgrade/summary\_o5\_horizon.csv}.}
 \label{tab:appF_o5_long}
@@ -519,7 +523,7 @@ $T$ & Exact $\Vstar$ & Static gap & Zero-cross & Schm.\ (5/2/1\%) & Put.\ (5/2/1
 \end{scriptsize}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{O5 tightened continuous $C^3$ \texttt{H1-cont} reference brackets ($r=12$; left) and pure statistical log-slopes subtracting population $V_{\mathrm{exact}}(r)$ ($42$ revision cells, $5{,}000$ paired bootstraps; right). Sources: \texttt{summary\_o5\_cont.csv}, \texttt{summary\_o5\_slopes.csv}.}
 \label{tab:appF_o5_cont_slopes}
@@ -537,13 +541,13 @@ $T$ & Feas.\ $L$ & $r{=}12$ SOS $U$ & Tight $U$ & SOS / Tight width & Estimator 
 \end{scriptsize}
 \end{table}
 
-\clearpage
+\FloatBarrier
 \subsection{Calibrated Synthetic Heston Volatility-Smile Benchmark (O6)}
 \label{app:exp_o6}
 
 To evaluate asymmetric, heavy-tailed, downward-sloping implied-volatility smiles, O6 constructs a parameterized synthetic Heston lattice ($\kappa=2, \theta=v_0=0.04, \xi=0.5, \rho=-0.7$, $4$ substeps/month, support radius $\le 0.875$; not fitted to live market quotes). Across all $10$ horizon--month marginals, $10/10$ exhibit negative skewness and $8/10$ positive excess kurtosis (\Cref{tab:appF_o6_smile}). \Cref{tab:appF_o6_risk} reports the complete $520$-run finite-sample comparison ($T \in \{4,6\}$, $n \in \{1{,}000, 5{,}000\}$, $10$ seeds): all $440/440$ statistically certified runs cover the reference upper bound, while uncertified \MProjPlug\ collapses to $2/40$ ($5\%$) on the non-convex \texttt{band} payoff.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{O6 synthetic Heston lattice marginal smile statistics at months $4$ and $6$ (parameterized lattice, not live market quotes). Source: \texttt{results/oral\_upgrade/summary\_o6\_smile.csv}.}
 \label{tab:appF_o6_smile}
@@ -559,7 +563,7 @@ Month & Skewness & Excess kurtosis & IV ($K=0.90$) & ATM IV & IV ($K=1.10$) \\
 \end{footnotesize}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{O6 synthetic Heston volatility-smile benchmark ($520$ runs across $T\in\{4,6\}$, $n\in\{1\text{k},5\text{k}\}$, $10$ seeds). Reference brackets: \texttt{band} $[0.0854, 0.1146]$ ($T=4$) and $[0.0774, 0.1146]$ ($T=6$); \texttt{straddle} $[0.0654, 0.0691]$ ($T=4$) and $[0.0750, 0.0799]$ ($T=6$). Source: \texttt{results/oral\_upgrade/summary\_o6\_risk.csv}.}
 \label{tab:appF_o6_risk}

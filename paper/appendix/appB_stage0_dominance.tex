@@ -96,9 +96,9 @@ To calibrate the quantitative approximation analysis in \Cref{app:approx}, we ev
     \item \textbf{Exact Moment-Separation Diagnostics:} Exact rational Remez/Rademacher pairs $(\mu^{+(r)}, \mu^{-(r)})$ at $\rho = 0.75$ and $\sigma = \rho/(16r)$ confirm $\Omega(r^{-1})$ separation (\Cref{tab:op_barrier}).
 \end{itemize}
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
-\caption{Operator diagnostic empirical decay exponents $a$ ($\text{norm} \asymp r^{-a}$, unweighted log-log least squares) for martingale multiplication and affine Bellman transfer. Boldface highlights the $C^{1,1}$ Bernstein transfer rates ($0.9091$, $0.9904$) and the Lipschitz kink transfer rates ($0.4725$, $0.2623$, $0.3417$, $0.5235$) that motivate the $O(r^{-1})$ vs.\ $O(r^{-1/2})$ separation in \Cref{thm:approx}.}
+\caption{Operator diagnostic empirical decay exponents $a$ ($\text{norm} \asymp r^{-a}$, unweighted log-log least squares) for martingale multiplication and affine Bellman transfer. Boldface highlights the $C^{1,1}$ Bernstein transfer rates ($0.9091$, $0.9904$) and the slower direct-operator Lipschitz kink transfer rates ($0.4725$, $0.2623$, $0.3417$, $0.5235$) that motivated the Jackson--Neumann inverse-kernel construction in \Cref{thm:approx}(a).}
 \label{tab:op_diagnostics}
 \begin{footnotesize}
 \setlength{\tabcolsep}{4.5pt}
@@ -123,7 +123,7 @@ Transfer & $0.8$ & Lipschitz & 0.8685 & \textbf{0.5235} & 0.3652 & \textbf{0.262
 \end{footnotesize}
 \end{table}
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{Exact moment-separation lower-bound diagnostics ($\rho = 0.75$, $\sigma = \rho/(16r)$). Fitted gap slopes are $0.9365$ ($T=2$) and $0.9351$ ($T=3$); maximum matched-moment discrepancy is $2.22\times 10^{-16}$; smallest non-identical convex-order witness is $4.636\times 10^{-4}$.}
 \label{tab:op_barrier}
@@ -143,14 +143,14 @@ $r$ & Minimax error $E_r$ & $T=2$ gap & $T=3$ gap & $r \times (T=3\text{ gap})$ 
 \end{small}
 \end{table}
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\linewidth]{figures/app_op_mart.pdf}
 \caption{Martingale commutator operator diagnostics comparing SOS coefficient margins (solid) and Lobatto-grid suprema (dotted) for Jackson-damped Chebyshev and Bernstein operators across smooth, $C^{1,1}$, Lipschitz, leakage, and decaying-series probes on unified vertical scales.}
 \label{fig:app_op_mart}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\linewidth]{figures/app_op_transfer.pdf}
 \caption{Affine Bellman transfer operator diagnostics ($\theta \in \{0.5, 0.8\}$) on unified vertical scales. Bernstein attains clean first-order decay on $C^{1,1}$ transfers ($0.909$, $0.990$), whereas neither operator attains first-order coefficient-margin decay on arbitrary Lipschitz kinks.}
@@ -168,7 +168,7 @@ To corroborate the algebraic and analytic steps in \Cref{thm:approx}(a) and \Cre
     \item \textbf{O1-d (Family~B closed-form Lipschitz alignment):} Across all $36/36$ Family~B instances ($T\in\{2,3,4\}$, $r\in\{2,\dots,12\}$), the closed-form dual \eqref{eq:appC_famB_dual} has max observed objective gap upper bound $0.00219727$ ($\le 2\sigma\bar{\tau}_T$), and its certified Jackson--Neumann increment shrinks from $[0.5705, 0.9576]$ ($r=2$) to $[0.2259, 0.3454]$ ($r=12$).
 \end{itemize}
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{O1-b finite-degree Jackson Lipschitz preservation and Parseval $\ell_1$ ratios ($k \in \{32, 64, 128\}$). Source: \texttt{results/oral\_upgrade/summary\_o1.csv}.}
 \label{tab:o1_lipschitz}
@@ -186,4 +186,4 @@ $\sqrt{x^2 + 0.01}$ & $-1.7040$ & $0.9996$ & $0.4286$ \\
 \end{tabular}
 \end{footnotesize}
 \end{table}
-\clearpage
+\FloatBarrier

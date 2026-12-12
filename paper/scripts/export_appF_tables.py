@@ -73,7 +73,7 @@ def build_appF():
     lines.append(r"\label{tab:appF_namemap}")
     lines.append(r"\begin{footnotesize}")
     lines.append(r"\setlength{\tabcolsep}{5.5pt}")
-    lines.append(r"\begin{tabular}{@{}ll@{\hspace{10pt}}|@{\hspace{10pt}}ll@{}}")
+    lines.append(r"\begin{tabular}{@{}ll@{\hspace{18pt}}ll@{}}")
     lines.append(r"\toprule")
     lines.append(r"Paper name & Code identifier & Paper name & Code identifier \\")
     lines.append(r"\midrule")
@@ -107,7 +107,7 @@ def build_appF():
     e1 = pd.read_csv(REV / "e1_hard_exact_sweep.csv")
     e1["ref_u"] = e1["ref_upper"].apply(parse_frac)
     sub_e1 = e1[(e1.method == "Chain SOS") & (e1.cone == "schmudgen") & (e1.tie_break == 0.0)].sort_values(["family", "T", "r"])
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{Hard dynamic benchmark exact-moment sweep (E1: H1, H2a, H2b; Schm\"udgen cone, $\lambda=0$). Source: \texttt{results/revision/e1\_hard\_exact\_sweep.csv}.}")
     lines.append(r"\label{tab:appF_e1_hard}")
@@ -132,7 +132,7 @@ def build_appF():
 
     # Family B K=0 exact moment-matched pairs (all T=2,3,4)
     r1 = pd.read_csv(RESULTS / "exp1/rates.csv")
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{Family B ($\strike=0$) exact moment-matched pairs $(\mu^{+(r)}, \mu^{-(r)})$ across $T \in \{2,3,4\}$. Both members share identical degree-$r$ moments and identical Chain-SOS certificates. Source: \texttt{results/exp1/rates.csv}.}")
     lines.append(r"\label{tab:appF_exp1_famB}")
@@ -160,7 +160,7 @@ def build_appF():
 
     # Tie-break ablation summary (both Family A archived and E1 hard families)
     tb = pd.read_csv(RESULTS / "exp1/tiebreak_ablation.csv").sort_values(["T", "K", "r", "lambda"])
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{Support-exterior tie-break ablation on Family A ($T\in\{2,3\}, \strike\in\{0,0.15\}, r\in\{4,\dots,12\}$, Schm\"udgen; $60$ fits). Source: \texttt{results/exp1/tiebreak\_ablation.csv}. On E1 hard families ($\lambda=10^{-5}$ vs.\ $0$, $62$ pairs), max static $\ell_1$ similarly drops ($8{,}545.8 \to 37.1$ on H1, $13{,}607.1 \to 77.9$ on H2a, $20{,}849.4 \to 146.0$ on H2b), improving strict optimality on H1 ($7/26 \to 19/26$) while increasing max repair on H2a ($7.81\times 10^{-4} \to 2.31\times 10^{-3}$).}")
     lines.append(r"\label{tab:appF_tiebreak_all}")
@@ -191,6 +191,7 @@ def build_appF():
     # ------------------------------------------------------------------
     # F.2 E2: Chain-Bernstein LP vs Chain-SOS (96 non-degenerate pairs)
     # ------------------------------------------------------------------
+    lines.append(r"\FloatBarrier")
     lines.append(r"\subsection{Chain-Bernstein LP versus Chain-SOS Cone Ablation (E2)}")
     lines.append(r"\label{app:exp_e2}")
     lines.append("")
@@ -198,7 +199,7 @@ def build_appF():
     e2["ref_u"] = e2["ref_upper"].apply(parse_frac)
     e2["rel_gap_pct"] = 100.0 * (e2["cert_value"] - e2["matched_sos_value"]) / e2["ref_u"]
 
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{Matched comparison of Chain-Bernstein LP against Chain-SOS across all $96$ non-degenerate pairs (H1, H2a, H2b, Family A; exact and $n=5{,}000$, seed $0$). At $r\in\{4,6\}$, the theorem-matched base degree $m = 2\lfloor \dcert/8\rfloor = 0$ is degenerate and excluded. Source: \texttt{results/revision/e2\_bernstein\_lp.csv}.}")
     lines.append(r"\label{tab:appF_e2}")
@@ -234,6 +235,7 @@ def build_appF():
     # ------------------------------------------------------------------
     # F.3 E3A & Archived Exp 2: Statistical Certification & T=4 Curves
     # ------------------------------------------------------------------
+    lines.append(r"\FloatBarrier")
     lines.append(r"\subsection{Finite-Sample Statistical Certification (E3A), $T=4$ Decoupling, and Per-Run Timings}")
     lines.append(r"\label{app:exp_e3a}")
     lines.append("")
@@ -242,7 +244,7 @@ def build_appF():
         r"\Cref{tab:appF_e3a_cov} summarizes overall coverage across all $11{,}360$ E3A runs ($\delta=0.05$) and median certified values at $n=20{,}000, r=8$, while \Cref{tab:appF_exp2_timings} reports per-run solve and verification timings across degrees $r=4\text{--}12$ from the $4{,}800$-run Family A degree sweep."
     )
     lines.append("")
-    lines.append(r"\begin{figure}[H]")
+    lines.append(r"\begin{figure}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\includegraphics[width=0.90\linewidth]{figures/fig_app_stats_T4.pdf}")
     lines.append(r"\caption{Four-period ($T=4$, $\delta=0.05$) companion to \Cref{fig:stats_decoupling}: (a) $n^{-1/2}$ scaling on continuous $C^3$ H1-cont ($r=8$, $20$ seeds); (b--c) degree decoupling and bounded static $\ell_1$ norm across $r=4\text{--}12$ on Family A ($30$ seeds).}")
@@ -263,7 +265,7 @@ def build_appF():
         "convex_order_proj_plugin": r"\MProjPlug\ (uncert.)",
         "common_mean_plugin": r"\MCommonMean\ (uncert.)",
     }
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{Upgraded E3A statistical summary ($11{,}360$ total rows, $\delta=0.05$). Overall coverage pools all $(T, r, n)$ cells; median certified values are shown at $n=20{,}000, r=8$ ($T=3$). Exact two-sided $95\%$ Clopper--Pearson lower endpoints are $0.884$ ($30/30$ cells) and $0.832$ ($20/20$ cells). Source: \texttt{results/revision/e3\_stats\_summary.csv}.}")
     lines.append(r"\label{tab:appF_e3a_cov}")
@@ -295,7 +297,7 @@ def build_appF():
     # Per-run timings from archived exp2/stats.csv
     st2 = pd.read_csv(RESULTS / "exp2/stats.csv")
     st2_f = st2[st2["mode"] != "empirical_unreg"]
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{Per-run single-solve and verification wall-clock timings across polynomial degrees $r \in \{4,6,8,10,12\}$ from the $4{,}800$-run Family A statistical sweep ($720$ finite robust runs per degree). Source: \texttt{results/exp2/stats.csv}.}")
     lines.append(r"\label{tab:appF_exp2_timings}")
@@ -331,7 +333,7 @@ def build_appF():
     lines.append("")
     raw = pd.read_csv(REV / "e3_poc_pareto_raw.csv")
     raw["tot_s"] = raw["solve_seconds"].fillna(0.0) + raw["verify_seconds"].fillna(0.0)
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{E3B 10-seed Pareto summary at $n=5{,}000$, $r = 8$ (with degree-independent baselines) across H1-cont, H2a, and Family A ($T \in \{3,4\}$, $\delta=0.05$). Tuned Neural MOT uses penalty $1{,}000$ and $2{,}000$ steps. Source: \texttt{results/revision/e3\_poc\_pareto\_raw.csv}.}")
     lines.append(r"\label{tab:appF_e3b}")
@@ -380,6 +382,11 @@ def build_appF():
     lines.append(r"\subsection{Extended Horizon Scaling Through $T=32$ and Equal-Accuracy Probe (E4)}")
     lines.append(r"\label{app:exp_scaling}")
     lines.append("")
+    lines.append(
+        r"\Cref{tab:appF_e4} reports the complete E4 fixed-degree scaling sweep on Family~S across $T \in \{2,4,8,16,32\}$ and $r \in \{4,6\}$, confirming \Cref{thm:scaling}'s exact affine-linear packed Gram counts, constant max PSD block size, and flat verification bit-lengths ($[177, 199]$ bits). "
+        r"\Cref{tab:appF_equal_acc} documents the E4 equal-accuracy probe ($r \le 10$) on H1 and Family~S, complementing O5's extended \texttt{H1-long} equal-accuracy sweep in \Cref{tab:appF_o5_long}."
+    )
+    lines.append("")
     e4 = pd.read_csv(REV / "e4_scaling_extended.csv").sort_values(["r", "T", "method"])
     m4_map = {
         "putinar": "Chain-SOS (Put.)",
@@ -395,7 +402,7 @@ def build_appF():
         "timeout_120s": r"\texttt{timeout\_120s}",
         "memory_limit": r"\texttt{memory\_limit}",
     }
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{Complete E4 extended horizon scaling table on Family S ($T \in \{2,4,8,16,32\}$, $r \in \{4,6\}$; Entropic is degree-independent, marked ``---''). Source: \texttt{results/revision/e4\_scaling\_extended.csv}.}")
     lines.append(r"\label{tab:appF_e4}")
@@ -426,7 +433,8 @@ def build_appF():
 
     # Equal-accuracy probe table
     eq = pd.read_csv(REV / "e4_equal_accuracy.csv")
-    lines.append(r"\begin{table}[ht]")
+    lines.append(r"\clearpage")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{E4 equal-accuracy probe ($r \le 10$): smallest degree $r^*$ and cumulative wall time required to certify relative excess $\le 10\%$ or $\le 5\%$ on H1 ($T \in \{2,4,8\}$) and Family S ($T \in \{4,8\}$). Source: \texttt{results/revision/e4\_equal\_accuracy.csv}.}")
     lines.append(r"\label{tab:appF_equal_acc}")
@@ -453,7 +461,6 @@ def build_appF():
     # ------------------------------------------------------------------
     # F.6 O2–O6 Oral Upgrade Complete Tables (Verbatim from results/oral_upgrade/)
     # ------------------------------------------------------------------
-    lines.append(r"\clearpage")
     lines.append(r"\subsection{SOS vs.\ Elevated Bernstein LP Separation (O2) and Dual Regularity Audit (O3)}")
     lines.append(r"\label{app:exp_o2_o3}")
     lines.append("")
@@ -465,7 +472,7 @@ def build_appF():
     lines.append("")
 
     o2 = pd.read_csv(ORAL / "summary_o2.csv")
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{O2 dynamic separation fitted excess exponents $\eta$ ($\lambda=0$) across $13/16$ passing benchmarks comparing Schm\"udgen and Putinar Chain-SOS against same-degree (\texttt{LP}) and degree-elevated (\texttt{LP+2}, \texttt{LP+4}) Chain-Bernstein LP. Source: \texttt{results/oral\_upgrade/summary\_o2.csv}.}")
     lines.append(r"\label{tab:appF_o2}")
@@ -489,7 +496,7 @@ def build_appF():
     lines.append("")
 
     o3 = pd.read_csv(ORAL / "summary_o3.csv")
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{O3 full-box Lobatto derivative audit on S1 (discrete H1 Huber payoff, $r=10$, $\lambda=10^{-5}$; $60$ fits total across $4$ families). Finite-grid maxima lower-bound continuous suprema; final column reports $129$-point backward concave-envelope second difference. Source: \texttt{results/oral\_upgrade/summary\_o3.csv}.}")
     lines.append(r"\label{tab:appF_o3}")
@@ -512,7 +519,7 @@ def build_appF():
     lines.append("")
 
     # F.7 O4 & O5: Same-Weights Chain-Neural, H1-long, Tight H1-cont, Pure Stat Slopes
-    lines.append(r"\clearpage")
+    lines.append(r"\FloatBarrier")
     lines.append(r"\subsection{Same-Weights Chain-Neural Comparison (O4), \texttt{H1-long} Scaling, Tight \texttt{H1-cont} Brackets, and Pure Statistical Slopes (O5)}")
     lines.append(r"\label{app:exp_o4_o5}")
     lines.append("")
@@ -529,7 +536,7 @@ def build_appF():
         "lp0": r"\MBernLP",
         "schmudgen": "Chain-SOS (Schm.)",
     }
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{O4 pooled medians across H1-cont, H2a, and S1 ($T\in\{3,4\}$, $10$ paired seeds, $720$ rows; $n=0$ denotes exact moments). Local PGD is an observed diagnostic lower bound. Source: \texttt{results/oral\_upgrade/summary\_o4.csv}.}")
     lines.append(r"\label{tab:appF_o4}")
@@ -554,7 +561,7 @@ def build_appF():
     lines.append("")
 
     o5h = pd.read_csv(ORAL / "summary_o5_horizon.csv")
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{O5 \texttt{H1-long} equal-accuracy scaling ($T \in \{2,4,8,12,16,32\}$, support radius $\le 215/256$, $81$ runs). Hit columns report smallest $r^* \le 10$ achieving $5\%/2\%/1\%$ relative excess (``---'' indicates no hit). Source: \texttt{results/oral\_upgrade/summary\_o5\_horizon.csv}.}")
     lines.append(r"\label{tab:appF_o5_long}")
@@ -580,7 +587,7 @@ def build_appF():
 
     o5c = pd.read_csv(ORAL / "summary_o5_cont.csv")
     o5s = pd.read_csv(ORAL / "summary_o5_slopes.csv")
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{O5 tightened continuous $C^3$ \texttt{H1-cont} reference brackets ($r=12$; left) and pure statistical log-slopes subtracting population $V_{\mathrm{exact}}(r)$ ($42$ revision cells, $5{,}000$ paired bootstraps; right). Sources: \texttt{summary\_o5\_cont.csv}, \texttt{summary\_o5\_slopes.csv}.}")
     lines.append(r"\label{tab:appF_o5_cont_slopes}")
@@ -607,7 +614,7 @@ def build_appF():
     lines.append("")
 
     # F.8 O6: Calibrated Synthetic Heston Volatility-Smile Benchmark
-    lines.append(r"\clearpage")
+    lines.append(r"\FloatBarrier")
     lines.append(r"\subsection{Calibrated Synthetic Heston Volatility-Smile Benchmark (O6)}")
     lines.append(r"\label{app:exp_o6}")
     lines.append("")
@@ -619,7 +626,7 @@ def build_appF():
     lines.append("")
 
     o6s = pd.read_csv(ORAL / "summary_o6_smile.csv")
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{O6 synthetic Heston lattice marginal smile statistics at months $4$ and $6$ (parameterized lattice, not live market quotes). Source: \texttt{results/oral\_upgrade/summary\_o6\_smile.csv}.}")
     lines.append(r"\label{tab:appF_o6_smile}")
@@ -649,7 +656,7 @@ def build_appF():
         "chain_neural": r"\MChainNeural",
         "projected_plugin": r"\MProjPlug\ (uncert.)",
     }
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{O6 synthetic Heston volatility-smile benchmark ($520$ runs across $T\in\{4,6\}$, $n\in\{1\text{k},5\text{k}\}$, $10$ seeds). Reference brackets: \texttt{band} $[0.0854, 0.1146]$ ($T=4$) and $[0.0774, 0.1146]$ ($T=6$); \texttt{straddle} $[0.0654, 0.0691]$ ($T=4$) and $[0.0750, 0.0799]$ ($T=6$). Source: \texttt{results/oral\_upgrade/summary\_o6\_risk.csv}.}")
     lines.append(r"\label{tab:appF_o6_risk}")
