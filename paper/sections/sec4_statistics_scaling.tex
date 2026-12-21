@@ -75,7 +75,7 @@ Let $T \ge 2$, $r \ge 2$, $\dcert = 2\ell := 2\lceil r/2 \rceil$, $M$ terminal b
 (iii) \emph{Bandwidth-1 sparsity:} Eliminating local Gram blocks and $(\alpha_t, h_t)$ leaves a bandwidth-$1$ Schur complement over $(\Uval_2,\dots,\Uval_T)$ (treewidth $O(r^2)$), enabling $O(T\cdot\mathrm{poly}(r))$ structured Newton steps and non-compounding rational verification.
 \end{theorem}
 
-Exact counts match measurements through $T=32$ (\Cref{app:proof_thm4}); IPM runtime and equal-accuracy scaling appear in \Cref{sec:exp_scaling}.
+Exact counts match measurements through $T=32$ (\Cref{app:proof_thm4}); because each local block is verified independently without propagating rational expressions across dates, rational bit-lengths do not compound with $T$ (staying within $[177,235]$ bits), while IPM runtime and equal-accuracy scaling appear in \Cref{sec:exp_scaling}.
 
 \begin{figure*}[t]
 \centering

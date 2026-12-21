@@ -4,13 +4,10 @@
 \usepackage{graphicx}
 \usepackage{subcaption}
 \usepackage{booktabs}
+\usepackage{longtable}
 \usepackage{multirow}
 \usepackage{placeins}
 \usepackage{hyperref}
-
-\clubpenalty=10000
-\widowpenalty=10000
-\displaywidowpenalty=10000
 
 \newcommand{\theHalgorithm}{\arabic{algorithm}}
 
@@ -94,6 +91,7 @@ All mathematical theorems, proof arguments, experimental protocols, and verified
 \appendix
 \onecolumn
 \raggedbottom
+\setlength{\LTcapwidth}{\linewidth}
 \allowdisplaybreaks[1]
 \renewcommand{\topfraction}{0.90}
 \renewcommand{\bottomfraction}{0.80}

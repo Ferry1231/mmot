@@ -53,6 +53,51 @@ def fmt_sci_always(x):
     return rf"${mant}\times 10^{{{int(exp)}}}$"
 
 
+def append_longtable(
+    lines,
+    *,
+    caption,
+    label,
+    colspec,
+    ncols,
+    header_rows,
+    body_rows,
+    fontsize="scriptsize",
+    tabcolsep="4pt",
+    footnote=None,
+):
+    """Emit a clean booktabs longtable with repeated headers and zero forced page breaks."""
+    lines.append("{")
+    lines.append(rf"\{fontsize}")
+    lines.append(rf"\setlength{{\tabcolsep}}{{{tabcolsep}}}")
+    lines.append(rf"\begin{{longtable}}{{{colspec}}}")
+    lines.append(rf"\caption{{{caption}}}")
+    lines.append(rf"\label{{{label}}} \\")
+    lines.append(r"\toprule")
+    for hr in header_rows:
+        lines.append(hr)
+    lines.append(r"\midrule")
+    lines.append(r"\endfirsthead")
+    lines.append(rf"\multicolumn{{{ncols}}}{{@{{}}l}}{{\small\emph{{Table~\thetable{{}} (continued)}}}} \\[4pt]")
+    lines.append(r"\toprule")
+    for hr in header_rows:
+        lines.append(hr)
+    lines.append(r"\midrule")
+    lines.append(r"\endhead")
+    lines.append(r"\midrule")
+    lines.append(rf"\multicolumn{{{ncols}}}{{r@{{}}}}{{\scriptsize\emph{{Continued on next page}}}} \\")
+    lines.append(r"\endfoot")
+    lines.append(r"\bottomrule")
+    if footnote is not None:
+        lines.append(footnote)
+    lines.append(r"\endlastfoot")
+    for br in body_rows:
+        lines.append(br)
+    lines.append(r"\end{longtable}")
+    lines.append("}")
+    lines.append("")
+
+
 def build_appF():
     lines = []
     lines.append(r"\section{Complete Experimental Tables, Solver Environment, and Diagnostics}")
@@ -107,71 +152,55 @@ def build_appF():
     e1 = pd.read_csv(REV / "e1_hard_exact_sweep.csv")
     e1["ref_u"] = e1["ref_upper"].apply(parse_frac)
     sub_e1 = e1[(e1.method == "Chain SOS") & (e1.cone == "schmudgen") & (e1.tie_break == 0.0)].sort_values(["family", "T", "r"])
-    lines.append(r"\begin{table}[htbp]")
-    lines.append(r"\centering")
-    lines.append(r"\caption{Exact-moment dynamic benchmark sweep (H1, H2a, H2b; Schm\"udgen cone, $\lambda=0$). Source: \texttt{results/\allowbreak revision/\allowbreak e1\_hard\_exact\_sweep.csv}.}")
-    lines.append(r"\label{tab:appF_e1_hard}")
-    lines.append(r"\begin{scriptsize}")
-    lines.append(r"\setlength{\tabcolsep}{4pt}")
-    lines.append(r"\begin{tabular}{cccrrrrrrl}")
-    lines.append(r"\toprule")
-    lines.append(r"Family & $T$ & $r$ & Exact $\Vstar$ & $\Vcert$ & Excess & Static $\ell_1$ & Repair & Solve (s) & Status \\")
-    lines.append(r"\midrule")
+    e1_rows = []
     for _, row in sub_e1.iterrows():
         st = r"\texttt{opt}" if row["status"] == "optimal" else r"\texttt{opt\_inacc}"
-        lines.append(
+        e1_rows.append(
             f"{row['family']} & {int(row['T'])} & {int(row['r'])} & {row['ref_u']:.6f} & "
             f"{row['cert_value']:.6f} & {fmt_sci_always(row['cert_value'] - row['ref_u'])} & "
             f"{row['static_l1_norm']:.2f} & {fmt_sci_always(row['repair'])} & {row['solve_seconds']:.3f} & {st} \\\\"
         )
-    lines.append(r"\bottomrule")
-    lines.append(r"\end{tabular}")
-    lines.append(r"\end{scriptsize}")
-    lines.append(r"\end{table}")
-    lines.append("")
+    append_longtable(
+        lines,
+        caption=r"Exact-moment dynamic benchmark sweep (H1, H2a, H2b; Schm\"udgen cone, $\lambda=0$). Source: \texttt{results/\allowbreak revision/\allowbreak e1\_hard\_exact\_sweep.csv}.",
+        label="tab:appF_e1_hard",
+        colspec="cccrrrrrrl",
+        ncols=10,
+        header_rows=[r"Family & $T$ & $r$ & Exact $\Vstar$ & $\Vcert$ & Excess & Static $\ell_1$ & Repair & Solve (s) & Status \\"],
+        body_rows=e1_rows,
+        fontsize="scriptsize",
+        tabcolsep="4pt",
+    )
 
     # Family B K=0 exact moment-matched pairs (all T=2,3,4)
     r1 = pd.read_csv(RESULTS / "exp1/rates.csv")
-    lines.append(r"\begin{table}[htbp]")
-    lines.append(r"\centering")
-    lines.append(r"\caption{Family~B ($\strike=0$) exact moment-matched pairs $(\mu^{+(r)}, \mu^{-(r)})$ across $T \in \{2,3,4\}$. Both members share identical degree-$r$ moments and identical Chain-SOS certificates. Source: \texttt{results/\allowbreak exp1/\allowbreak rates.csv}.}")
-    lines.append(r"\label{tab:appF_exp1_famB}")
-    lines.append(r"\begin{scriptsize}")
-    lines.append(r"\begin{tabular}{ccrrrrrrr}")
-    lines.append(r"\toprule")
-    lines.append(r"$T$ & $r$ & $\max \Vstar$ & $\min \Vstar$ & Info.\ gap & Putinar $\Vcert$ & Put.\ res. & Schm\"udgen $\Vcert$ & Schm.\ res. \\")
-    lines.append(r"\midrule")
     rb = r1[(r1.family.isin(["B+", "B-"])) & (r1.K == 0)]
+    famB_rows = []
     for (T, r), g in rb.groupby(["T", "r"]):
         v_max = g["reference"].max()
         v_min = g["reference"].min()
         gap = v_max - v_min
         p_val = g[(g.family == "B+") & (g.cone == "putinar")]["cert_value"].iloc[0]
         s_val = g[(g.family == "B+") & (g.cone == "schmudgen")]["cert_value"].iloc[0]
-        lines.append(
+        famB_rows.append(
             f"{int(T)} & {int(r)} & {v_max:.6f} & {v_min:.6f} & {gap:.6f} & "
             f"{p_val:.6f} & {fmt_sci_always(p_val - v_max)} & {s_val:.6f} & {fmt_sci_always(s_val - v_max)} \\\\"
         )
-    lines.append(r"\bottomrule")
-    lines.append(r"\end{tabular}")
-    lines.append(r"\end{scriptsize}")
-    lines.append(r"\end{table}")
-    lines.append("")
+    append_longtable(
+        lines,
+        caption=r"Family~B ($\strike=0$) exact moment-matched pairs $(\mu^{+(r)}, \mu^{-(r)})$ across $T \in \{2,3,4\}$. Both members share identical degree-$r$ moments and identical Chain-SOS certificates. Source: \texttt{results/\allowbreak exp1/\allowbreak rates.csv}.",
+        label="tab:appF_exp1_famB",
+        colspec="ccrrrrrrr",
+        ncols=9,
+        header_rows=[r"$T$ & $r$ & $\max \Vstar$ & $\min \Vstar$ & Info.\ gap & Putinar $\Vcert$ & Put.\ res. & Schm\"udgen $\Vcert$ & Schm.\ res. \\"],
+        body_rows=famB_rows,
+        fontsize="scriptsize",
+        tabcolsep="5pt",
+    )
 
     # Tie-break ablation summary
     tb = pd.read_csv(RESULTS / "exp1/tiebreak_ablation.csv").sort_values(["T", "K", "r", "lambda"])
-    lines.append(r"\begin{table}[htbp]")
-    lines.append(r"\centering")
-    lines.append(r"\caption{Support-exterior tie-break ablation on Family~A ($T\in\{2,3\}, \strike\in\{0,0.15\}, r\in\{4,\dots,12\}$, Schm\"udgen; $60$ fits). Source: \texttt{results/\allowbreak exp1/\allowbreak tiebreak\_ablation.csv}. On the dynamic families ($\lambda=10^{-5}$ vs.\ $0$, $62$ pairs), peak static $\ell_1$ similarly drops ($8{,}545.8 \to 37.1$ on H1, $13{,}607.1 \to 77.9$ on H2a, $20{,}849.4 \to 146.0$ on H2b), improving strict solver optimality on H1 ($7/26 \to 19/26$) while increasing peak repair on H2a ($7.81\times 10^{-4} \to 2.31\times 10^{-3}$).}")
-    lines.append(r"\label{tab:appF_tiebreak_all}")
-    lines.append(r"\begin{scriptsize}")
-    lines.append(r"\setlength{\tabcolsep}{3.4pt}")
-    lines.append(r"\begin{tabular}{@{}ccc@{\hspace{7pt}}rrr@{\hspace{7pt}}rrr@{\hspace{7pt}}rrr@{}}")
-    lines.append(r"\toprule")
-    lines.append(r" & & & \multicolumn{3}{c}{$\lambda = 0$} & \multicolumn{3}{c}{$\lambda = 10^{-5}$} & \multicolumn{3}{c}{$\lambda = 10^{-4}$} \\")
-    lines.append(r"\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}")
-    lines.append(r"$T$ & $\strike$ & $r$ & $\Vcert$ & $\ell_1$ & Repair & $\Vcert$ & $\ell_1$ & Repair & $\Vcert$ & $\ell_1$ & Repair \\")
-    lines.append(r"\midrule")
+    tb_rows = []
     for (T, K, r), g in tb.groupby(["T", "K", "r"]):
         row_cells = [f"{int(T)}", f"{K:g}", f"{int(r)}"]
         for lam in [0.0, 1e-5, 1e-4]:
@@ -180,18 +209,27 @@ def build_appF():
             row_cells.append(f"{sub.cert_value:.6f}{star}")
             row_cells.append(f"{sub.l1:.2f}" if sub.l1 >= 100 else f"{sub.l1:.3f}")
             row_cells.append(fmt_sci_always(sub.repair))
-        lines.append(" & ".join(row_cells) + r" \\")
-    lines.append(r"\bottomrule")
-    lines.append(r"\multicolumn{12}{l}{\footnotesize $^\dagger$Solver exited inaccurately; certificate remains deterministically valid after fail-closed repair.}")
-    lines.append(r"\end{tabular}")
-    lines.append(r"\end{scriptsize}")
-    lines.append(r"\end{table}")
-    lines.append("")
+        tb_rows.append(" & ".join(row_cells) + r" \\")
+    append_longtable(
+        lines,
+        caption=r"Support-exterior tie-break ablation on Family~A ($T\in\{2,3\}, \strike\in\{0,0.15\}, r\in\{4,\dots,12\}$, Schm\"udgen; $60$ fits). Source: \texttt{results/\allowbreak exp1/\allowbreak tiebreak\_ablation.csv}. On the dynamic families ($\lambda=10^{-5}$ vs.\ $0$, $62$ pairs), peak static $\ell_1$ similarly drops ($8{,}545.8 \to 37.1$ on H1, $13{,}607.1 \to 77.9$ on H2a, $20{,}849.4 \to 146.0$ on H2b), improving strict solver optimality on H1 ($7/26 \to 19/26$) while increasing peak repair on H2a ($7.81\times 10^{-4} \to 2.31\times 10^{-3}$).",
+        label="tab:appF_tiebreak_all",
+        colspec=r"@{}ccc@{\hspace{7pt}}rrr@{\hspace{7pt}}rrr@{\hspace{7pt}}rrr@{}",
+        ncols=12,
+        header_rows=[
+            r" & & & \multicolumn{3}{c}{$\lambda = 0$} & \multicolumn{3}{c}{$\lambda = 10^{-5}$} & \multicolumn{3}{c}{$\lambda = 10^{-4}$} \\",
+            r"\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}",
+            r"$T$ & $\strike$ & $r$ & $\Vcert$ & $\ell_1$ & Repair & $\Vcert$ & $\ell_1$ & Repair & $\Vcert$ & $\ell_1$ & Repair \\",
+        ],
+        body_rows=tb_rows,
+        fontsize="scriptsize",
+        tabcolsep="3.4pt",
+        footnote=r"\multicolumn{12}{@{}l}{\footnotesize $^\dagger$Solver exited inaccurately; certificate remains deterministically valid after fail-closed repair.} \\",
+    )
 
     # ------------------------------------------------------------------
     # F.2 Chain-Bernstein LP vs Chain-SOS (96 non-degenerate pairs)
     # ------------------------------------------------------------------
-    lines.append(r"\FloatBarrier")
     lines.append(r"\subsection{Chain-Bernstein LP versus Chain-SOS Cone Comparison}")
     lines.append(r"\label{app:exp_e2}")
     lines.append("")
@@ -235,7 +273,6 @@ def build_appF():
     # ------------------------------------------------------------------
     # F.3 Statistical Certification & T=4 Curves
     # ------------------------------------------------------------------
-    lines.append(r"\FloatBarrier")
     lines.append(r"\subsection{Finite-Sample Statistical Certification, $T=4$ Decoupling, and Per-Run Timings}")
     lines.append(r"\label{app:exp_e3a}")
     lines.append("")
@@ -323,7 +360,6 @@ def build_appF():
     # ------------------------------------------------------------------
     # F.4 Full PoC Pareto Summary (T=3 and T=4)
     # ------------------------------------------------------------------
-    lines.append(r"\clearpage")
     lines.append(r"\subsection{Price-of-Certification Pareto Summary Across $T \in \{3, 4\}$}")
     lines.append(r"\label{app:exp_e3b}")
     lines.append("")
@@ -333,16 +369,6 @@ def build_appF():
     lines.append("")
     raw = pd.read_csv(REV / "e3_poc_pareto_raw.csv")
     raw["tot_s"] = raw["solve_seconds"].fillna(0.0) + raw["verify_seconds"].fillna(0.0)
-    lines.append(r"\begin{table}[htbp]")
-    lines.append(r"\centering")
-    lines.append(r"\caption{Ten-seed Pareto summary at $n=5{,}000$, $r = 8$ (with degree-independent baselines) across H1-cont, H2a, and Family~A ($T \in \{3,4\}$, $\delta=0.05$). Tuned Neural MOT uses penalty $1{,}000$ and $2{,}000$ steps. Source: \texttt{results/\allowbreak revision/\allowbreak e3\_poc\_pareto\_raw.csv}.}")
-    lines.append(r"\label{tab:appF_e3b}")
-    lines.append(r"\begin{scriptsize}")
-    lines.append(r"\setlength{\tabcolsep}{3.5pt}")
-    lines.append(r"\begin{tabular}{cclrrrrr}")
-    lines.append(r"\toprule")
-    lines.append(r"Family & $T$ & Method & Med.\ uncapped & Med.\ capped & Med.\ PGD viol. & Med.\ solve (s) & Med.\ verify (s) \\")
-    lines.append(r"\midrule")
     e3b_methods = [
         ("sample_split", "Sample-Split SOS"),
         ("cheb_l1_robust", r"Chebyshev-$\ell_1$ SOS"),
@@ -354,6 +380,7 @@ def build_appF():
         ("grid_lp", "Grid LP (uncert.)"),
         ("structured_entropic", "Entropic (uncert.)"),
     ]
+    e3b_rows = []
     for fam in ["H1-cont", "H2a", "A"]:
         for T_val in [3, 4]:
             sub = raw[(raw.family == fam) & (raw["T"] == T_val) & (raw.n == 5000) & (raw.r.isin([0, 8]))]
@@ -366,19 +393,24 @@ def build_appF():
                 pgd = fmt_sci(gm.observed_max_pgd_violation.median()) if gm.observed_max_pgd_violation.notna().any() else "0"
                 sol = f"{gm.solve_seconds.median():.3f}" if gm.solve_seconds.notna().any() else "---"
                 ver = f"{gm.verify_seconds.median():.3f}" if gm.verify_seconds.notna().any() else "---"
-                lines.append(f"{fam} & {T_val} & {m_lbl} & {unc} & {cap} & {pgd} & {sol} & {ver} \\\\")
+                e3b_rows.append(f"{fam} & {T_val} & {m_lbl} & {unc} & {cap} & {pgd} & {sol} & {ver} \\\\")
             if not (fam == "A" and T_val == 4):
-                lines.append(r"\midrule")
-    lines.append(r"\bottomrule")
-    lines.append(r"\end{tabular}")
-    lines.append(r"\end{scriptsize}")
-    lines.append(r"\end{table}")
-    lines.append("")
+                e3b_rows.append(r"\midrule")
+    append_longtable(
+        lines,
+        caption=r"Ten-seed Pareto summary at $n=5{,}000$, $r = 8$ (with degree-independent baselines) across H1-cont, H2a, and Family~A ($T \in \{3,4\}$, $\delta=0.05$). Tuned Neural MOT uses penalty $1{,}000$ and $2{,}000$ steps. Source: \texttt{results/\allowbreak revision/\allowbreak e3\_poc\_pareto\_raw.csv}.",
+        label="tab:appF_e3b",
+        colspec="cclrrrrr",
+        ncols=8,
+        header_rows=[r"Family & $T$ & Method & Med.\ uncapped & Med.\ capped & Med.\ PGD viol. & Med.\ solve (s) & Med.\ verify (s) \\"],
+        body_rows=e3b_rows,
+        fontsize="scriptsize",
+        tabcolsep="3.5pt",
+    )
 
     # ------------------------------------------------------------------
     # F.5 Horizon Scaling Through T=32 & Equal-Accuracy Probe
     # ------------------------------------------------------------------
-    lines.append(r"\clearpage")
     lines.append(r"\subsection{Extended Horizon Scaling Through $T=32$ and Equal-Accuracy Benchmarks}")
     lines.append(r"\label{app:exp_scaling}")
     lines.append("")
@@ -402,16 +434,7 @@ def build_appF():
         "timeout_120s": r"\texttt{timeout\_120s}",
         "memory_limit": r"\texttt{memory\_limit}",
     }
-    lines.append(r"\begin{table}[htbp]")
-    lines.append(r"\centering")
-    lines.append(r"\caption{Extended fixed-degree horizon scaling on Family~S ($T \in \{2,4,8,16,32\}$, $r \in \{4,6\}$; Entropic is degree-independent, marked ``---''). Source: \texttt{results/\allowbreak revision/\allowbreak e4\_scaling\_extended.csv}.}")
-    lines.append(r"\label{tab:appF_e4}")
-    lines.append(r"\begin{scriptsize}")
-    lines.append(r"\setlength{\tabcolsep}{3.0pt}")
-    lines.append(r"\begin{tabular}{ccllrrrrrrr}")
-    lines.append(r"\toprule")
-    lines.append(r"$r$ & $T$ & Method & Status & Max PSD & Gram floats & Total (s) & Verify (s) & RSS (MB) & JSON (KB) & Max bits \\")
-    lines.append(r"\midrule")
+    e4_rows = []
     for _, row in e4.iterrows():
         r_disp = "---" if int(row["r"]) == 0 else str(int(row["r"]))
         psd = f"{int(row['max_psd']):,}" if pd.notna(row["max_psd"]) and row["max_psd"] > 0 else "---"
@@ -420,43 +443,46 @@ def build_appF():
         rss = f"{row['peak_rss_mb']:.0f}" if pd.notna(row["peak_rss_mb"]) else "---"
         jsb = f"{row['witness_json_bytes']/1024.0:.1f}" if pd.notna(row["witness_json_bytes"]) and row["witness_json_bytes"] > 0 else "---"
         bits = f"{int(row['max_rational_bitlen'])}" if pd.notna(row["max_rational_bitlen"]) and row["max_rational_bitlen"] > 0 else "---"
-        lines.append(
+        e4_rows.append(
             f"{r_disp} & {int(row['T'])} & {m4_map.get(row['method'], row['method'])} & "
             f"{s4_map.get(row['status'], row['status'])} & {psd} & {gfl} & "
             f"{row['total_seconds']:.3f} & {ver} & {rss} & {jsb} & {bits} \\\\"
         )
-    lines.append(r"\bottomrule")
-    lines.append(r"\end{tabular}")
-    lines.append(r"\end{scriptsize}")
-    lines.append(r"\end{table}")
-    lines.append("")
+    append_longtable(
+        lines,
+        caption=r"Extended fixed-degree horizon scaling on Family~S ($T \in \{2,4,8,16,32\}$, $r \in \{4,6\}$; Entropic is degree-independent, marked ``---''). Source: \texttt{results/\allowbreak revision/\allowbreak e4\_scaling\_extended.csv}.",
+        label="tab:appF_e4",
+        colspec="ccllrrrrrrr",
+        ncols=11,
+        header_rows=[r"$r$ & $T$ & Method & Status & Max PSD & Gram floats & Total (s) & Verify (s) & RSS (MB) & JSON (KB) & Max bits \\"],
+        body_rows=e4_rows,
+        fontsize="scriptsize",
+        tabcolsep="3.0pt",
+    )
 
     # Equal-accuracy probe table
     eq = pd.read_csv(REV / "e4_equal_accuracy.csv")
-    lines.append(r"\clearpage")
-    lines.append(r"\begin{table}[htbp]")
-    lines.append(r"\centering")
-    lines.append(r"\caption{Equal-accuracy probe ($r \le 10$): smallest degree $r^*$ and cumulative wall time required to certify relative excess $\le 10\%$ or $\le 5\%$ on H1 ($T \in \{2,4,8\}$) and Family~S ($T \in \{4,8\}$). Source: \texttt{results/\allowbreak revision/\allowbreak e4\_equal\_accuracy.csv}.}")
-    lines.append(r"\label{tab:appF_equal_acc}")
-    lines.append(r"\begin{scriptsize}")
-    lines.append(r"\begin{tabular}{cclclcrr}")
-    lines.append(r"\toprule")
-    lines.append(r"Family & $T$ & Method & Target & Status & Hit degree $r^*$ & Hit time (s) & Cumul.\ time (s) \\")
-    lines.append(r"\midrule")
+    eq_rows = []
     for _, row in eq.iterrows():
         rstar = f"{int(row['r_star'])}" if pd.notna(row["r_star"]) else "---"
         ht = f"{row['hit_cell_seconds']:.3f}" if pd.notna(row["hit_cell_seconds"]) else "---"
         ct = f"{row['cumulative_seconds']:.3f}" if pd.notna(row["cumulative_seconds"]) else "---"
         st_lbl = "Hit" if row["status"] == "hit" else "No hit ($r{\\le}10$)"
-        lines.append(
+        eq_rows.append(
             f"{row['family']} & {int(row['T'])} & {m4_map.get(row['method'], row['method'])} & "
             f"$\\le {int(round(100*row['epsilon_rel']))}\\%$ & {st_lbl} & {rstar} & {ht} & {ct} \\\\"
         )
-    lines.append(r"\bottomrule")
-    lines.append(r"\end{tabular}")
-    lines.append(r"\end{scriptsize}")
-    lines.append(r"\end{table}")
-    lines.append("")
+    append_longtable(
+        lines,
+        caption=r"Equal-accuracy probe ($r \le 10$): smallest degree $r^*$ and cumulative wall time required to certify relative excess $\le 10\%$ or $\le 5\%$ on H1 ($T \in \{2,4,8\}$) and Family~S ($T \in \{4,8\}$). Source: \texttt{results/\allowbreak revision/\allowbreak e4\_equal\_accuracy.csv}.",
+        label="tab:appF_equal_acc",
+        colspec="cclclcrr",
+        ncols=8,
+        header_rows=[r"Family & $T$ & Method & Target & Status & Hit degree $r^*$ & Hit time (s) & Cumul.\ time (s) \\"],
+        body_rows=eq_rows,
+        fontsize="scriptsize",
+        tabcolsep="5pt",
+    )
 
     # ------------------------------------------------------------------
     # F.6 SOS vs. Elevated Bernstein LP Separation and Dual Regularity Diagnostics
@@ -523,7 +549,6 @@ def build_appF():
     lines.append("")
 
     # F.7 Same-Weights Chain-Neural, H1-long, Tight H1-cont, Pure Stat Slopes
-    lines.append(r"\FloatBarrier")
     lines.append(r"\subsection{Matched-Weight Neural Certification, \texttt{H1-long} Scaling, Tight \texttt{H1-cont} Brackets, and Statistical Slopes}")
     lines.append(r"\label{app:exp_o4_o5}")
     lines.append("")
@@ -618,7 +643,6 @@ def build_appF():
     lines.append("")
 
     # F.8 Calibrated Synthetic Heston Volatility-Smile Benchmark
-    lines.append(r"\FloatBarrier")
     lines.append(r"\subsection{Calibrated Synthetic Heston Volatility-Smile Benchmark}")
     lines.append(r"\label{app:exp_o6}")
     lines.append("")
