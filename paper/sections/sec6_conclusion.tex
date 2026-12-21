@@ -1,10 +1,9 @@
-\section{Conclusion, Limitations, and Open Problems}
+\section{Conclusion and Open Directions}
 \label{sec:conclusion}
 
-We introduced a chain-sparse SOS framework for data-driven MMOT separating deterministic box certification from $(1-\delta)$ statistical coverage: lossless localization (\Cref{prop:chain_localization}), fail-closed rational repair (\Cref{prop:chain_duality}), Jackson--Neumann $O(T/r)$ rates matching an exact same-class $\Theta(r^{-1})$ barrier (\Cref{thm:approx,thm:lower_bound}), an unconditional $\Omega(N^{-4})$ dynamic SOS--LP separation (\Cref{thm:separation}), unified $O(T/r)$ degree-decoupled risk matching an $\Omega((nT)^{-1/2})$ Le Cam bound (\Cref{prop:unbounded,prop:lecam}, \Cref{thm:stats}, \Cref{cor:end_to_end}), and fixed-degree $\Theta(r^4+(T-2)r^6)$ storage (\Cref{thm:scaling}).
-Chain-SOS solves $T=32$ in $11.8$--$14.3$\,s ($15/15$ \texttt{H1-long} hits vs.\ $0/15$ LP) and beats static, elevated LP, same-weights \MChainNeural, and plug-in baselines across hard dynamic, $C^3$, and synthetic Heston smile tests.
+We presented a chain-sparse SOS framework for data-driven MMOT separating continuous-box certification from $(1-\delta)$ statistical coverage: lossless localization (\Cref{prop:chain_localization}), fail-closed rational repair (\Cref{prop:chain_duality}), same-class $\Theta(r^{-1})$ minimaxity (\Cref{thm:approx,thm:lower_bound}), unconditional $\Omega(N^{-4})$ SOS--LP separation (\Cref{thm:separation}), degree-decoupled risk matching $\Omega((nT)^{-1/2})$ (\Cref{prop:unbounded,prop:lecam}, \Cref{thm:stats}, \Cref{cor:end_to_end}), and $\Theta(r^4+(T-2)r^6)$ Gram storage (\Cref{thm:scaling}), certifying $T=32$ in $11.8$--$14.3$\,s across dynamic, $C^3$, non-convex, and Heston benchmarks.
 
-\paragraph{Limitations and open problems.}
-(i) \emph{Regularity \& $C^{1,1}$ order:} O3's $60$-fit audit shows non-monotone full-box derivatives from exterior oscillations, leaving unconditional $O(1)$/$C^{1,1}$ dual regularity, general $O(T/r^2)$ smooth rates, and direct Putinar rates open;
-(ii) \emph{Solver scaling:} $d_s$-D states scale PSD blocks as $\tbinom{d_s+2+\ell}{d_s+2}$, and Clarabel scales super-linearly at $r=6$ ($1.45$--$2.00$) and slowly at $r=12$ ($804$\,s), motivating block-tridiagonal SDP solvers;
-(iii) \emph{Sampling:} \MSplit's $\ell_2$ cross-period gain assumes independent marginals (joint trajectories use $\ell_1$ path range).
+\paragraph{Open directions.}
+(i) \emph{Regularity and higher-order rates:} exterior oscillations induce non-monotone finite-degree derivatives (\Cref{tab:appF_o3}), leaving unconditional dual regularity, $O(T/r^2)$ smooth rates, and direct Putinar bounds open;
+(ii) \emph{Structured solvers:} $d_s$-D states enlarge PSD blocks as $\tbinom{d_s+2+\ell}{d_s+2}$ and Clarabel scales super-linearly at $r=6$ ($1.45$--$2.00$) and slowly at $r=12$ ($804$\,s), motivating block-tridiagonal SDP solvers;
+(iii) \emph{Dependent sampling:} extending \MSplit's $\ell_2$ gain to joint trajectories requires $\ell_1$ path-range or martingale concentration.

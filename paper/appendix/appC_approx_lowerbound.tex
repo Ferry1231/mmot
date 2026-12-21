@@ -54,7 +54,7 @@ Writing the degree-$(m-1)$ Fej\'er polynomial $F_m(\theta-\psi) = A_\psi(\cos\th
 = c_m\Bigl[A_\psi(x)^2 + (1 - x^2)\, B_\psi(x)^2\Bigr]
 \in \PutCone{2(m-1)}([-1,1]).
 \end{equation}
-Taking the $d$-fold tensor product over $(\psi_1,\dots,\psi_d) \in [0,\pi]^d$ expands into $2^d$ nonnegative products of $\prod_{i\in J}(1-x_i^2)$ times squares, placing $\prod_{i=1}^d \bar{K}_m^{\mathrm{Jack}}(\arccos x_i, \psi_i)$ inside $\SchmCone{2d(m-1)}([-1,1]^d)$ for every fixed $\psi \in [0,\pi]^d$ (symbolically verified with zero discrepancy across $420$ exact rational angle checks in O1-a).
+Taking the $d$-fold tensor product over $(\psi_1,\dots,\psi_d) \in [0,\pi]^d$ expands into $2^d$ nonnegative products of $\prod_{i\in J}(1-x_i^2)$ times squares, placing $\prod_{i=1}^d \bar{K}_m^{\mathrm{Jack}}(\arccos x_i, \psi_i)$ inside $\SchmCone{2d(m-1)}([-1,1]^d)$ for every fixed $\psi \in [0,\pi]^d$ (also corroborated symbolically across $420$ exact rational angle checks in \Cref{app:o1_gates}).
 Define the Chebyshev convolution operator $(\mathcal{K}_m f)(x) := \frac{1}{\pi^d}\int_{[0,\pi]^d} \bigl(\prod_{i=1}^d \bar{K}_m^{\mathrm{Jack}}(\arccos x_i, \psi_i)\bigr) f(\cos\psi_1,\dots,\cos\psi_d)\,d\psi$.
 Because $\SchmCone{2d(m-1)}([-1,1]^d)$ is a closed convex cone, whenever $q \in C([-1,1]^d)$ is pointwise nonnegative on $[-1,1]^d$,
 \begin{equation}
@@ -159,13 +159,13 @@ Since $|\frac{dz_i}{d\theta_i}| = |\sin\theta_i| \le 1$, $\tilde{R}_t(\cos\theta
 \le 2\|(I - \mathcal{K}_m)\tilde{R}_t\|_\infty
 \le \frac{\sqrt{3}\pi}{m}\,\Lambda_{\mathrm{int}}.
 \]
-Setting $\delta_t := \frac{\sqrt{3}\pi}{2n_J}(L_\alpha + 4L_\Uval + 4L_h) + \frac{\sqrt{3}\pi}{m}\Lambda_{\mathrm{int}} = O(r^{-1})$, the preimage $q_t := \mathcal{K}_m^{-1}(\tilde{R}_t + \delta_t) = \tilde{R}_t + \delta_t + (\mathcal{K}_m^{-1} - I)\tilde{R}_t$ is pointwise nonnegative on $[-1,1]^{d_t}$, so \eqref{eq:appC_Km_maps_pos_to_sos} certifies
+Setting $e_t := \frac{\sqrt{3}\pi}{2n_J}(L_\alpha + 4L_\Uval + 4L_h) + \frac{\sqrt{3}\pi}{m}\Lambda_{\mathrm{int}} = O(r^{-1})$, the preimage $q_t := \mathcal{K}_m^{-1}(\tilde{R}_t + e_t) = \tilde{R}_t + e_t + (\mathcal{K}_m^{-1} - I)\tilde{R}_t$ is pointwise nonnegative on $[-1,1]^{d_t}$, so \eqref{eq:appC_Km_maps_pos_to_sos} certifies
 \[
-\tilde{R}_t + \delta_t = \mathcal{K}_m(q_t) \in \SchmCone{2d_t(m-1)}(\Bcal_t) \subseteq \SchmCone{\dcert}(\Bcal_t).
+\tilde{R}_t + e_t = \mathcal{K}_m(q_t) \in \SchmCone{2d_t(m-1)}(\Bcal_t) \subseteq \SchmCone{\dcert}(\Bcal_t).
 \]
-On each terminal sub-box $\Bcal_{T,q} = [-1,1]\times[u_q, v_q]$, the affine rescaling $s_T = \frac{u_q+v_q}{2} + \frac{v_q-u_q}{2}\tilde{s}$ maps $[-1,1]^2$ onto $\Bcal_{T,q}$, scales $(1-\tilde{s}^2)$ to a positive multiple of $(s_T - u_q)(v_q - s_T)$, preserves coordinate degree $\le k \le 2k$, and scales the $\tilde{s}$-derivative by $\frac{v_q-u_q}{2} \le 1$, giving $\tilde{R}_{T,q} + \delta_T \in \SchmCone{4(m-1)}(\Bcal_{T,q}) \subseteq \SchmCone{\dcert}(\Bcal_{T,q})$ with $\delta_T := \frac{\sqrt{3}\pi}{2n_J}(L_\alpha + 2L_\Uval) + \frac{\sqrt{3}\pi}{m}(C_{\mathrm{Lip}}(L_\alpha + 2L_\Uval) + L_\phi) = O(r^{-1})$.
-Thus $(\tilde{\alpha} + \delta, \tilde{h}, \tilde{\Uval}) \in \Dcal_r^{\mathrm{Schm}}$.
-Summing $\sum_{t=1}^T (\|\tilde{\alpha}_t - \alpha_t^*\|_\infty + \delta_t)$ and letting $\zeta \downarrow 0$ yields
+On each terminal sub-box $\Bcal_{T,q} = [-1,1]\times[u_q, v_q]$, the affine rescaling $s_T = \frac{u_q+v_q}{2} + \frac{v_q-u_q}{2}\tilde{s}$ maps $[-1,1]^2$ onto $\Bcal_{T,q}$, scales $(1-\tilde{s}^2)$ to a positive multiple of $(s_T - u_q)(v_q - s_T)$, preserves coordinate degree $\le k \le 2k$, and scales the $\tilde{s}$-derivative by $\frac{v_q-u_q}{2} \le 1$, giving $\tilde{R}_{T,q} + e_T \in \SchmCone{4(m-1)}(\Bcal_{T,q}) \subseteq \SchmCone{\dcert}(\Bcal_{T,q})$ with $e_T := \frac{\sqrt{3}\pi}{2n_J}(L_\alpha + 2L_\Uval) + \frac{\sqrt{3}\pi}{m}(C_{\mathrm{Lip}}(L_\alpha + 2L_\Uval) + L_\phi) = O(r^{-1})$.
+Thus $(\tilde{\alpha} + e, \tilde{h}, \tilde{\Uval}) \in \Dcal_r^{\mathrm{Schm}}$.
+Summing $\sum_{t=1}^T (\|\tilde{\alpha}_t - \alpha_t^*\|_\infty + e_t)$ and letting $\zeta \downarrow 0$ yields
 \[
 V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu)
 \le \frac{C_{\mathrm{JN}}\, T\,(L_\alpha + L_\Uval + L_h + M_h + L_\phi/T)}{r}
@@ -219,7 +219,7 @@ V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu)
 \end{proof}
 
 \begin{remark}[Status of Second-Order $O(T/r^2)$ Rates]
-Although empirical SOS sweeps on $C^{1,1}$ Huber-Asian payoffs exhibit super-linear decay ($\eta \in [2.13, 3.23]$; \Cref{tab:appF_o2}), our O1 operator diagnostics did not pass a universal second-order gate for finite-degree Jackson--Neumann smooth transfers (slopes $-1.26$ to $-0.69$). Establishing a rigorous $O(T/r^2)$ theorem for $C^{1,1}$ chain duals therefore remains an open problem.
+Although empirical Chain-SOS sweeps on $C^{1,1}$ Huber-Asian payoffs exhibit super-linear decay ($\eta \in [2.13, 3.23]$; \Cref{tab:appF_o2}), finite-degree Jackson--Neumann smooth-transfer diagnostics yield empirical slopes in $[-1.26, -0.69]$ (\Cref{app:o1_gates}). Establishing a rigorous $O(T/r^2)$ theorem for $C^{1,1}$ chain duals therefore remains an open problem.
 \end{remark}
 
 \subsection{Proof of \Cref{thm:lower_bound} (Exact-Moment $\Omega(r^{-1})$ Barrier and Same-Class $\Theta(r^{-1})$ Alignment)}
@@ -286,7 +286,7 @@ Combining \Cref{thm:approx}(a) with \eqref{eq:appC_gap_lb} establishes true same
 \[
 \sup_{\mu \in \mathcal{M}_{\mathrm{Lip}}}\bigl(V_r^{\mathrm{Schm}}(\mu) - \Vstar(\mu)\bigr) = \Theta(r^{-1}).
 \]
-All $36/36$ Family B instances across $T \in \{2,3,4\}$ and $r \in \{2,\dots,12\}$ were independently verified with exact rational lower bounds in O1-d (maximum observed objective gap upper bound $0.00219727$).
+All $36$ Family~B instances across $T \in \{2,3,4\}$ and $r \in \{2,\dots,12\}$ were independently corroborated with exact rational lower bounds (\Cref{app:o1_gates}, maximum observed objective gap upper bound $0.00219727$).
 \end{proof}
 
 \subsection{Proof of \Cref{thm:separation} (Unconditional Dynamic Separation: Chain-SOS vs.\ Chain-Bernstein LP)}

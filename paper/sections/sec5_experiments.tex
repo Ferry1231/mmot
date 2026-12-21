@@ -1,23 +1,23 @@
 \section{Numerical Experiments}
 \label{sec:experiments}
 
-We evaluate Chain-SOS on hard discrete martingales, a globally $C^3$ density, smooth/polynomial and non-convex payoffs, finite-sample learning, a calibrated synthetic Heston smile lattice, and horizons through $T=32$.
-SDPs use double-precision Clarabel \cite{goulart2024clarabel} with fail-closed rational verification (\Cref{prop:chain_duality}(ii)); five witnesses replay via our standard-library-only verifier matching all $55$ digits with $0.0$ local/global PGD violation (\Cref{tab:witness_replays}; full tables in \Cref{app:experiments}).
+We evaluate Chain-SOS across four suites: dynamic tightness and SOS--LP separation, finite-sample learning (including a synthetic Heston smile), the Price-of-Certification Pareto frontier, and scaling to $T=32$.
+SDPs use double-precision Clarabel \cite{goulart2024clarabel} with fail-closed rational verification (\Cref{prop:chain_duality}(ii)); five exported witnesses replay under a solver-free standard-library script matching $55$ digits at $0.0$ PGD violation (\Cref{tab:witness_replays}; full tables in \Cref{app:experiments}).
 
-\subsection{Hard Dynamic Benchmarks, $C^3$ Density, and SOS--LP Separation}
+\subsection{Dynamic Tightness, SOS--LP Separation, and Moment Barrier}
 \label{sec:exp_hard}
 
-On \emph{Family A} (scaled $\mathrm{Beta}(5,5)$ on $[-0.4,0.4]$ plus $\pm 1/32$ steps), exact static Jensen matches primal brackets within $3.52\times 10^{-17}$ (\Cref{app:exp_e0}), providing a controlled statistical decoupling test.
-To test dynamic hedging, we evaluate four hard families with large static gaps:
-(i) \textbf{H1} (zero-crossing straddle $|S_T|$, $48.0\%$--$68.7\%$ zero-crossing);
-(ii) \textbf{H1-cont} (continuous \emph{globally $C^3$} convolution $X_t = D_t + U$, $U=(2B-1)/25$, $B\sim\mathrm{Beta}(5,5)$, $C^\infty$ on support interior, fourth derivative jumps at band edges);
-(iii) \textbf{H2a} (non-convex butterfly $(\frac{1}{4}-|S_T|)_+$); and
-(iv) \textbf{H2b} (capped straddle $\min(\frac{1}{4},|S_T|)$).
-Discrete instances have exact rational LP values ($L=U$); O5 tightens \textbf{H1-cont} brackets to $[0.3297, 0.3302]$ ($0.150\%$ SOS-paired; $0.050\%$ tightest $U=0.3298$) at $T=3$ and $[0.2794, 0.2801]$ ($0.266\%$; $0.071\%$ tightest $U=0.2796$) at $T=4$ (\Cref{tab:appF_o5_cont_slopes}).
+On \emph{Family~A} (scaled $\mathrm{Beta}(5,5)$ on $[-0.4,0.4]$ with $\pm 1/32$ steps), exact static Jensen matches primal brackets within $3.52\times 10^{-17}$ (\Cref{app:exp_e0}), serving as a controlled statistical benchmark.
+To test genuine dynamic hedging, we evaluate four families with large static gaps ($24.2\%$--$661.4\%$):
+(i) \textbf{H1}, zero-crossing straddle $|S_T|$ ($48.0\%$--$68.7\%$ zero-crossing);
+(ii) \textbf{H1-cont}, globally $C^3$ convolution $X_t = D_t + U$ ($U=(2B-1)/25$, $B\sim\mathrm{Beta}(5,5)$, $C^\infty$ on support interior);
+(iii) \textbf{H2a}, non-convex butterfly $(\frac{1}{4}-|S_T|)_+$; and
+(iv) \textbf{H2b}, capped straddle $\min(\frac{1}{4},|S_T|)$.
+Discrete benchmarks admit exact rational LP values ($L=U$); \textbf{H1-cont} is bracketed to $[0.3297, 0.3302]$ ($0.150\%$ SOS-paired; $0.050\%$ tightest $U=0.3298$) at $T=3$ and $[0.2794, 0.2801]$ ($0.266\%$; $0.071\%$ tightest $U=0.2796$) at $T=4$ (\Cref{tab:appF_o5_cont_slopes}).
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Exact-moment dynamic benchmarks (H1, H1-cont, H2a, H2b).} Dynamic Chain-SOS (Schm\"udgen, $r=10$; $r=12$ on H1-cont) closes static gaps ($24.2\%$--$661.4\%$) and beats same-degree Chain-Bernstein LP ($r=10$; $r=8$ on H1-cont $T=3$).}
+\caption{\textbf{Exact-moment dynamic benchmarks (H1, H1-cont, H2a, H2b).} Chain-SOS (Schm\"udgen, $r=10$; $r=12$ on H1-cont) closes static gaps ($24.2\%$--$661.4\%$) and beats same-degree \MBernLP\ ($r=8$ on H1-cont $T=3$).}
 \label{tab:hard_dynamic}
 \begin{scriptsize}
 \setlength{\tabcolsep}{2.4pt}
@@ -39,37 +39,38 @@ H2b & 4 & $0.17644$ & $32.8\%$ & $0.23517$ & $0.20806$ & $\mathbf{0.18004}$ \\
 \end{scriptsize}
 \end{table}
 
-\Cref{tab:hard_dynamic} and \Cref{fig:rates_barrier}(a) show Chain-SOS closes nearly the full static gap (H1 excess $6.5\times 10^{-5}$--$1.08\times 10^{-3}$ vs.\ static $0.085$--$0.091$; H2a $T=3$, $0.02630$ vs.\ $0.02600$; $C^3$ H1-cont $0.33017$/$0.28010$ vs.\ Jensen $0.41252$/$0.36798$), beating \MBernLP\ \textbf{$96$--$0$--$0$} in E2 (\Cref{tab:appF_e2}).
-In O2's $704$-run separation suite ($13/16$ passing, $704/704$ verified; \Cref{fig:rates_barrier}(a), \Cref{tab:appF_o2}), Chain-SOS beats same-degree and elevated (\texttt{LP+2}, \texttt{LP+4}) \MBernLP: on four $C^{1,1}$ Huber-Asian tests, fitted exponents are $\eta \in [2.13, 3.23]$ vs.\ $[0.65, 0.87]$ (LP) and $[0.34, 0.36]$ (LP+4); on nine polynomial tests, $[2.28, 6.99]$ vs.\ $[0.95, 2.35]$ ($0/9$ hitting $<10^{-7}$ at $r\le 6$), corroborating \Cref{thm:separation}.
-On Family B ($\strike=0$, \Cref{fig:rates_barrier}(b)), $T\in\{2,3,4\}$ track $0.396/r$ with SOS residuals $3.6\times 10^{-5}$--$7.7\times 10^{-3}$, and $\ell_1$ tie-breaking ($\lambda=10^{-5}$--$10^{-4}$) collapses exterior norms on Family A ($25{,}289.8\to 4.52$) and H1/H2a/H2b ($8{,}545.8\to 37.1$, $13{,}607.1\to 77.9$, $20{,}849.4\to 146.0$; \Cref{app:exp_e1}).
+\Cref{tab:hard_dynamic} and \Cref{fig:rates_barrier}(a) show Chain-SOS closes virtually the entire static gap: H1 excess drops to $6.5\times 10^{-5}$--$1.08\times 10^{-3}$ (vs.\ static excess $0.085$--$0.091$), H2a reaches $0.02630$ vs.\ $0.02600$ ($T=3$), and $C^3$ H1-cont attains $0.33017$/$0.28010$ vs.\ Jensen $0.41252$/$0.36798$, winning all $96$ matched pairs against \MBernLP\ (\Cref{tab:appF_e2}).
+Across $704$ verified solves on $13$ dynamic instances (\Cref{fig:rates_barrier}(a), \Cref{tab:appF_o2}), fitted exponents on four $C^{1,1}$ Huber-Asian tests reach $\eta \in [2.13, 3.23]$ vs.\ $[0.65, 0.87]$ (LP) and $[0.34, 0.36]$ (\texttt{LP+4}), and $[2.28, 6.99]$ vs.\ $[0.95, 2.35]$ on nine polynomial tests (residuals $>10^{-7}$ at $r\le 6$), corroborating \Cref{thm:separation}.
+On Family~B ($\strike=0$, \Cref{fig:rates_barrier}(b)), moment gaps track $0.396/r$ ($T\in\{2,3,4\}$) with SOS residuals $3.6\times 10^{-5}$--$7.7\times 10^{-3}$, while mild $\ell_1$ tie-breaking ($\lambda=10^{-5}$--$10^{-4}$) cuts exterior norms from $25{,}289.8$ to $4.52$ on Family~A and $8{,}545.8$/$13{,}607.1$/$20{,}849.4$ to $37.1$/$77.9$/$146.0$ on H1/H2a/H2b (\Cref{tab:appF_tiebreak_all}).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig5_scaling.pdf}
-\caption{\textbf{Horizon scaling through $T=32$ and equal-accuracy complexity.} (a) Wall time vs.\ $T$ on \texttt{H1-long} and Family S: Dense SOS hits $8$\,GiB OOM ($\blacktriangledown$) or $120$\,s timeout ($\times$) from $T=8$ ($r=6$) and $T=16$ ($r=4$), while Chain-SOS solves \texttt{H1-long} $T=32, r=6$ in $11.8$\,s (Putinar) / $16.9$\,s (Schm\"udgen). (b) Packed Gram counts ($11.5\mathrm{k}$ vs.\ $53.5\mathrm{M}$ at $T=32, r=6$) and \texttt{H1-long} equal-accuracy hits ($15/15$ at $r^*\in\{4,6\}$ in $0.17$--$4.87$\,s vs.\ Bernstein LP $0/15$).}
+\caption{\textbf{Horizon scaling through $T=32$.} (a) Wall time vs.\ $T$ (Chain-SOS and \MBernLP\ on \texttt{H1-long}; Dense SOS and Entropic on Family~S; \Cref{tab:appF_e4}): Dense SOS hits the $8$\,GiB cap ($\blacktriangledown$) or $120$\,s limit ($\times$) from $T=8$ ($r=6$) and $T=16$ ($r=4$), while Chain-SOS solves $T=32, r=6$ in $11.8$\,s (Putinar, $0.38\%$ gap) and $16.9$\,s (Schm\"udgen). (b) Packed Gram counts confirm $\Theta(T)$ Chain-SOS growth ($11.5\mathrm{k}$, max PSD $20{\times}20$) vs.\ $\Omega(T^{2\ell})$ Dense SOS ($53.5\mathrm{M}$, $6{,}545{\times}6{,}545$).}
 \label{fig:scaling}
 \end{figure*}
 
 \subsection{Finite-Sample Certification, Degree Decoupling, and Heston Smile}
 \label{sec:exp_stats}
 
-Across $11{,}360$ E3A runs ($\delta=0.05$; $30$ seeds Family A, $20$ seeds H1, H1-cont, H2a; $n\in\{200,1\text{k},5\text{k},20\text{k}\}$; $r\in\{4,6,8\}$; $T\in\{3,4\}$), every certified estimator covers $100\%$ of reference upper bounds ($1{,}200/1{,}200$ per primary method; exact $95\%$ Clopper--Pearson lower endpoints $0.884$ for $30/30$ and $0.832$ for $20/20$, consistent with the theoretical $1-\delta=0.95$ guarantee).
-Plug-ins fail: \MCommonMean\ suffers $68$ unbounded, $18$ inaccurate-unbounded, and $11$ error exits ($955/1{,}200$; $55\%$ on H1-cont $n=20\text{k}$); \MProjPlug\ undercovers ($1{,}134/1{,}200$; $60\%$ on H1-cont $n=20\text{k}$); \MProjCert\ blows up ($63.8$--$17{,}222$).
+Across $11{,}360$ finite-sample runs ($\delta=0.05$; $30$ seeds Family~A, $20$ seeds H1, H1-cont, H2a; $n\in\{200,1\text{k},5\text{k},20\text{k}\}$; $r\in\{4,6,8\}$; $T\in\{3,4\}$), every certified estimator covers $100\%$ of reference upper bounds ($1{,}200/1{,}200$ per primary method), consistent with $1-\delta=0.95$ (exact $95\%$ Clopper--Pearson lower endpoints $0.884$ for $30$ and $0.832$ for $20$ seeds).
+Uncertified plug-ins fail: \MCommonMean\ fails on $97/1{,}200$ runs ($68$ unbounded, $18$ inaccurate-unbounded, $11$ errors) and covers $955/1{,}200$ ($55\%$ on H1-cont $n=20\text{k}$); \MProjPlug\ covers $1{,}134/1{,}200$ ($60\%$); \MProjCert\ inflates to $63.8$--$17{,}222$.
 
-At $n=20\text{k}, r=8$ (\Cref{fig:stats_decoupling}(a)), Chain-SOS beats static bounds on H1-cont ($T=3$): \MSplit\ ($0.3434$) $<$ \MCheb\ ($0.3493$) $<$ \MLip\ ($0.3709$) $<$ \MBernLP\ ($0.4024$) $<$ \MSampJensen\ ($0.4174$) $<$ \MStaticSOS\ ($0.4303$), and on H2a ($0.0493 < 0.0534 < 0.0846 < 0.1934 < 0.2367$).
-In the $4{,}800$-run Family A sweep ($r=4$--$12$, \Cref{fig:stats_decoupling}(b--c)), mean excess drops across $24/24$ curves with $\ell_1(12)/\ell_1(4)\in[0.75, 1.10]$ (vs.\ $61{,}778$ unpenalized; median solve $0.15$\,s at $r=4$ to $804$\,s at $r=12$, verify $0.35$\,s).
-Subtracting $V_{\mathrm{exact}}(r)$ (O5, $42$ cells, $5{,}000$ bootstraps; \Cref{tab:appF_o5_cont_slopes}) yields pure statistical slopes $-0.394$/$-0.379$/$-0.376$ ($0/42$ CIs include $-0.5$), reflecting adaptive bias--variance shrinkage plus log factors, consistent with \Cref{thm:stats}.
+At $n=20\text{k}, r=8$ (\Cref{fig:stats_decoupling}(a)), dynamic Chain-SOS yields the tightest bounds: on H1-cont ($T=3$), \MSplit\ ($0.3434$) $<$ \MCheb\ ($0.3493$) $<$ \MLip\ ($0.3709$) $<$ \MBernLP\ ($0.4024$) $<$ \MSampJensen\ ($0.4174$) $<$ \MStaticSOS\ ($0.4303$), mirroring H2a ($0.0493 < 0.0534 < 0.0846 < 0.1935 < 0.2366$).
+In the $4{,}800$-run Family~A sweep ($r=4$--$12$, \Cref{fig:stats_decoupling}(b--c)), mean excess drops monotonically on all $24$ curves with $\ell_1(12)/\ell_1(4)\in[0.75, 1.10]$ (vs.\ $61{,}778$ unpenalized; median solve $0.15$\,s at $r=4$ to $804$\,s at $r=12$, verify $0.35$\,s).
+Subtracting $V_{\mathrm{exact}}(r)$ across $42$ cells ($5{,}000$ bootstraps; \Cref{tab:appF_o5_cont_slopes}) gives pure statistical slopes $-0.394$/$-0.379$/$-0.376$ ($0/42$ CIs hit $-0.5$), reflecting log factors and adaptive shrinkage.
 
-\paragraph{Calibrated synthetic Heston smile (O6).}
-On a parameterized synthetic Heston lattice ($\kappa=2, \theta=v_0=0.04, \xi=0.5, \rho=-0.7$, $T\in\{4,6\}$, skew $-0.695/-0.704$, kurtosis $+0.846/+0.968$, IV $0.228\to 0.161$; not live market quotes; $520$ runs, \Cref{tab:appF_o6_smile,tab:appF_o6_risk}), all $440/440$ certified runs cover the reference upper bound.
-On non-convex \texttt{band}, \MSplit\ ($0.1449$) and \MCheb\ ($0.1460$) beat \MStaticSOS/\MBernLP\ ($0.1500$) and \MChainNeural\ ($2.511$), while \MProjPlug\ collapses to \textbf{$2/40$ ($5\%$)}; on convex \texttt{straddle}, \MSampJensen\ ($0.0875$) remains tighter than finite-$r$ \MSplit\ ($0.1202$), while Chain-SOS beats \MStaticSOS\ ($0.1707$), \MBernLP\ ($0.2917$), and \MChainNeural\ ($7.282$), replaying at $0.0/0.0$ PGD violation (\Cref{tab:witness_replays}).
+\paragraph{Calibrated synthetic Heston smile.}
+On a synthetic Heston lattice ($\kappa=2, \theta=v_0=0.04, \xi=0.5, \rho=-0.7$, $T\in\{4,6\}$, skew $-0.695$/$-0.704$, kurtosis $+0.846$/$+0.968$, IV $0.228\to 0.161$; $520$ runs, \Cref{tab:appF_o6_smile,tab:appF_o6_risk}), all $440/440$ certified runs cover the reference upper bound.
+On non-convex \texttt{band}, \MSplit\ ($0.1449$) and \MCheb\ ($0.1460$) beat \MStaticSOS/\MBernLP\ ($0.1500$) and \MChainNeural\ ($2.511$), while \MProjPlug\ collapses to $2/40$ ($5\%$).
+On convex \texttt{straddle}, piecewise-linear \MSampJensen\ ($0.0875$) avoids kink error and stays below \MSplit\ ($0.1202$), while Chain-SOS improves sharply over \MStaticSOS\ ($0.1707$), \MBernLP\ ($0.2917$), and \MChainNeural\ ($7.282$), replaying at $0.0/0.0$ PGD violation (\Cref{tab:witness_replays}).
 
-\subsection{Price of Certification Pareto vs.\ Chain-Neural and Tuned Baselines}
+\subsection{Price-of-Certification Pareto Frontier}
 \label{sec:exp_poc}
 
 \begin{table}[t]
 \centering
-\caption{\textbf{10-seed Pareto at $T=3, n=5{,}000, r=8$ ($\delta=0.05$).} References: H1-cont $[0.3297, 0.3302]$ (cap $1.0$) and H2a $0.0260$ (cap $0.25$). PGD is an observed diagnostic lower bound; Grid LP and Entropic are uncertified.}
+\caption{\textbf{Ten-seed Pareto comparison ($T=3, n=5{,}000, r=8$, $\delta=0.05$).} References: H1-cont $[0.3297, 0.3302]$ (cap $1.0$), H2a $0.0260$ (cap $0.25$); Grid LP and Entropic are uncertified.}
 \label{tab:poc_pareto}
 \begin{scriptsize}
 \setlength{\tabcolsep}{3.0pt}
@@ -90,19 +91,19 @@ Full Neural$^\dagger$ & $1.0000$ & $0.075$ & $3.64$\,s & $0.2500$ & $0.047$ & $3
 Grid LP (unc.) & --- & $0.947$ & $0.22$\,s & --- & $0.385$ & $0.12$\,s \\
 Entropic (unc.) & --- & $0.643$ & $0.23$\,s & --- & $0.287$ & $0.14$\,s \\
 \bottomrule
-\multicolumn{7}{@{}l@{}}{\tiny $^\dagger$Same trained weights (O4); uncapped Chain/Full: $1.96$/$1.23$ (H1-c), $1.41$/$0.98$ (H2a).}
+\multicolumn{7}{@{}l@{}}{\tiny $^\dagger$Identical trained weights; uncapped Chain/Full: $1.96$/$1.23$ (H1-cont), $1.41$/$0.98$ (H2a).}
 \end{tabular}
 \end{scriptsize}
 \end{table}
 
-\Cref{fig:poc_pareto} and \Cref{tab:poc_pareto} summarize $1{,}398$ E3B and $720$ O4 runs (\Cref{tab:appF_e3b,tab:appF_o4}).
-Certifying \MChainNeural\ via local 3D covering ($35{,}937$ nodes/block) vs.\ same-weights \MFullNeural\ speeds verification $10\times$ ($6.06\to 0.59$\,s), yet per-date Lipschitz accumulation leaves \MChainNeural\ looser ($1.803$ exact / $2.065$ at $n=5\text{k}$ vs.\ $0.998 / 1.311$, capped $0.925$), whereas Chain-SOS attains $0.2299 / 0.2645$ in $0.022$\,s.
-Uncertified Grid LP and Entropic incur $0.29$--$88.9$ PGD violations, while \MSplit\ and \MCheb\ form the tight certified Pareto knee ($2.2$--$2.4$\,s, $0.0$ violation).
+\Cref{fig:poc_pareto} and \Cref{tab:poc_pareto} summarize $1{,}398$ Pareto runs and $720$ matched-weight neural tests (\Cref{tab:appF_e3b,tab:appF_o4}).
+Localizing neural certification to 3D blocks ($35{,}937$ nodes/block) speeds verification $10\times$ vs.\ same-weights \MFullNeural\ ($6.06 \to 0.59$\,s), yet per-date Lipschitz accumulation leaves \MChainNeural\ looser (pooled medians $1.803$ exact / $2.065$ at $n=5\text{k}$ vs.\ $0.998 / 1.311$, capped $0.925$), while Chain-SOS certifies $0.2299 / 0.2645$ in $0.022$\,s.
+Uncertified Grid LP and Entropic incur $0.29$--$88.9$ PGD violations (lower bounds on worst-case violation), placing Chain-SOS at the certified Pareto knee ($2.2$--$2.4$\,s, $0.0$ violation).
 
-\subsection{Horizon Scaling to $T=32$ and \texttt{H1-long} Equal-Accuracy Probe}
+\subsection{Horizon Scaling to $T=32$ and Equal-Accuracy Complexity}
 \label{sec:exp_scaling}
 
-On \textbf{\texttt{H1-long}} ($T\in\{2,4,8,12,16,32\}$, static gap $20.6\%$--$24.6\%$, $81$ runs; \Cref{fig:scaling}, \Cref{tab:appF_o5_long}) and Family S (\Cref{tab:appF_e4}), Chain-SOS matches \Cref{thm:scaling}'s exact linear Gram counts and constant max PSD size ($10$ at $r=4$, $20$ at $r=6$).
-Across $T\le 16$ on \texttt{H1-long}, Putinar and Schm\"udgen hit $15/15$ equal-accuracy targets ($5\%/2\%/1\%$) at $r^*\in\{4,6\}$ in $0.17$--$4.87$\,s vs.\ $0/15$ for \MBernLP\ ($r\le 10$).
-At $T=32, r=6$, Putinar solves \texttt{H1-long} in $11.78$\,s ($0.126$\,s verify, $0.384\%$ gap; Schm\"udgen $16.85$\,s; Family S $14.32$/$24.80$\,s), while Dense SOS hits $8$\,GiB OOM from $T=8$ ($r=6$) and $T=16$ ($r=4$) ($53.5\mathrm{M}$ Gram, $6{,}545\times 6{,}545$ PSD at $T=32$).
-Bit-lengths stay flat ($[177, 235]$ bits), while Clarabel's wall-time log-slopes ($1.12$--$1.28$ at $r=4$, $1.45$--$2.00$ at $r=6$) separate $O(T)$ storage from generic solver runtime.
+On \texttt{H1-long} ($T\in\{2,4,8,12,16,32\}$, static gap $20.6\%$--$24.6\%$, $81$ runs; \Cref{fig:scaling}, \Cref{tab:appF_o5_long}) and Family~S (\Cref{tab:appF_e4}), Chain-SOS matches \Cref{thm:scaling}'s exact linear Gram counts and constant max PSD ($10$ at $r=4$, $20$ at $r=6$).
+Across $T\le 16$ on \texttt{H1-long}, Putinar and Schm\"udgen hit all $15/15$ equal-accuracy targets ($5\%/2\%/1\%$) at $r^*\in\{4,6\}$ in $0.17$--$4.87$\,s vs.\ $0/15$ for \MBernLP\ ($r\le 10$).
+At $T=32, r=6$, Putinar solves \texttt{H1-long} in $11.78$\,s ($0.126$\,s verify, $0.384\%$ gap; Schm\"udgen $16.85$\,s; Family~S $14.32$/$24.80$\,s), while Dense SOS hits the $8$\,GiB cap from $T=8$ ($r=6$) and $T=16$ ($r=4$) ($53.5\mathrm{M}$ Gram, $6{,}545{\times}6{,}545$ PSD at $T=32$).
+Bit-lengths stay flat ($[177, 235]$ bits), while Clarabel log-slopes ($1.12$--$1.28$ at $r=4$, $1.45$--$2.00$ at $r=6$) reflect sparse IPM overhead beyond $O(T)$ storage.

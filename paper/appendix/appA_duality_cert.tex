@@ -4,7 +4,7 @@
 \subsection{Complete Notation Summary}
 \label{app:notation}
 
-For reference across the main text and all appendices, \Cref{tab:notation} summarizes our disambiguated canonical notation. In particular, continuation potentials are denoted $\Uval_t(x_t, s_t)$ (reserving $\Vstar(\mu)$ and $\Vcert$ exclusively for primal and certified values), strikes are denoted $\strike$ (reserving $K_{\max}$ for SOS generator depth), confidence is denoted $\delta$ (reserving $e_t$ for local Bernstein control-point shifts), and near-optimality tolerance is denoted $\zeta$.
+For reference across the main text and all appendices, \Cref{tab:notation} summarizes our disambiguated canonical notation. In particular, continuation potentials are denoted $\Uval_t(x_t, s_t)$ (reserving $\Vstar(\mu)$ and $\Vcert$ exclusively for primal and certified values), strikes are denoted $\strike$ (reserving $K_{\max}$ for SOS generator depth), confidence is denoted $\delta$ (reserving $e_t$ for local SOS/Bernstein residual shifts), and near-optimality tolerance is denoted $\zeta$.
 
 \FloatBarrier
 \begin{table}[!htbp]
@@ -30,7 +30,7 @@ $\alphanorm{t} := \sum_{k=1}^r |\alpha_{t,k}|$ & Nonconstant static Chebyshev $\
 $\Uval_t(x_t, s_t)$, $h_t(x_t, s_t)$ & Continuation potential ($\deg \le r$, $t\ge 2$; $\Uval_1 \equiv 0$) and dynamic hedge ($\deg \le r-1$, $t<T$) \\
 $\PutCone{\dcert}(\Bcal)$, $\SchmCone{\dcert}(\Bcal)$ & Degree-$\dcert$ Putinar and Schm\"udgen SOS cones on local box $\Bcal$ \\
 $n$, $\delta \in (0,1)$, $\hat{m}_{t,k}$ & Independent samples per date, confidence level ($\delta=0.05$), empirical Chebyshev moments \\
-$e_t$, $\zeta$, $\Drep$, $\Vcert$, $\PoC$ & Local control-point shift, near-optimality tolerance, total cash repair, certified upper bound, Price of Certification ($\Vcert - \Vstar(\mu)$) \\
+$e_t$, $\zeta$, $\Drep$, $\Vcert$, $\PoC$ & Local SOS/Bernstein residual shift, near-optimality tolerance, total cash repair, certified upper bound, Price of Certification ($\Vcert - \Vstar(\mu)$) \\
 \bottomrule
 \end{tabular}
 \end{small}
@@ -199,7 +199,7 @@ In addition, the earlier archived Family~B$^+$ witness (\texttt{results/exp1/wit
 
 \begin{table}[ht]
 \centering
-\caption{Standalone zero-solver witness replays verified under \texttt{python3 -S} (standard library only, exact 55-digit match with full audit). Sources: \texttt{results/revision/r3\_stdlib\_replay.jsonl} and \texttt{results/oral\_upgrade/o6\_replay.json}.}
+\caption{Standalone zero-solver witness replays verified under \texttt{python3 -S} (standard library only, exact 55-digit match with full audit). Sources: \texttt{results/\allowbreak revision/\allowbreak r3\_stdlib\_replay.jsonl} and \texttt{results/\allowbreak oral\_upgrade/\allowbreak o6\_replay.json}.}
 \label{tab:witness_replays}
 \begin{footnotesize}
 \setlength{\tabcolsep}{4pt}
@@ -211,7 +211,7 @@ Witness file & Regime & Certified obj.\ (prefix) & Local / Global PGD \\
 \texttt{witness\_h1\_sample.json} & H1 ($T=3$, sample) & \texttt{0.364284517043...} & $0.0$ / $0.0$ \\
 \texttt{witness\_h1\_cont\_sample.json} & H1-cont ($T=3$, sample) & \texttt{0.364806041234...} & $0.0$ / $0.0$ \\
 \texttt{witness\_h2a\_exact.json} & H2a ($T=3$, exact) & \texttt{0.026920323601...} & $0.0$ / $0.0$ \\
-\texttt{witness\_smile\_sample.json} & Heston smile (O6, sample) & \texttt{0.167970086586...} & $0.0$ / $0.0$ \\
+\texttt{witness\_smile\_sample.json} & Heston smile ($T=4$, sample) & \texttt{0.167970086586...} & $0.0$ / $0.0$ \\
 \bottomrule
 \end{tabular}
 \end{footnotesize}

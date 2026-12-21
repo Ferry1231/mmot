@@ -37,13 +37,13 @@ For the two-branch straddle ($M=2$), evaluating \eqref{eq:appE_Gd}--\eqref{eq:ap
     G_{\mathrm{chain}}^{\mathrm{Put}}(T, 4) = 99 + 85(T - 2), \qquad
     G_{\mathrm{chain}}^{\mathrm{Schm}}(T, 4) = 102 + 88(T - 2),
     \]
-    matching Experiment~4's exact packed counts through $T = 32$ ($2{,}649$ Putinar and $2{,}742$ Schm\"udgen at $T=32$).
+    matching the horizon-scaling counts in \Cref{tab:appF_e4} verbatim through $T = 32$ ($2{,}649$ Putinar and $2{,}742$ Schm\"udgen at $T=32$).
     \item \textbf{$r = 6$ ($\ell = 3$):} $G_2(3, 1) = 97$, $G_2(3, 2) = 103$, $G_3(3, 1) = 375$, $G_3(3, 3) = 406$, so
     \[
     G_{\mathrm{chain}}^{\mathrm{Put}}(T, 6) = 291 + 375(T - 2), \qquad
     G_{\mathrm{chain}}^{\mathrm{Schm}}(T, 6) = 309 + 406(T - 2),
     \]
-    reproducing Experiment~4's exact packed counts through $T = 32$ ($11{,}541$ Putinar and $12{,}489$ Schm\"udgen at $T=32$).
+    reproducing \Cref{tab:appF_e4} verbatim through $T = 32$ ($11{,}541$ Putinar and $12{,}489$ Schm\"udgen at $T=32$).
 \end{itemize}
 
 \paragraph{Step 2: Polynomial fields, max PSD block size, and comparison with Dense SOS.}
@@ -68,13 +68,13 @@ At fixed degree $r$, this exhibits combinatorial high-degree polynomial growth $
 Partitioning variables by date $t \in \{1,\dots,T\}$, every Gram matrix $Q_{b,J}$ and date-private field $(\alpha_t, h_t)$ enters only the coefficient-matching constraints of date $t$, while each continuation potential $\Uval_t$ ($2 \le t \le T$) couples only dates $t-1$ and $t$.
 Eliminating block-local Gram matrices and date-private fields in a primal-dual interior-point Newton system yields a reduced Schur complement over $(\Uval_2,\dots,\Uval_T)$ whose block sparsity graph is the path graph $2 - 3 - \cdots - T$ (temporal bandwidth $1$, treewidth $O(r^2)$ independent of $T$).
 A structure-exploiting block-tridiagonal Cholesky solver therefore executes each Newton step in $O(T \cdot \mathrm{poly}(r))$ arithmetic operations and $O(T r^6)$ memory.
-Two important qualifications apply in practice:
+Two practical distinctions follow:
 \begin{enumerate}
-    \item \emph{Generic solver vs.\ custom tridiagonal elimination:} Our experiments use Clarabel, a generic sparse interior-point solver (without a hand-coded block-tridiagonal schedule), so measured wall-clock time reflects Clarabel's generic sparse elimination rather than a proved $O(T)$ total runtime bound.
-    \item \emph{Fixed-degree vs.\ fixed-accuracy horizon scaling:} \Cref{thm:scaling} bounds SDP size and per-iteration structured work at a \emph{fixed} polynomial degree $r$. Achieving a fixed relative approximation error $\eps$ across growing $T$ may require increasing $r = r^*(T, \eps)$ (see \Cref{thm:approx} and the equal-accuracy probe in \Cref{app:exp_scaling}).
+    \item \emph{Generic sparse IPM vs.\ specialized tridiagonal elimination:} Because our experiments use Clarabel, a generic sparse interior-point solver without a custom block-tridiagonal schedule, measured wall-clock time reflects Clarabel's sparse factorization rather than a proved $O(T)$ total runtime bound.
+    \item \emph{Fixed-degree vs.\ fixed-accuracy horizon scaling:} \Cref{thm:scaling} bounds SDP size and per-iteration structured work at a \emph{fixed} polynomial degree $r$. Achieving a fixed relative approximation error $\eps$ across growing $T$ may require increasing $r = r^*(T, \eps)$ (see \Cref{thm:approx} and the equal-accuracy benchmarks in \Cref{app:exp_scaling}).
 \end{enumerate}
 
 Finally, independent post-hoc verification (\Cref{prop:chain_duality}(ii)) processes each of the $T - 1 + M$ local blocks separately via exact dyadic Cholesky + Gershgorin shifts on at most $2^3 = 8$ matrices of dimension $q \le N(3, \ell) = O(r^3)$ and sparse exact-rational Chebyshev residual evaluation over $N(3, 2\ell) = O(r^3)$ rows.
 This requires $O(T \cdot \mathrm{poly}(r))$ rational arithmetic operations.
-Moreover, because every local block is verified independently without propagating rational expressions across dates, exact rational bit-lengths do not compound with $T$: in Experiment~4 across $T \in \{2, 4, 8, 16, 32\}$, maximum rational bit-lengths remain flat in $[177, 199]$ bits ($187$ bits for Putinar and $186$ bits for Schm\"udgen at $T=32, r=6$, with verification completing in $0.130$\,s and $0.171$\,s, respectively).
+Moreover, because every local block is verified independently without propagating rational expressions across dates, exact rational bit-lengths do not compound with $T$: across $T \in \{2, 4, 8, 16, 32\}$ (\Cref{tab:appF_e4}), maximum rational bit-lengths remain flat in $[177, 199]$ bits ($187$ bits for Putinar and $186$ bits for Schm\"udgen at $T=32, r=6$, with verification completing in $0.130$\,s and $0.171$\,s, respectively).
 \end{proof}

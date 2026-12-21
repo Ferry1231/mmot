@@ -124,11 +124,11 @@ To obtain an \emph{end-to-end} upper bound relative to the comparator class $\Dc
 
 \begin{proof}[Proof of \Cref{cor:end_to_end}]
 We prove the degree-independent static complexity bounds for both the Jackson--Neumann comparator of \Cref{thm:approx}(a) (giving $\mathrm{Approx}_r(\mu) = O(T/r)$ for Lipschitz-regular duals) and the Bernstein comparator of \Cref{thm:approx}(b) (giving exact unit-factor derivative preservation and applying also to \MBernLP).
-In both cases, adding any constant shift $e_t$ or $\delta_t$ alters only $\tilde{\alpha}_{t,0}$ and leaves both $\tilde{\alpha}'_t$ and $\tilde{\alpha}_{t,1:r}$ unchanged.
+In both cases, adding any constant shift $e_t$ alters only $\tilde{\alpha}_{t,0}$ and leaves both $\tilde{\alpha}'_t$ and $\tilde{\alpha}_{t,1:r}$ unchanged.
 
 \paragraph{Step 1: Uniform derivative and Putinar SOS bounds.}
 \begin{itemize}
-    \item \emph{Jackson--Neumann comparator (\Cref{thm:approx}(a)):} For $r \ge 108$, $\tilde{\alpha}_t = \mathcal{J}_{n_J} \alpha_t^*$ has degree $\le k < r$, and Step~2 of \Cref{app:proof_thm1} establishes $\|\tilde{\alpha}'_t\|_\infty \le C_{\mathrm{Lip}}\, L_{\alpha,t}$ uniformly in $r$ (with $C_{\mathrm{Lip}} = \pi(2\sqrt{6}+5)$, and corroborated numerically $\le 0.9996\, L_{\alpha,t}$ in O1-b). Setting $L_t := C_{\mathrm{Lip}} L_{\alpha,t}$ makes $L_t \pm \tilde{\alpha}'_t(x) \ge 0$ on $[-1,1]$; since $\deg(\tilde{\alpha}'_t) < r \le \dcert$, the univariate Markov--Luk\'acs representation theorem places $L_t \pm \tilde{\alpha}'_t \in \PutCone{\dcert}([-1,1])$ with zero gap. (For $2 \le r < 108$, the constant comparator $\tilde{\alpha}_t \equiv \alpha_t^*(0)$ has $\tilde{\alpha}'_t \equiv 0$, so $L_t = 0$ suffices trivially.)
+    \item \emph{Jackson--Neumann comparator (\Cref{thm:approx}(a)):} For $r \ge 108$, $\tilde{\alpha}_t = \mathcal{J}_{n_J} \alpha_t^*$ has degree $\le k < r$, and Step~2 of \Cref{app:proof_thm1} establishes $\|\tilde{\alpha}'_t\|_\infty \le C_{\mathrm{Lip}}\, L_{\alpha,t}$ uniformly in $r$ (with $C_{\mathrm{Lip}} = \pi(2\sqrt{6}+5)$, and corroborated numerically at $\le 0.9996\, L_{\alpha,t}$ in \Cref{tab:o1_lipschitz}). Setting $L_t := C_{\mathrm{Lip}} L_{\alpha,t}$ makes $L_t \pm \tilde{\alpha}'_t(x) \ge 0$ on $[-1,1]$; since $\deg(\tilde{\alpha}'_t) < r \le \dcert$, the univariate Markov--Luk\'acs representation theorem places $L_t \pm \tilde{\alpha}'_t \in \PutCone{\dcert}([-1,1])$ with zero gap. (For $2 \le r < 108$, the constant comparator $\tilde{\alpha}_t \equiv \alpha_t^*(0)$ has $\tilde{\alpha}'_t \equiv 0$, so $L_t = 0$ suffices trivially.)
     \item \emph{Bernstein comparator (\Cref{thm:approx}(b), $r \ge 8$):} With $m = 2\lfloor \dcert/8 \rfloor$, the Bernstein derivative identity gives $\tilde{\alpha}'_t(x) = \sum_{i=0}^{m-1} d_{t,i} b_{m-1,i}(\frac{1+x}{2})$ with $|d_{t,i}| = \frac{m}{2}|\hat{\alpha}_t^*(\frac{i+1}{m}) - \hat{\alpha}_t^*(\frac{i}{m})| \le L_{\alpha,t}$. By \Cref{lem:dominance}(ii) in $d=1$ ($2\lceil(m-1)/2\rceil = m \le \dcert$), both $\|\tilde{\alpha}'_t\|_\infty \le L_{\alpha,t}$ and $L_{\alpha,t} \pm \tilde{\alpha}'_t \in \PutCone{\dcert}([-1,1])$ hold with unit factor ($C_D = 1$).
 \end{itemize}
 Hence the comparator tuple lies in $\Dcal_r^{\mathrm{Lip}}$ with derivative budget $L_t \le C_D L_{\alpha,t}$ ($C_D = C_{\mathrm{Lip}}$ for Jackson--Neumann; $C_D = 1$ for Bernstein).
@@ -168,7 +168,7 @@ with $\eps_{n,\delta}^{\mathrm{cheb}} = \sqrt{2\log(2Tr/\delta)/n}$ and $r$-free
 \label{app:proof_prop3}
 
 \begin{proof}[Proof of \Cref{prop:lecam}]
-Fix horizon $T \ge 2$, sample size $n \ge 1$ per date, and payoff $c(x) = |S_T| = |\frac{1}{T}\sum_{t=1}^T x_t|$.
+Fix horizon $T \ge 2$, sample size $n \ge 1$ per date, and payoff $c(x) = |s_T| = |\frac{1}{T}\sum_{t=1}^T x_t|$.
 
 \paragraph{Step 1: Sign-preserving two-component martingale family.}
 Define $\nu_A := \frac{1}{2}\delta_{-1/4} + \frac{1}{2}\delta_{+1/4}$ and $\nu_B := \frac{1}{2}\delta_{-3/4} + \frac{1}{2}\delta_{+3/4}$.
